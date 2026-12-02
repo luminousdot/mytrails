@@ -26,7 +26,7 @@ import { RaceList } from "./RaceList";
 import { RaceMap } from "./RaceMap";
 import { SeasonStrip } from "./SeasonStrip";
 
-type View = "list" | "cards" | "map" | "calendar";
+export type View = "list" | "cards" | "map" | "calendar";
 
 // Races-per-month strip, hidden for now; flip to bring it back.
 const SHOW_SEASON_STRIP = false;
@@ -51,7 +51,7 @@ function subscribeView(onChange: () => void) {
   return () => window.removeEventListener(VIEW_KEY, onChange);
 }
 
-function saveView(view: View) {
+export function saveView(view: View) {
   memoryView = view;
   try {
     sessionStorage.setItem(VIEW_KEY, view);

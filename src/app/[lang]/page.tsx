@@ -1,6 +1,7 @@
-import { Column } from "@once-ui-system/core";
+import { Column, Heading } from "@once-ui-system/core";
 import { RaceHeader } from "../../components/RaceHeader";
 import { RaceExplorer } from "../../components/RaceExplorer";
+import { ALL_RACES_ID, HomeSections } from "../../components/HomeSections";
 import { TopBar } from "../../components/TopBar";
 import { getRaces } from "../../lib/races";
 import { Suspense } from "react";
@@ -17,7 +18,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   };
 }
 
-export default async function Home() {
+export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
+  const { t } = await pageLang(params);
   const { races, series, crawled_at } = await getRaces();
   // mountain-race.rs serves resized copies; 1600px is plenty for a faded backdrop.
   const photo = races
@@ -34,11 +36,17 @@ export default async function Home() {
         photo={photo}
       />
       <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80">
-        <Column maxWidth="l" gap="32">
-          {/* The explorer reads ?series= from the address, which needs a Suspense boundary. */}
-          <Suspense fallback={<Loading />}>
-            <RaceExplorer races={races} series={series} />
-          </Suspense>
+        <Column maxWidth="l" gap="80" fillWidth>
+          <HomeSections races={races} />
+          <Column as="section" id={ALL_RACES_ID} gap="24" fillWidth style={{ scrollMarginTop: "var(--static-space-80)" }}>
+            <Heading as="h2" textVariant="heading-strong-xl">
+              {t.sections.allTitle}
+            </Heading>
+            {/* The explorer reads ?series= from the address, which needs a Suspense boundary. */}
+            <Suspense fallback={<Loading />}>
+              <RaceExplorer races={races} series={series} />
+            </Suspense>
+          </Column>
         </Column>
       </Column>
     </>
