@@ -1,23 +1,23 @@
 "use client";
 
-import { Button, Column, Feedback } from "@once-ui-system/core";
+import { Button, Column, EmptyState } from "@once-ui-system/core";
+import { Summi } from "../../components/Summi";
 import { useI18n } from "../../i18n/I18nProvider";
 
 export default function RacesError({ reset }: { error: Error; reset: () => void }) {
   const { t } = useI18n();
   return (
     <Column as="main" fillWidth horizontal="center" paddingX="24" paddingY="104">
-      <Column maxWidth="s" gap="16">
-        <Feedback
-          tone="danger"
-          title={t.states.errorTitle}
-          description={t.states.errorText}
-        >
-          <Button size="s" variant="secondary" prefixIcon="refresh" onClick={reset}>
+      <EmptyState
+        visual={<Summi size="l" mood="sad" />}
+        title={t.states.errorTitle}
+        description={t.states.errorText}
+        action={
+          <Button variant="secondary" prefixIcon="refresh" onClick={reset}>
             {t.common.retry}
           </Button>
-        </Feedback>
-      </Column>
+        }
+      />
     </Column>
   );
 }

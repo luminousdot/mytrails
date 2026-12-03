@@ -430,6 +430,10 @@ export const sr: Dictionary = {
     phases: { mix: "Gelovi + napitak", food: "Prava hrana", liquid: "Tečne kalorije" },
     disclaimer: "Opšte smernice za ishranu, ne medicinski savet. Isprobaj ih na treningu.",
   },
+  mascot: {
+    /** The mascot's name: Summi in English, Sami in Serbian (from summit). */
+    name: "Sami",
+  },
   countries: {
     Serbia: "Srbija",
     "Bosnia and Herzegovina": "Bosna i Hercegovina",
