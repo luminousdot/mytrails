@@ -472,6 +472,10 @@ export const sr: Dictionary = {
   },
   raceHeader: {
     account: "Tvoj nalog",
+    claimButton: "Tvoja trka? Preuzmi",
+    onlyYou: "Vidiš samo ti",
+    fillIn: "Dopuni stranicu",
+    claimToFill: "Preuzmi i dopuni",
     breadcrumbs: "Putanja",
     signUp: "Prijavi se",
     save: "Sačuvaj trku",

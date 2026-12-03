@@ -23,7 +23,7 @@ import { FuelPlan } from "./FuelPlan";
 import { BucketTag, ItraTag } from "./RaceTags";
 import { ReportError } from "./ReportError";
 import { StartsIn } from "./StartsIn";
-import { ISLAND_HEIGHT, PANEL_WIDTH, RaceMapHeader, SaveShare } from "./RaceMapHeader";
+import { ISLAND_HEIGHT, PANEL_WIDTH, PageCompleteness, RaceMapHeader, SaveShare } from "./RaceMapHeader";
 
 
 // The map takes the whole screen; the header floats over it as islands.
@@ -169,7 +169,7 @@ export function RaceMapLayout({
       {/* Wide screens: the header floats over the map, lined up with the panels. Phones keep the bar. */}
       <Row hide={false} s={{ hide: true }}>
         <Suspense>
-          <RaceMapHeader race={race} sampleAid={sampleAid} />
+          <RaceMapHeader race={race} />
         </Suspense>
       </Row>
       {/* The course, full-bleed. */}
@@ -445,6 +445,9 @@ export function RaceMapLayout({
               <SaveShare race={race} />
             </Row>
           </Row>
+          <Suspense>
+            <PageCompleteness race={race} sampleAid={sampleAid} />
+          </Suspense>
         </Column>
 
         {/* Distances double as the route picker. */}

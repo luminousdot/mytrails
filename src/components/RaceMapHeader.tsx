@@ -10,7 +10,6 @@ import {
   ProgressBar,
   Row,
   SegmentedControl,
-  SmartLink,
   Text,
   ThemeSwitcher,
   VisuallyHidden,
@@ -36,7 +35,7 @@ export const ISLAND_HEIGHT = "3.5rem";
  * race panel, the breadcrumbs start over the map, and the actions on the right
  * depend on who is looking.
  */
-export function RaceMapHeader({ race, sampleAid }: { race: Race; sampleAid: boolean }) {
+export function RaceMapHeader({ race }: { race: Race }) {
   const { lang, t } = useI18n();
   const h = t.raceHeader;
   const pathname = usePathname();
@@ -107,7 +106,7 @@ export function RaceMapHeader({ race, sampleAid }: { race: Race; sampleAid: bool
 
       {/* What this viewer can do here, then the theme and their account. */}
       <Row gap="8" vertical="center" paddingRight="8" style={{ flexShrink: 0 }}>
-        {viewer === "organizer" ? <OrganizerActions race={race} sampleAid={sampleAid} /> : <RunnerActions race={race} />}
+        {viewer === "organizer" ? <OrganizerActions race={race} /> : <RunnerActions race={race} />}
         <ThemeSwitcher
           collapsed
           labels={{ system: t.nav.themeSystem, light: t.nav.themeLight, dark: t.nav.themeDark }}
@@ -118,20 +117,13 @@ export function RaceMapHeader({ race, sampleAid }: { race: Race; sampleAid: bool
   );
 }
 
-/** Runner: sign up, and a quiet way in for the organiser while the page is unclaimed. */
+/** Runner: sign up. */
 function RunnerActions({ race }: { race: Race }) {
-  const { lang, t } = useI18n();
+  const { t } = useI18n();
   const h = t.raceHeader;
   const signUp = race.registration_url ?? race.website;
   return (
     <>
-      {!race.organizer && (
-        <SmartLink href={localePath(lang, `/organizers/claim/${race.slug}`)} style={{ whiteSpace: "nowrap" }}>
-          <Text textVariant="label-default-s" onBackground="neutral-weak">
-            {h.claim}
-          </Text>
-        </SmartLink>
-      )}
       {signUp && (
         <Button size="m" suffixIcon="arrowUpRight" href={signUp}>
           {h.signUp}
@@ -184,55 +176,69 @@ export function SaveShare({ race }: { race: Race }) {
   );
 }
 
-/** Organiser of this race: what's missing, how to add it, and the runner's view. */
-function OrganizerActions({ race, sampleAid }: { race: Race; sampleAid: boolean }) {
+/** Organiser: claim the page while it's unclaimed, edit it once it's theirs, and see it as a runner does. */
+function OrganizerActions({ race }: { race: Race }) {
   const { lang, t } = useI18n();
   const h = t.raceHeader;
-  const checks = completeness(race, sampleAid);
-  const done = checks.filter((c) => c.ok).length;
-  const percent = Math.round((done / checks.length) * 100);
-  const missing = checks.filter((c) => !c.ok).map((c) => h.fields[c.key]);
   const edit = localePath(lang, `/organizers/claim/${race.slug}`);
-
   return (
     <>
-      <Column flex={1} minWidth="0" gap="4" paddingLeft="8">
-        <Text textVariant="label-strong-xs" onBackground="neutral-strong" truncate>
-          {fill(h.complete, { n: percent })}
-        </Text>
-        <ProgressBar
-          value={percent}
-          size="s"
-          showLabel={false}
-          barBackground="brand-strong"
-          aria-label={fill(h.complete, { n: percent })}
-          title={missing.length ? fill(h.missing, { list: missing.join(", ") }) : undefined}
-        />
-      </Column>
-      <Row gap="4" vertical="center">
-        <IconButton
-          variant="tertiary"
-          size="m"
-          icon="eye"
-          tooltip={h.viewAsRunner}
-          tooltipPosition="bottom"
-          aria-label={h.viewAsRunner}
-          href={localePath(lang, `/races/${race.slug}/map`)}
-        />
-        <IconButton
-          variant="secondary"
-          size="m"
-          icon="plus"
-          tooltip={h.addData}
-          tooltipPosition="bottom"
-          aria-label={h.addData}
-          href={edit}
-        />
+      <IconButton
+        variant="tertiary"
+        size="m"
+        icon="eye"
+        tooltip={h.viewAsRunner}
+        tooltipPosition="bottom"
+        aria-label={h.viewAsRunner}
+        href={localePath(lang, `/races/${race.slug}/map`)}
+      />
+      {race.organizer ? (
         <Button size="m" prefixIcon="edit" href={edit}>
           {h.edit}
         </Button>
-      </Row>
+      ) : (
+        <Button size="m" prefixIcon="flag" href={edit}>
+          {h.claimButton}
+        </Button>
+      )}
     </>
+  );
+}
+
+/**
+ * For the organiser, in the race panel: how complete the page is, what's
+ * missing, and a way to fill it in. Runners don't see it.
+ */
+export function PageCompleteness({ race, sampleAid }: { race: Race; sampleAid: boolean }) {
+  const { lang, t } = useI18n();
+  const h = t.raceHeader;
+  const params = useSearchParams();
+  if (params.get("as") !== "organizer") return null;
+  const checks = completeness(race, sampleAid);
+  const percent = Math.round((checks.filter((c) => c.ok).length / checks.length) * 100);
+  const missing = checks.filter((c) => !c.ok);
+  return (
+    <Column gap="12" padding="16" radius="l" background="brand-alpha-weak">
+      <Column gap="8">
+        <Row horizontal="between" vertical="center">
+          <Text textVariant="label-strong-s">{fill(h.complete, { n: percent })}</Text>
+          <Text textVariant="body-default-xs" onBackground="neutral-weak">
+            {h.onlyYou}
+          </Text>
+        </Row>
+        <ProgressBar value={percent} size="s" showLabel={false} barBackground="brand-strong" aria-label={fill(h.complete, { n: percent })} />
+      </Column>
+      {missing.length > 0 && (
+        <Text textVariant="body-default-s" onBackground="neutral-medium" wrap="pretty">
+          {fill(h.missing, { list: missing.map((c) => h.fields[c.key]).join(", ") })}
+        </Text>
+      )}
+      <Row>
+        <Button size="s" variant="secondary" prefixIcon="plus" href={localePath(lang, `/organizers/claim/${race.slug}`)}>
+          {race.organizer ? h.fillIn : h.claimToFill}
+        </Button>
+      </Row>
+    </Column>
   );
 }
 

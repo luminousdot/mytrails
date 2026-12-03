@@ -475,6 +475,10 @@ export const en = {
   },
   raceHeader: {
     account: "Your account",
+    claimButton: "Your race? Claim it",
+    onlyYou: "Only you see this",
+    fillIn: "Fill in the page",
+    claimToFill: "Claim to fill it in",
     breadcrumbs: "Breadcrumbs",
     signUp: "Sign up",
     save: "Save race",
