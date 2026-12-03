@@ -3,7 +3,7 @@
 import { Button, Column, Heading, Icon, IconButton, Row, SmartLink, Tag, Text } from "@once-ui-system/core";
 import { LineChart } from "@once-ui-system/core/data";
 import { Map as TrailMap, MapMarker, MapMarkers, MapPin, MapRoute } from "@once-ui-system/core/map";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, useMemo, useRef, useState, type ReactNode } from "react";
 import { fill, localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import {
@@ -19,17 +19,17 @@ import {
 import type { Race } from "../lib/types";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { FuelPlan } from "./FuelPlan";
-import { openAskSummi } from "./AskSummi";
 import { BucketTag, ItraTag } from "./RaceTags";
 import { ReportError } from "./ReportError";
 import { StartsIn } from "./StartsIn";
-import { Summi } from "./Summi";
+import { ISLAND_HEIGHT, PANEL_WIDTH, RaceMapHeader } from "./RaceMapHeader";
 
 type RoutePoint = [number, number, number]; // lng, lat, km
 
-// The header is about 65px tall; the map takes the rest of the screen.
-const BELOW_HEADER = "calc(100dvh - 65px)";
-const PANEL_WIDTH = "22rem";
+// The map takes the whole screen; the header floats over it as islands.
+const FULL_HEIGHT = "100dvh";
+// Panels start under the header islands: 16px gap, the island, 12px gap.
+const PANEL_TOP = `calc(${ISLAND_HEIGHT} + 1.75rem)`;
 
 /**
  * Map-first race page (mock): the race on the left, the course full-bleed in
@@ -107,7 +107,13 @@ export function RaceMapLayout({
   }, [hoverKm, points, courseKm, aid, t]);
 
   return (
-    <Column fillWidth position="relative" height={BELOW_HEADER} s={{ height: "fit" }}>
+    <Column fillWidth position="relative" height={FULL_HEIGHT} s={{ height: "fit" }}>
+      {/* Wide screens: the header floats over the map, lined up with the panels. Phones keep the bar. */}
+      <Row hide={false} s={{ hide: true }}>
+        <Suspense>
+          <RaceMapHeader race={race} sampleAid={sampleAid} />
+        </Suspense>
+      </Row>
       {/* The course, full-bleed. */}
       <Column position="absolute" top="0" left="0" fill s={{ position: "relative", height: "60dvh" }}>
         <TrailMap
@@ -212,9 +218,6 @@ export function RaceMapLayout({
       {/* Left: the race. */}
       <Panel side="left">
         <Column gap="16" padding="20" borderBottom>
-          <SmartLink href={localePath(lang, "/")} prefixIcon="chevronLeft">
-            {t.common.allRaces}
-          </SmartLink>
           <Column gap="8">
             <Heading as="h1" textVariant="display-strong-xs" wrap="balance">
               {race.name}
@@ -354,15 +357,6 @@ export function RaceMapLayout({
       {/* Right: planning. */}
       <Panel side="right" bare>
         <Column gap="16">
-          {/* The floating helper button would sit on this panel, so it lives here on wide screens. */}
-          <Row fillWidth background="surface" radius="l" shadow="l" s={{ hide: true }}>
-            <Button variant="secondary" size="m" fillWidth onClick={openAskSummi}>
-              <Row gap="8" vertical="center">
-                <Summi size={24} mood="happy" shadow={false} aria-label="" />
-                {t.summi.ask}
-              </Row>
-            </Button>
-          </Row>
           <FuelPlan race={race} />
           {sameMonth.length > 0 && (
             <Column gap="12" background="surface" border radius="l" padding="16">
@@ -420,7 +414,7 @@ function frame(map: MapLibreMap, path: [number, number][] | null, start?: [numbe
     ],
     {
       // Room for the panels (22rem plus gaps) and the elevation strip.
-      padding: wide ? { left: 400, right: 400, top: 48, bottom: 260 } : 40,
+      padding: wide ? { left: 400, right: 400, top: 110, bottom: 260 } : 40,
       duration: 0,
     },
   );
@@ -430,7 +424,6 @@ function Panel({ side, bare, children }: { side: "left" | "right"; bare?: boolea
   return (
     <Column
       position="absolute"
-      top="16"
       bottom="16"
       left={side === "left" ? "16" : undefined}
       right={side === "right" ? "16" : undefined}
@@ -440,9 +433,10 @@ function Panel({ side, bare, children }: { side: "left" | "right"; bare?: boolea
       radius="l"
       shadow={bare ? undefined : "l"}
       overflowY="auto"
+      style={{ top: PANEL_TOP }}
       scrollbar="minimal"
       m={side === "right" ? { hide: true } : undefined}
-      s={{ position: "relative", top: undefined, bottom: undefined, left: undefined, right: undefined, width: "100%", radius: undefined, shadow: undefined, hide: false }}
+      s={{ position: "relative", top: undefined, bottom: undefined, left: undefined, right: undefined, width: "100%", radius: undefined, shadow: undefined, hide: false, style: { top: "auto" } }}
     >
       {children}
     </Column>

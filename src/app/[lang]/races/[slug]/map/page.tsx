@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Row } from "@once-ui-system/core";
 import { notFound } from "next/navigation";
 import { RaceMapLayout } from "../../../../../components/RaceMapLayout";
 import { TopBar } from "../../../../../components/TopBar";
@@ -35,7 +36,10 @@ export default async function RaceMapPage({ params }: { params: Promise<{ lang: 
   });
   return (
     <>
-      <TopBar />
+      {/* Phones keep the usual bar; wider screens get the floating header in the layout. */}
+      <Row hide s={{ hide: false }} fillWidth>
+        <TopBar />
+      </Row>
       <RaceMapLayout race={withAid} points={points} route={route} sameMonth={sameMonth} sampleAid={Boolean(sampleAid)} />
     </>
   );
