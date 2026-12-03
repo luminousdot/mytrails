@@ -71,7 +71,7 @@ export function MapCover({ race }: { race: Race }) {
           <Media
             key={scheme}
             showIn={scheme}
-            src={`/brand/mark-compact-accent-${scheme}.svg`}
+            src={`/brand/mark-compact-${scheme}.svg`}
             alt=""
             aspectRatio="1 / 1"
             unoptimized
