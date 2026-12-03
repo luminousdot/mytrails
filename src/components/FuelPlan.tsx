@@ -60,7 +60,14 @@ const GUTS = [
  * from an estimated time on feet. Race data fills it in; the runner adjusts it,
  * and what they change is kept in this browser.
  */
-export function FuelPlan({ race }: { race: Race }) {
+export function FuelPlan({
+  race,
+  titleVariant = "display-strong-xs",
+}: {
+  race: Race;
+  /** Smaller where the plan sits under a page title, such as the race map's side panel. */
+  titleVariant?: "display-strong-xs" | "heading-strong-s";
+}) {
   const { lang, t } = useI18n();
   const f = t.fuel;
   const id = useId();
@@ -126,7 +133,7 @@ export function FuelPlan({ race }: { race: Race }) {
   return (
     <Column as="section" aria-labelledby={`${id}-title`} background="surface" border radius="l" padding="20" gap="20">
       <Column gap="4">
-        <Heading as="h2" id={`${id}-title`} textVariant="display-strong-xs">
+        <Heading as="h2" id={`${id}-title`} textVariant={titleVariant}>
           {f.title}
         </Heading>
         <Text textVariant="body-default-s" onBackground="neutral-weak" wrap="pretty">

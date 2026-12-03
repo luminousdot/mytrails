@@ -16,6 +16,7 @@ import {
   place,
   seriesName,
 } from "../lib/race-utils";
+import { mainClimbs, routeBetween, steepSections, type RoutePoint } from "../lib/climbs";
 import type { Race } from "../lib/types";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { FuelPlan } from "./FuelPlan";
@@ -24,7 +25,6 @@ import { ReportError } from "./ReportError";
 import { StartsIn } from "./StartsIn";
 import { ISLAND_HEIGHT, PANEL_WIDTH, RaceMapHeader } from "./RaceMapHeader";
 
-type RoutePoint = [number, number, number]; // lng, lat, km
 
 // The map takes the whole screen; the header floats over it as islands.
 const FULL_HEIGHT = "100dvh";
@@ -85,6 +85,26 @@ export function RaceMapLayout({
 
   const distance = race.distances[selected];
 
+  // Climbing stretches coloured over the line, and the biggest climbs called out.
+  const sections = useMemo(() => (route && points ? steepSections(route, points) : []), [route, points]);
+  const climbs = useMemo(
+    () =>
+      route && points
+        ? mainClimbs(points).map((c) => {
+            const stretch = routeBetween(route, c.from, c.to);
+            // The label sits on the summit, so it doesn't cover the climb itself.
+            return { ...c, stretch, label: stretch[stretch.length - 1] ?? stretch[0] };
+          })
+        : [],
+    [route, points],
+  );
+  const midLng = useMemo(() => {
+    const lngs = path.map((p) => p[0]);
+    return lngs.length ? (Math.min(...lngs) + Math.max(...lngs)) / 2 : 0;
+  }, [path]);
+  const [openClimb, setOpenClimb] = useState<number | null>(null);
+  const climbShown = climbs.find((c) => c.n === openClimb);
+
   // Aid stations of the distance on the map, placed on the route by share of the course.
   const courseKm = distance?.distance_km ?? race.profile?.distance_km ?? 0;
   const aid = useMemo(() => {
@@ -140,7 +160,45 @@ export function RaceMapLayout({
           }}
           defaultViewport={{ center: start, zoom: hasTrack ? 12 : 11 }}
         >
-          {hasTrack && <MapRoute path={path} tone="brand" width={5} />}
+          {hasTrack && <MapRoute path={path} tone="neutral" width={5} />}
+          {hasTrack &&
+            sections.map((sec, i) => (
+              <MapRoute key={`${sec.kind}-${i}`} path={sec.path} tone={sec.kind === "steep" ? "danger" : "brand"} width={5} />
+            ))}
+          {hasTrack && climbShown && climbShown.stretch.length > 1 && (
+            <MapRoute key={`climb-${climbShown.n}`} path={climbShown.stretch} tone="accent" width={9} />
+          )}
+          {hasTrack &&
+            climbs.map((c) => (
+              // Labels east of the course's middle grow leftward, away from the right panel.
+              <MapMarker key={`climb-${c.n}`} position={c.label} anchor={c.label[0] > midLng ? "bottom-right" : "bottom-left"}>
+                <Row
+                  tabIndex={0}
+                  cursor="interactive"
+                  onMouseEnter={() => setOpenClimb(c.n)}
+                  onMouseLeave={() => setOpenClimb(null)}
+                  onFocus={() => setOpenClimb(c.n)}
+                  onBlur={() => setOpenClimb(null)}
+                  aria-label={fill(t.raceMap.climbLong, { n: c.n, km: formatKm(c.endKm - c.startKm, lang), gain: formatNumber(c.gain, lang) })}
+                  gap="4"
+                  vertical="center"
+                  paddingX="8"
+                  paddingY="4"
+                  radius="full"
+                  background={openClimb === c.n ? "accent-strong" : "surface"}
+                  border="neutral-alpha-medium"
+                  shadow="m"
+                  style={{ marginBottom: 8, whiteSpace: "nowrap" }}
+                >
+                  <Text textVariant="label-strong-xs" onBackground={openClimb === c.n ? "accent-strong" : "neutral-strong"} data-tabular>
+                    {fill(t.raceMap.climb, { n: c.n, gain: formatNumber(c.gain, lang) })}
+                  </Text>
+                  <Text textVariant="body-default-xs" onBackground="neutral-weak" data-tabular>
+                    {formatKm(c.endKm - c.startKm, lang)}
+                  </Text>
+                </Row>
+              </MapMarker>
+            ))}
           <MapMarkers
             items={[
               { id: "start", position: start },
@@ -246,10 +304,13 @@ export function RaceMapLayout({
               <Text textVariant="label-strong-s">{t.raceMap.profile}</Text>
               <Stat label={t.profile.track} value={formatKm(race.profile.distance_km, lang)} />
               <Stat label={t.profile.climb} value={`+${formatNumber(race.profile.elevation_gain_m, lang)} m`} />
-              {hoverKm == null && <Stat label={t.profile.descent} value={`−${formatNumber(race.profile.elevation_loss_m, lang)} m`} />}
               {hoverKm == null && <Stat label={t.profile.highest} value={`${formatNumber(race.profile.max_m, lang)} m`} />}
               {hoverKm != null && <Stat label="km" value={formatNumber(hoverKm, lang, 1)} />}
               {nextAid && aid.length > 0 && <Stat label={nextAid.label} value={formatKm(nextAid.km, lang)} />}
+            </Row>
+            <Row gap="12" vertical="center" flex={1} horizontal="end">
+              <Legend solid="brand-strong" label={t.raceMap.legendClimb} />
+              <Legend solid="danger-strong" label={t.raceMap.legendSteep} />
             </Row>
             <IconButton
               size="s"
@@ -265,7 +326,14 @@ export function RaceMapLayout({
               points={points}
               profile={race.profile}
               onHover={setHoverKm}
-              aid={aid.map((a) => ({ x: a.chartKm, label: String(a.n) }))}
+              marks={
+                climbShown
+                  ? [
+                      { x: climbShown.startKm, label: fill(t.raceMap.climbShort, { n: climbShown.n }), tone: "info" as const },
+                      { x: climbShown.endKm, label: t.raceMap.climbTop, tone: "info" as const },
+                    ]
+                  : aid.map((a) => ({ x: a.chartKm, label: String(a.n) }))
+              }
             />}
         </Column>
       )}
@@ -274,7 +342,7 @@ export function RaceMapLayout({
       <Panel side="left">
         <Column gap="16" padding="20" borderBottom>
           <Column gap="8">
-            <Heading as="h1" textVariant="display-strong-xs" wrap="balance">
+            <Heading as="h1" textVariant="display-strong-s" wrap="balance">
               {race.name}
             </Heading>
             <Text textVariant="body-default-m" onBackground="neutral-medium">
@@ -412,7 +480,7 @@ export function RaceMapLayout({
       {/* Right: planning. */}
       <Panel side="right" bare>
         <Column gap="16">
-          <FuelPlan race={race} />
+          <FuelPlan race={race} titleVariant="heading-strong-s" />
           {sameMonth.length > 0 && (
             <Column gap="12" background="surface" border radius="l" padding="16">
               <Text textVariant="label-default-s" onBackground="neutral-weak">
@@ -498,6 +566,17 @@ function Panel({ side, bare, children }: { side: "left" | "right"; bare?: boolea
   );
 }
 
+function Legend({ solid, label }: { solid: "brand-strong" | "danger-strong"; label: string }) {
+  return (
+    <Row gap="4" vertical="center">
+      <Row width="12" height="4" radius="full" solid={solid} />
+      <Text textVariant="body-default-xs" onBackground="neutral-weak" style={{ whiteSpace: "nowrap" }}>
+        {label}
+      </Text>
+    </Row>
+  );
+}
+
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <Row gap="4" vertical="center">
@@ -514,12 +593,12 @@ function Profile({
   points,
   profile,
   onHover,
-  aid,
+  marks,
 }: {
   points: [number, number][];
   profile: NonNullable<Race["profile"]>;
   onHover: (km: number | null) => void;
-  aid: { x: number; label: string }[];
+  marks: { x: number; label: string; tone?: "info" }[];
 }) {
   const { lang, t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
@@ -550,7 +629,7 @@ function Profile({
         xDomain={[0, total]}
         series={{ key: "elevation", label: t.profile.elevation, color: "brand", format: (v) => `${formatNumber(Math.round(v), lang)} m` }}
         curve="monotone"
-        annotations={aid}
+        annotations={marks}
         variant="gradient"
         legend={{ display: false }}
         grid="y"
