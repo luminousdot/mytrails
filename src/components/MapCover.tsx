@@ -6,26 +6,29 @@ import type { Race } from "../lib/types";
 const ZOOM = 10;
 const TILE = 256;
 const COLS = 6;
+/** Wide covers (a featured card across the page) need more tiles to reach both edges. */
+const WIDE_COLS = 9;
 const ROWS = 3;
 
 // Esri's grey canvas basemaps: no API key, a light and a dark style, quiet enough to sit under text.
 const styles = { light: "World_Light_Gray_Base", dark: "World_Dark_Gray_Base" } as const;
 
 /** The start area as a map, centred on the race's pin. Fills its parent. */
-export function MapCover({ race }: { race: Race }) {
+export function MapCover({ race, wide = false }: { race: Race; wide?: boolean }) {
+  const cols = wide ? WIDE_COLS : COLS;
   const n = 2 ** ZOOM;
   const x = ((race.lng + 180) / 360) * n * TILE;
   const lat = (race.lat * Math.PI) / 180;
   const y = ((1 - Math.log(Math.tan(lat) + 1 / Math.cos(lat)) / Math.PI) / 2) * n * TILE;
-  const tx0 = Math.floor(x / TILE) - Math.floor(COLS / 2);
+  const tx0 = Math.floor(x / TILE) - Math.floor(cols / 2);
   const ty0 = Math.floor(y / TILE) - Math.floor(ROWS / 2);
   // Where the race sits inside the mosaic; the mosaic is shifted so that point is the cover's centre.
   const offsetX = x - tx0 * TILE;
   const offsetY = y - ty0 * TILE;
 
-  const tiles = Array.from({ length: COLS * ROWS }, (_, i) => {
-    const tx = (((tx0 + (i % COLS)) % n) + n) % n;
-    const ty = ty0 + Math.floor(i / COLS);
+  const tiles = Array.from({ length: cols * ROWS }, (_, i) => {
+    const tx = (((tx0 + (i % cols)) % n) + n) % n;
+    const ty = ty0 + Math.floor(i / cols);
     return { key: `${tx}-${ty}`, tx, ty };
   });
 
@@ -46,7 +49,7 @@ export function MapCover({ race }: { race: Race }) {
           top="0"
           left="0"
           style={{
-            width: COLS * TILE,
+            width: cols * TILE,
             height: ROWS * TILE,
             flexWrap: "wrap",
             // Rounded so the server and the browser print the same number (no hydration mismatch).

@@ -552,6 +552,20 @@ export const en = {
     navigate: "Navigate",
     goTo: "Go to",
   },
+  blog: {
+    nav: "Blog",
+    title: "Blog",
+    lead: "News from My Trails, guides to trail racing and what we're building next.",
+    featured: "Featured",
+    recent: "Recent posts",
+    related: "More posts",
+    by: "My Trails team",
+    readMore: "Read more",
+    calendarTitle: "Race calendar",
+    calendarText: "Every trail race in the region, by month, distance and climb.",
+    seriesTitle: "Race series",
+    seriesText: "Races scored together across a season, and how you stand.",
+  },
   mascot: {
     /** The mascot's name: Summi in English, Sami in Serbian (from summit). */
     name: "Summi",

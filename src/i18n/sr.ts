@@ -549,6 +549,20 @@ export const sr: Dictionary = {
     navigate: "Kretanje",
     goTo: "Idi na",
   },
+  blog: {
+    nav: "Blog",
+    title: "Blog",
+    lead: "Novosti sa My Trails, vodiči za trail trke i šta pravimo sledeće.",
+    featured: "Izdvojeno",
+    recent: "Najnovije",
+    related: "Još tekstova",
+    by: "My Trails tim",
+    readMore: "Pročitaj",
+    calendarTitle: "Kalendar trka",
+    calendarText: "Sve trail trke u regionu, po mesecu, dužini i usponu.",
+    seriesTitle: "Serije trka",
+    seriesText: "Trke koje se boduju zajedno kroz sezonu, i gde si ti.",
+  },
   mascot: {
     /** The mascot's name: Summi in English, Sami in Serbian (from summit). */
     name: "Sami",

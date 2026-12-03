@@ -18,6 +18,7 @@ export function TopBar() {
       horizontal="center"
       paddingX="24"
       paddingY="12"
+      s={{ paddingX: "16" }}
       borderBottom
       background="page"
       position="sticky"
@@ -35,18 +36,21 @@ export function TopBar() {
           // The wordmark is Inter Tight Bold, set a little tighter than the titles.
           style={{ "--font-weight-heading-strong": 700, letterSpacing: "-0.03em" } as React.CSSProperties}
         />
-        <Row gap="8" vertical="center">
+        <Row gap="8" vertical="center" s={{ gap: "4" }}>
           <HeaderSearch />
           <Row s={{ hide: true }} gap="4">
             <Button variant="tertiary" size="s" href={localePath(lang, "/series")}>
               {t.series.nav}
+            </Button>
+            <Button variant="tertiary" size="s" href={localePath(lang, "/blog")}>
+              {t.blog.nav}
             </Button>
             <Button variant="tertiary" size="s" href={localePath(lang, "/organizers")}>
               {t.nav.organizers}
             </Button>
           </Row>
           {/* Phones: an icon, so the language and theme switches still fit. */}
-          <Row hide s={{ hide: false }} gap="4">
+          <Row hide s={{ hide: false }} gap="2">
             <IconButton
               variant="tertiary"
               size="s"
@@ -55,6 +59,15 @@ export function TopBar() {
               tooltip={t.series.nav}
               tooltipPosition="bottom"
               aria-label={t.series.nav}
+            />
+            <IconButton
+              variant="tertiary"
+              size="s"
+              icon="newspaper"
+              href={localePath(lang, "/blog")}
+              tooltip={t.blog.nav}
+              tooltipPosition="bottom"
+              aria-label={t.blog.nav}
             />
             <IconButton
               variant="tertiary"
