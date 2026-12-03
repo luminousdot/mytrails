@@ -78,6 +78,20 @@ export function MapCover({ race }: { race: Race }) {
           shadow="m"
         />
       </Row>
+      {/* The brand mark in the corner turns the map into a My Trails placeholder. */}
+      <Row position="absolute" top="12" left="12" pointerEvents="none">
+        {(["light", "dark"] as const).map((scheme) => (
+          <Media
+            key={scheme}
+            showIn={scheme}
+            src={`/brand/mark-compact-accent-${scheme}.svg`}
+            alt=""
+            aspectRatio="1 / 1"
+            unoptimized
+            style={{ width: 28, height: 28 }}
+          />
+        ))}
+      </Row>
       <Row position="absolute" bottom="0" right="0" paddingX="8" paddingY="4" background="page" topLeftRadius="s">
         <Text textVariant="label-default-xs" onBackground="neutral-weak">
           © Esri, HERE, Garmin, OpenStreetMap
