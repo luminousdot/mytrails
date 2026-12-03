@@ -33,7 +33,10 @@ export function fold(s: string): string {
   return s.toLowerCase().replace(/đ/g, "dj").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
-export function matches(race: Race, f: RaceFilters): boolean {
+/** The fields `matches` reads, so slimmer race shapes (Ask Summi) can use it too. */
+export type FilterableRace = Pick<Race, "name" | "city" | "country" | "series" | "itra_points" | "distances">;
+
+export function matches(race: FilterableRace, f: RaceFilters): boolean {
   if (f.country !== "all" && race.country !== f.country) return false;
   if (f.series !== "all" && !race.series?.some((s) => s.slug === f.series)) return false;
   if (f.itraOnly && !race.itra_points) return false;
@@ -99,7 +102,7 @@ function dateFmt(lang: Locale, kind: "day" | "full" | "dayYear") {
  * "28 Nov" / "28. nov", or with `withYear` "7 Mar 2027" when the race is not
  * this year (the calendar runs a year ahead, so a bare "7 Mar" is ambiguous).
  */
-export function formatDates(race: Race, lang: Locale, full = false, withYear: boolean | "always" = false): string {
+export function formatDates(race: Pick<Race, "date_start" | "date_end">, lang: Locale, full = false, withYear: boolean | "always" = false): string {
   const start = toDate(race.date_start);
   const end = race.date_end ? toDate(race.date_end) : null;
   // "always" needs no clock, so server components can prerender with it.
@@ -128,7 +131,7 @@ export function countryName(country: string, lang: Locale): string {
   return getDictionary(lang).countries[country] ?? country;
 }
 
-export function place(race: Race, lang: Locale): string {
+export function place(race: Pick<Race, "city" | "country">, lang: Locale): string {
   // ITRA sometimes puts a full street address in the city field.
   const city = race.city && race.city.length < 30 ? race.city : undefined;
   const country = countryName(race.country, lang);
