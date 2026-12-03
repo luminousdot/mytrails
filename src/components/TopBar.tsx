@@ -29,13 +29,25 @@ export function TopBar() {
       <Row maxWidth="l" vertical="center" horizontal="between" gap="16" s={{ gap: "8" }}>
         <Logo text={app.name} monogram="MT" href={localePath(lang, "/")} />
         <Row gap="8" vertical="center">
-          <Row s={{ hide: true }}>
+          <Row s={{ hide: true }} gap="4">
+            <Button variant="tertiary" size="s" href={localePath(lang, "/series")}>
+              {t.series.nav}
+            </Button>
             <Button variant="tertiary" size="s" href={localePath(lang, "/organizers")}>
               {t.nav.organizers}
             </Button>
           </Row>
           {/* Phones: an icon, so the language and theme switches still fit. */}
-          <Row hide s={{ hide: false }}>
+          <Row hide s={{ hide: false }} gap="4">
+            <IconButton
+              variant="tertiary"
+              size="s"
+              icon="flag"
+              href={localePath(lang, "/series")}
+              tooltip={t.series.nav}
+              tooltipPosition="bottom"
+              aria-label={t.series.nav}
+            />
             <IconButton
               variant="tertiary"
               size="s"

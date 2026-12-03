@@ -66,6 +66,36 @@ export type RaceSeries = {
   url: string;
 };
 
+/** One year's edition of a race in a series, as mountain-race.rs lists it. */
+export type SeriesEdition = {
+  id: string;
+  /** Same across years: "povlen-trail". */
+  race_key: string;
+  /** Without the year: "Povlen Trail". */
+  name: string;
+  date_start: string;
+  city?: string;
+  country: string;
+  distances: RaceDistance[];
+  canceled?: boolean;
+  /** The edition's page on mountain-race.rs. */
+  url?: string;
+  /** The race's page in our calendar, when this edition is in it. */
+  slug?: string;
+};
+
+/** A race of a series across the years, newest edition first. */
+export type SeriesRace = {
+  race_key: string;
+  name: string;
+  editions: SeriesEdition[];
+};
+
+export type SeriesDetail = {
+  series: RaceSeries;
+  races: SeriesRace[];
+};
+
 export type RaceDataset = {
   crawled_at: string;
   sources: string[];
