@@ -57,6 +57,18 @@ export const sr: Dictionary = {
     nextIn: { one: "sledeći start za {n} dan", few: "sledeći start za {n} dana", other: "sledeći start za {n} dana" },
     noNext: "nema predstojećih trka",
   },
+  sections: {
+    nextTitle: "Sledeće na redu",
+    nextLead: "Najbliži startovi u kalendaru.",
+    featuredTitle: "Uskoro",
+    featuredLead: "Trke koje slede posle njih, na prvi pogled.",
+    mapTitle: "Na mapi",
+    mapLead: "Sve predstojeće trke u regionu. Uvećaj mapu i nađi neku blizu sebe.",
+    calendarTitle: "Mesec po mesec",
+    calendarLead: "Sezona, jedan mesec za drugim.",
+    seeAll: "Sve trke",
+    allTitle: "Sve trke",
+  },
   filters: {
     search: "Pretraži trke, mesta, zemlje",
     country: "Zemlja",

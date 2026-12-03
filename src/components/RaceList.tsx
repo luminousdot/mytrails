@@ -12,7 +12,8 @@ import type { Race } from "../lib/types";
 const byNumber = (pick: (r: Race) => number | undefined) => (a: Race, b: Race) =>
   (pick(a) ?? -1) - (pick(b) ?? -1);
 
-export function RaceList({ races }: { races: Race[] }) {
+/** `paginated` is off for short excerpts, such as the home page's next starts. */
+export function RaceList({ races, paginated = true }: { races: Race[]; paginated?: boolean }) {
   const { lang, t } = useI18n();
   return (
     <Table<Race>
@@ -28,7 +29,7 @@ export function RaceList({ races }: { races: Race[] }) {
         noResultsHint: t.table.noResultsHint,
         results: (n) => plural(lang, n, t.table.results),
       }}
-      paginated
+      paginated={paginated}
       defaultPerPage={20}
       perPageOptions={[20, 50, 100]}
       getRowId={(race) => race.id}

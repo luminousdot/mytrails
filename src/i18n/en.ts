@@ -60,6 +60,18 @@ export const en = {
     nextIn: p({ one: "next start in {n} day", other: "next start in {n} days" }),
     noNext: "no upcoming starts",
   },
+  sections: {
+    nextTitle: "Next up",
+    nextLead: "The next starts on the calendar.",
+    featuredTitle: "Coming up",
+    featuredLead: "The races after those, at a glance.",
+    mapTitle: "On the map",
+    mapLead: "Every upcoming race in the region. Zoom in to find one near you.",
+    calendarTitle: "Month by month",
+    calendarLead: "The season one month at a time.",
+    seeAll: "See all races",
+    allTitle: "All races",
+  },
   filters: {
     search: "Search races, towns, countries",
     country: "Country",
