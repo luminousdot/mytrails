@@ -25,6 +25,7 @@ import { RaceCards } from "./RaceCards";
 import { RaceList } from "./RaceList";
 import { RaceMap } from "./RaceMap";
 import { SeasonStrip } from "./SeasonStrip";
+import { FILTERS_ID } from "./HeaderSearch";
 import { Summi } from "./Summi";
 
 export type View = "list" | "cards" | "map" | "calendar";
@@ -235,7 +236,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
         />
       )}
 
-      <Column gap="16">
+      <Column gap="16" id={FILTERS_ID}>
         {/* Desktop and tablet: every filter in view. */}
         <Column gap="16" s={{ hide: true }}>
           <Row gap="12" vertical="center" wrap>
