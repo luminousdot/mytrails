@@ -63,7 +63,7 @@ export function RaceMapHeader({ race }: { race: Race }) {
         {t.nav.skip}
       </VisuallyHidden>
 
-      {/* Over the race panel: the brand and the language. Its width puts the breadcrumbs over the map's left edge. */}
+      {/* Over the race panel: the brand. Its width puts the breadcrumbs over the map's left edge. */}
       <Row
         vertical="center"
         horizontal="between"
@@ -76,16 +76,6 @@ export function RaceMapHeader({ race }: { race: Race }) {
           text={app.name}
           href={localePath(lang, "/")}
           style={{ "--font-weight-heading-strong": 700, letterSpacing: "-0.03em" } as React.CSSProperties}
-        />
-        <SegmentedControl
-          fillWidth={false}
-          compact
-          sliding={false}
-          semantics="radio"
-          aria-label={t.nav.language}
-          value={lang}
-          onValueChange={(v) => router.push(switchLocale(pathname, v as Locale) + (viewer === "organizer" ? "?as=organizer" : ""))}
-          buttons={locales.map((l) => ({ value: l, label: l.toUpperCase(), tone: "brand" as const }))}
         />
       </Row>
 
@@ -104,9 +94,19 @@ export function RaceMapHeader({ race }: { race: Race }) {
         <HeaderSearch />
       </Row>
 
-      {/* What this viewer can do here, then the theme and their account. */}
+      {/* What this viewer can do here, then language, theme and their account, as on other pages. */}
       <Row gap="8" vertical="center" paddingRight="8" style={{ flexShrink: 0 }}>
         {viewer === "organizer" ? <OrganizerActions race={race} /> : <RunnerActions race={race} />}
+        <SegmentedControl
+          fillWidth={false}
+          compact
+          sliding={false}
+          semantics="radio"
+          aria-label={t.nav.language}
+          value={lang}
+          onValueChange={(v) => router.push(switchLocale(pathname, v as Locale) + (viewer === "organizer" ? "?as=organizer" : ""))}
+          buttons={locales.map((l) => ({ value: l, label: l.toUpperCase(), tone: "brand" as const }))}
+        />
         <ThemeSwitcher
           collapsed
           labels={{ system: t.nav.themeSystem, light: t.nav.themeLight, dark: t.nav.themeDark }}
