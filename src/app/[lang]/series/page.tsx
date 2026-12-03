@@ -18,7 +18,9 @@ export default async function SeriesIndex({ params }: Props) {
   const { lang, t } = await pageLang(params);
   const s = t.series;
   const all = await getAllSeries();
-  const details = (await Promise.all(all.map((x) => getSeriesDetail(x.slug)))).filter((d) => d !== null);
+  const details = (await Promise.all(all.map((x) => getSeriesDetail(x.slug)))).filter((d) => d !== null)
+    // The biggest series first: they are the ones most runners follow.
+    .sort((a, b) => b.races.length - a.races.length || a.series.title.localeCompare(b.series.title));
 
   return (
     <>
@@ -34,7 +36,7 @@ export default async function SeriesIndex({ params }: Props) {
             {details.map(({ series, races }) => {
               const name = seriesName(series.title);
               return (
-                <Card key={series.slug} href={localePath(lang, `/series/${series.slug}`)} direction="column" padding="20" gap="16" radius="l" fillHeight>
+                <Card key={series.slug} href={localePath(lang, `/series/${series.slug}`)} direction="column" padding="20" gap="16" radius="l" fillWidth fillHeight>
                   <Row gap="16" vertical="center">
                     {series.logo_url && (
                       <Column width="56px" height="56px" radius="m" border overflow="hidden" padding="4" horizontal="center" vertical="center" style={{ backgroundColor: "white" }}>
@@ -45,9 +47,11 @@ export default async function SeriesIndex({ params }: Props) {
                       <Heading as="h2" textVariant="heading-strong-m">
                         {name.short}
                       </Heading>
-                      <Text textVariant="body-default-s" onBackground="neutral-weak" wrap="pretty">
-                        {name.long}
-                      </Text>
+                      {name.long !== name.short && (
+                        <Text textVariant="body-default-s" onBackground="neutral-weak" wrap="pretty">
+                          {name.long}
+                        </Text>
+                      )}
                     </Column>
                   </Row>
                   <Text textVariant="body-default-s" onBackground="neutral-medium">

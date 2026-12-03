@@ -6,6 +6,118 @@
   ],
   "series": [
     {
+      "slug": "gradska-liga",
+      "title": "Gradska Liga",
+      "logo_url": "https://api.mountain-race.rs/storage/series/uw5fXVr8H1mfLfElbNgeeKiCXysrhnQ1xg1EEwlS.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/gradska-liga/"
+    },
+    {
+      "slug": "iskra-trail",
+      "title": "Iskra trail",
+      "logo_url": "https://api.mountain-race.rs/storage/series/657933458_17935739307194667_636956187770878149_n_1778240935.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/iskra-trail/"
+    },
+    {
+      "slug": "jug-trejl-serija",
+      "title": "Југ трејл серија",
+      "logo_url": null,
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/jug-trejl-serija/"
+    },
+    {
+      "slug": "liga-pscg-u-planinskom-trcanju",
+      "title": "Liga  PSCG u planinskom trčanju",
+      "logo_url": "https://api.mountain-race.rs/storage/series/pscg-logo-png_1778597614.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/liga-pscg-u-planinskom-trcanju/"
+    },
+    {
+      "slug": "loznicka-trkacka-liga",
+      "title": "Loznička trkačka liga",
+      "logo_url": null,
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/loznicka-trkacka-liga/"
+    },
+    {
+      "slug": "mostarska-trail-liga",
+      "title": "Mostarska Trail Liga",
+      "logo_url": "https://api.mountain-race.rs/storage/series/489025447_122131297088618671_568898016647693679_n_1770210042.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/mostarska-trail-liga/"
+    },
+    {
+      "slug": "nacionalna-serija-u-planinskom-trcanju",
+      "title": "Nacionalna serija u planinskom trčanju",
+      "logo_url": "https://api.mountain-race.rs/storage/series/J5ThszqLinHrQkqdPKPU4avhPGZuizao2374WrMX.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/nacionalna-serija-u-planinskom-trcanju/"
+    },
+    {
+      "slug": "pljesevicka-trail-liga",
+      "title": "Plješevička trail liga",
+      "logo_url": "https://api.mountain-race.rs/storage/series/Y7k0R8krTELXwnSD6fENIcjjuGLAYZ2KoBZseX1h.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/pljesevicka-trail-liga/"
+    },
+    {
+      "slug": "serbia-epic-series",
+      "title": "Serbia Epic Series",
+      "logo_url": "https://api.mountain-race.rs/storage/series/HnrVxdbuHYWXGvEmO8RBHwKerFnmDKsaxkG2tL2s.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/serbia-epic-series/"
+    },
+    {
+      "slug": "serija-8k",
+      "title": "Serija 8K",
+      "logo_url": null,
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/serija-8k/"
+    },
+    {
+      "slug": "skurunning-liga-makedonija",
+      "title": "Skurunning Liga Makedonija",
+      "logo_url": "https://api.mountain-race.rs/storage/series/cbOUZCDbkfiYL4PmIsBgGLMsWZDF7sgCTqlocee4.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/skurunning-liga-makedonija/"
+    },
+    {
+      "slug": "skyrunning-serbia-montenegro",
+      "title": "Skyrunning Serbia & Montenegro",
+      "logo_url": "https://api.mountain-race.rs/storage/series/zgxENyEH3dDmtu3Xxb9roQITVQH63zs5469e7eDI.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/skyrunning-serbia-montenegro/"
+    },
+    {
+      "slug": "suboticka-liga-drugarstva",
+      "title": "Subotička Liga Drugarstva",
+      "logo_url": "https://api.mountain-race.rs/storage/series/416018002_1808912612881604_1645168519285096503_n_1778240926.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/suboticka-liga-drugarstva/"
+    },
+    {
+      "slug": "sumadija-trejl",
+      "title": "Šumadija Trejl",
+      "logo_url": "https://api.mountain-race.rs/storage/series/IMG_7181-Sumadija-Trejl_1778241696.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/sumadija-trejl/"
+    },
+    {
+      "slug": "ttls",
+      "title": "TTLS | Treking i Trejl liga Srbije",
+      "logo_url": "https://api.mountain-race.rs/storage/series/3ETtOd003jhHROJjHRtmalLdrsKLbZnT0l7P5rdx.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/ttls/"
+    },
+    {
+      "slug": "vtl",
+      "title": "VTL | Vojvođanska treking liga",
+      "logo_url": "https://api.mountain-race.rs/storage/series/F2Lsh1mmxv6CkviWyMktfRthlPW6DV104CbKqb7Z.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/vtl/"
+    },
+    {
       "slug": "wst",
       "title": "WST | West Serbia Trail Series",
       "logo_url": "https://api.mountain-race.rs/storage/series/WST-Logo-Black-sajr_1778240848.webp",
@@ -14,182 +126,6 @@
     }
   ],
   "races": [
-    {
-      "id": "itra-114690",
-      "slug": "kar-spor-ida-ultra",
-      "name": "Kar Spor İda Ultra",
-      "country": "Turkey",
-      "country_code": "TR",
-      "city": "Yesilyurt",
-      "date_start": "2026-11-28",
-      "lat": 39.613059997558594,
-      "lng": 26.894651412963867,
-      "itra_url": "https://itra.run/Races/RaceDetails/Kar Spor İda Ultra.105K İda Ultra/2026/114690",
-      "itra_points": 4,
-      "distances": [
-        {
-          "name": "105K İda Ultra",
-          "distance_km": 104.68,
-          "elevation_gain_m": 4097,
-          "itra_points": 4,
-          "url": "https://itra.run/Races/RaceDetails/Kar Spor İda Ultra.105K İda Ultra/2026/114690",
-          "time_limit_hours": 22.0
-        },
-        {
-          "name": "66K Hades",
-          "distance_km": 66.0,
-          "elevation_gain_m": 2450,
-          "itra_points": 3,
-          "url": "https://itra.run/Races/RaceDetails/Kar Spor İda Ultra.66K Hades/2026/114696"
-        },
-        {
-          "name": "44K Zeus",
-          "distance_km": 44.0,
-          "elevation_gain_m": 1560,
-          "itra_points": 2,
-          "url": "https://itra.run/Races/RaceDetails/Kar Spor İda Ultra.44K Zeus/2026/114700"
-        },
-        {
-          "name": "29K Poseidon",
-          "distance_km": 29.0,
-          "elevation_gain_m": 1000,
-          "itra_points": 1,
-          "url": "https://itra.run/Races/RaceDetails/Kar Spor İda Ultra.29K Poseidon/2026/114702"
-        },
-        {
-          "name": "Köy Kosusu",
-          "distance_km": 15.0,
-          "elevation_gain_m": 640,
-          "url": "https://itra.run/Races/RaceDetails/Kar Spor İda Ultra.Köy Kosusu/2026/114682"
-        }
-      ],
-      "source": "itra.run",
-      "website": "http://www.idaultra.com",
-      "sources": [
-        "itra.run"
-      ]
-    },
-    {
-      "id": "itra-126324",
-      "slug": "lovcen-skyrace",
-      "name": "Lovcen SkyRace",
-      "country": "Montenegro",
-      "country_code": "ME",
-      "city": "Kotor",
-      "date_start": "2026-11-28",
-      "lat": 42.42466354370117,
-      "lng": 18.7712345123291,
-      "itra_url": "https://itra.run/Races/RaceDetails/Lovcen SkyRace .Lovcen SkyRace/2026/126324",
-      "itra_points": 2,
-      "distances": [
-        {
-          "name": "Lovcen SkyRace",
-          "distance_km": 30.78,
-          "elevation_gain_m": 2179,
-          "itra_points": 2,
-          "url": "https://itra.run/Races/RaceDetails/Lovcen SkyRace .Lovcen SkyRace/2026/126324",
-          "time_limit_hours": 9.0
-        }
-      ],
-      "source": "itra.run",
-      "website": "https://www.avaibooksports.com/inscripcion/lovcen-skyrace-2026/inscripcion_descuento/",
-      "sources": [
-        "itra.run"
-      ]
-    },
-    {
-      "id": "itra-127437",
-      "slug": "vrapimi-i-nentorit",
-      "name": "Vrapimi i Nëntorit",
-      "country": "Kosovo",
-      "country_code": "XK",
-      "city": "Skenderaj",
-      "date_start": "2026-11-28",
-      "lat": 42.74756622314453,
-      "lng": 20.789152145385742,
-      "itra_url": "https://itra.run/Races/RaceDetails/Vrapimi i Nëntorit.Vrapimi KUQ 28 km/2026/127438",
-      "itra_points": 1,
-      "distances": [
-        {
-          "name": "Vrapimi KUQ 28 km",
-          "distance_km": 29.0,
-          "elevation_gain_m": 606,
-          "itra_points": 1,
-          "url": "https://itra.run/Races/RaceDetails/Vrapimi i Nëntorit.Vrapimi KUQ 28 km/2026/127438",
-          "time_limit_hours": 4.0
-        },
-        {
-          "name": "Vrapimi ZI 11km",
-          "distance_km": 11.0,
-          "elevation_gain_m": 270,
-          "url": "https://itra.run/Races/RaceDetails/Vrapimi i Nëntorit.Vrapimi ZI 11km/2026/127437"
-        }
-      ],
-      "source": "itra.run",
-      "website": "https://www.kosovopass.com/pass/488/a",
-      "sources": [
-        "itra.run"
-      ]
-    },
-    {
-      "id": "itra-114261",
-      "slug": "cluj-ecotrail-ultramarathon",
-      "name": "Cluj EcoTrail Ultramarathon",
-      "country": "Romania",
-      "country_code": "RO",
-      "city": "Cluj-Napoca",
-      "date_start": "2026-12-01",
-      "lat": 46.771209716796875,
-      "lng": 23.62363624572754,
-      "registration_url": "https://www.clujecotrail.com",
-      "itra_url": "https://itra.run/Races/RaceDetails/Cluj EcoTrail Ultramarathon.Ultra 50k/2026/114258",
-      "itra_points": 2,
-      "distances": [
-        {
-          "name": "Ultra 50k",
-          "distance_km": 50.2,
-          "elevation_gain_m": 1470,
-          "itra_points": 2,
-          "url": "https://itra.run/Races/RaceDetails/Cluj EcoTrail Ultramarathon.Ultra 50k/2026/114258",
-          "time_limit_hours": 9.0
-        },
-        {
-          "name": "Ultra 50k Teams",
-          "distance_km": 50.0,
-          "elevation_gain_m": 1470,
-          "itra_points": 2,
-          "url": "https://itra.run/Races/RaceDetails/Cluj EcoTrail Ultramarathon.Ultra 50k Teams/2026/114261"
-        },
-        {
-          "name": "Half 25k",
-          "distance_km": 26.0,
-          "elevation_gain_m": 840,
-          "itra_points": 1,
-          "url": "https://itra.run/Races/RaceDetails/Cluj EcoTrail Ultramarathon.Half 25k/2026/114257"
-        },
-        {
-          "name": "Cross 15k",
-          "distance_km": 14.0,
-          "elevation_gain_m": 450,
-          "url": "https://itra.run/Races/RaceDetails/Cluj EcoTrail Ultramarathon.Cross 15k/2026/114259"
-        },
-        {
-          "name": "Mini EcoTrail 7k",
-          "distance_km": 7.0,
-          "elevation_gain_m": 200,
-          "url": "https://itra.run/Races/RaceDetails/Cluj EcoTrail Ultramarathon.Mini EcoTrail 7k/2026/114260"
-        }
-      ],
-      "source": "itra.run",
-      "cover": {
-        "url": "https://itra.run/Files/Photos/6c5ef0b0f9974fc1a3d7ad81750e345d.jpg",
-        "source": "itra"
-      },
-      "website": "https://clujecotrail.com/",
-      "sources": [
-        "itra.run"
-      ]
-    },
     {
       "id": "itra-126695",
       "slug": "velenje-trail",
@@ -242,6 +178,38 @@
         "url": "https://velenjetrail.si/wp-content/uploads/GPX/velenje-trail-2026-mastodont-36-km.gpx",
         "distance_name": "Mastodont trail"
       }
+    },
+    {
+      "id": "mr-197",
+      "name": "8. Kolo Vojvođanske Treking Lige",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Čardak",
+      "date_start": "2026-12-06",
+      "registration_url": "https://mountain-race.rs/trka/deliblatska-pescara/2026/",
+      "website": "https://mountain-race.rs/trka/deliblatska-pescara/2026/",
+      "distances": [
+        {
+          "name": "Velika staza",
+          "distance_km": 20.6
+        },
+        {
+          "name": "Mala staza",
+          "distance_km": 10.9
+        }
+      ],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "slug": "8-kolo-vojvodjanske-treking-lige",
+      "lat": 45.1918365,
+      "lng": 19.7630947,
+      "sources": [
+        "mountain-race.rs"
+      ]
     },
     {
       "id": "itra-123651",
@@ -989,6 +957,42 @@
       ]
     },
     {
+      "id": "mr-307",
+      "name": "Zasavica Trail",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Zasavica",
+      "date_start": "2027-02-28",
+      "registration_url": "https://mountain-race.rs/trka/zasavica-trail/2027/",
+      "website": "https://mountain-race.rs/trka/zasavica-trail/2027/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/ykN73xqi47zZdASWeRYOO399TFRZSj5h0d4sJCgJ.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Velika staza",
+          "distance_km": 29.0
+        },
+        {
+          "name": "Mala staza",
+          "distance_km": 13.2
+        }
+      ],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "slug": "zasavica-trail",
+      "lat": 44.9454307,
+      "lng": 19.4987239,
+      "sources": [
+        "mountain-race.rs"
+      ]
+    },
+    {
       "id": "itra-118505",
       "slug": "iii-kekes-iconic-trail",
       "name": "III. Kekes Iconic Trail",
@@ -1038,6 +1042,52 @@
       ]
     },
     {
+      "id": "mr-308",
+      "name": "Vršačke Planine",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Vršac",
+      "date_start": "2027-03-06",
+      "registration_url": "https://mountain-race.rs/trka/vrsacke-planine/2027/",
+      "website": "https://mountain-race.rs/trka/vrsacke-planine/2027/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/662421401_1737746860531235_3532399525492361376_n_1780306363.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "32.9 km 1626 D+",
+          "distance_km": 32.9,
+          "elevation_gain_m": 1626,
+          "time_limit_hours": 8.2
+        },
+        {
+          "name": "24.1 km 1056 D+",
+          "distance_km": 24.1,
+          "elevation_gain_m": 1056,
+          "time_limit_hours": 7.0
+        },
+        {
+          "name": "12.5 km 584 D+",
+          "distance_km": 12.5,
+          "elevation_gain_m": 584,
+          "time_limit_hours": 4.2
+        }
+      ],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "slug": "vrsacke-planine",
+      "lat": 45.1200117,
+      "lng": 21.298788,
+      "sources": [
+        "mountain-race.rs"
+      ]
+    },
+    {
       "id": "itra-127600",
       "slug": "skraping",
       "name": "ŠKRAPING",
@@ -1080,7 +1130,7 @@
       "date_start": "2027-03-07",
       "lat": 44.10472106933594,
       "lng": 19.991559982299805,
-      "registration_url": "https://mountain-race.rs/trka/divca-winter-trail/2027/",
+      "registration_url": "https://trka.rs/events/958-divca-winter-trail/",
       "itra_url": "https://itra.run/Races/RaceDetails/Divča Winter Trail.Red Race/2027/127270",
       "distances": [
         {
@@ -1090,14 +1140,19 @@
           "url": "https://itra.run/Races/RaceDetails/Divča Winter Trail.Red Race/2027/127270",
           "time_limit_hours": 4.0,
           "itra_points": 0
+        },
+        {
+          "name": "6.7 km 320 D+",
+          "distance_km": 6.7,
+          "elevation_gain_m": 320
         }
       ],
       "source": "itra.run",
-      "website": "https://mountain-race.rs/trka/divca-winter-trail/2027/",
+      "website": "https://trka.rs/events/958-divca-winter-trail/",
       "itra_points": 0,
       "cover": {
-        "url": "https://api.mountain-race.rs/storage/races/WcwpDOdiS5ZOygWCtOrHsaNeOkcK1mpOO4XHA5vU.webp",
-        "source": "mountain-race"
+        "url": "https://files.racentr.com/media/uploads/2026/10/08/40.png",
+        "source": "website"
       },
       "sources": [
         "mountain-race.rs",
@@ -1210,7 +1265,7 @@
     {
       "id": "itra-118070",
       "slug": "avala-trail-race",
-      "name": "Avala trail race",
+      "name": "Avala Trail Race",
       "country": "Serbia",
       "country_code": "RS",
       "city": "Belgrade",
@@ -1228,13 +1283,39 @@
           "itra_points": 1,
           "url": "https://itra.run/Races/RaceDetails/Avala trail race.18 km/2027/118070",
           "time_limit_hours": 4.0
+        },
+        {
+          "name": "12 km 520 D+",
+          "distance_km": 12.0,
+          "elevation_gain_m": 520
+        },
+        {
+          "name": "7.5 km 300 D+",
+          "distance_km": 7.5,
+          "elevation_gain_m": 300
+        },
+        {
+          "name": "Avala trail race KIDS",
+          "distance_km": 1.5,
+          "elevation_gain_m": 90
         }
       ],
       "source": "itra.run",
       "website": "http://www.avala.club",
       "sources": [
+        "mountain-race.rs",
         "itra.run"
-      ]
+      ],
+      "series": [
+        {
+          "slug": "nacionalna-serija-u-planinskom-trcanju",
+          "title": "Nacionalna serija u planinskom trčanju"
+        }
+      ],
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/Dcb0Unr8Scns9sjWOXPa1VeaUAkvt9affgZZaMXO.webp",
+        "source": "mountain-race"
+      }
     },
     {
       "id": "itra-117059",
@@ -2083,6 +2164,11 @@
           "itra_points": 1,
           "url": "https://itra.run/Races/RaceDetails/Jablanik Trail.Red Race/2027/127271",
           "time_limit_hours": 5.0
+        },
+        {
+          "name": "8.5 km 290 D+",
+          "distance_km": 8.5,
+          "elevation_gain_m": 290
         }
       ],
       "source": "itra.run",
@@ -2092,7 +2178,14 @@
         "source": "website"
       },
       "sources": [
+        "mountain-race.rs",
         "itra.run"
+      ],
+      "series": [
+        {
+          "slug": "wst",
+          "title": "WST | West Serbia Trail Series"
+        }
       ]
     },
     {
@@ -3247,6 +3340,11 @@
           "url": "https://itra.run/Races/RaceDetails/Vidra Gradac Trail.Red Race/2027/127272",
           "time_limit_hours": 4.0,
           "itra_points": 0
+        },
+        {
+          "name": "9.6 km 299 D+",
+          "distance_km": 9.6,
+          "elevation_gain_m": 299
         }
       ],
       "source": "itra.run",
@@ -3257,7 +3355,14 @@
         "source": "website"
       },
       "sources": [
+        "mountain-race.rs",
         "itra.run"
+      ],
+      "series": [
+        {
+          "slug": "wst",
+          "title": "WST | West Serbia Trail Series"
+        }
       ]
     },
     {
@@ -3824,6 +3929,11 @@
           "url": "https://itra.run/Races/RaceDetails/Sova Night Trail.Red Race/2027/127273",
           "time_limit_hours": 4.0,
           "itra_points": 0
+        },
+        {
+          "name": "6.7 km 320 D+",
+          "distance_km": 6.7,
+          "elevation_gain_m": 320
         }
       ],
       "source": "itra.run",
@@ -3834,7 +3944,14 @@
         "source": "website"
       },
       "sources": [
+        "mountain-race.rs",
         "itra.run"
+      ],
+      "series": [
+        {
+          "slug": "wst",
+          "title": "WST | West Serbia Trail Series"
+        }
       ]
     },
     {
@@ -4064,6 +4181,11 @@
           "url": "https://itra.run/Races/RaceDetails/Bobija Trail.Red Race/2027/127274",
           "time_limit_hours": 5.0,
           "itra_points": 0
+        },
+        {
+          "name": "8.7 km 269 D+",
+          "distance_km": 8.7,
+          "elevation_gain_m": 269
         }
       ],
       "source": "itra.run",
@@ -4074,7 +4196,14 @@
         "source": "website"
       },
       "sources": [
+        "mountain-race.rs",
         "itra.run"
+      ],
+      "series": [
+        {
+          "slug": "wst",
+          "title": "WST | West Serbia Trail Series"
+        }
       ]
     },
     {
@@ -4171,6 +4300,35 @@
       "website": "http://www.sardon.run",
       "sources": [
         "itra.run"
+      ]
+    },
+    {
+      "id": "mr-316",
+      "name": "Gradac Night Trail",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Клисура реке Градац",
+      "date_start": "2027-08-28",
+      "registration_url": "https://mountain-race.rs/trka/gradac-night-trail/2027/",
+      "website": "https://mountain-race.rs/trka/gradac-night-trail/2027/",
+      "distances": [
+        {
+          "name": "9.6 km 683 D+",
+          "distance_km": 9.6,
+          "elevation_gain_m": 683
+        }
+      ],
+      "series": [
+        {
+          "slug": "wst",
+          "title": "WST | West Serbia Trail Series"
+        }
+      ],
+      "slug": "gradac-night-trail",
+      "lat": 44.2106812,
+      "lng": 19.8557047,
+      "sources": [
+        "mountain-race.rs"
       ]
     },
     {
@@ -4497,6 +4655,11 @@
           "itra_points": 1,
           "url": "https://itra.run/Races/RaceDetails/Divča Trail.Red Race/2027/127278",
           "time_limit_hours": 5.0
+        },
+        {
+          "name": "7.9 km 323 D+",
+          "distance_km": 7.9,
+          "elevation_gain_m": 323
         }
       ],
       "source": "itra.run",
@@ -4506,7 +4669,14 @@
         "source": "website"
       },
       "sources": [
+        "mountain-race.rs",
         "itra.run"
+      ],
+      "series": [
+        {
+          "slug": "wst",
+          "title": "WST | West Serbia Trail Series"
+        }
       ]
     },
     {
@@ -4634,6 +4804,11 @@
           "elevation_gain_m": 477,
           "url": "https://itra.run/Races/RaceDetails/Povlen Trail.Red Race/2027/127518",
           "time_limit_hours": 5.0
+        },
+        {
+          "name": "9.5 km 349 D+",
+          "distance_km": 9.5,
+          "elevation_gain_m": 349
         }
       ],
       "source": "itra.run",
@@ -4643,7 +4818,14 @@
         "source": "website"
       },
       "sources": [
+        "mountain-race.rs",
         "itra.run"
+      ],
+      "series": [
+        {
+          "slug": "wst",
+          "title": "WST | West Serbia Trail Series"
+        }
       ]
     },
     {

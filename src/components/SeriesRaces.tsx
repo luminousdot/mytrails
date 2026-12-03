@@ -27,6 +27,14 @@ function href(e: SeriesEdition, lang: Locale) {
   return e.slug ? localePath(lang, `/races/${e.slug}`) : e.url;
 }
 
+function expectedMonth(last: Date) {
+  const now = new Date();
+  const thisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  let year = last.getFullYear() + 1;
+  while (new Date(year, last.getMonth(), 1) < thisMonth) year++;
+  return new Date(year, last.getMonth(), 1);
+}
+
 /** Every race in the series: its next edition, or the month it usually comes back. */
 export function SeriesRaces({ races }: { races: SeriesRace[] }) {
   const { lang, t } = useI18n();
@@ -51,8 +59,9 @@ export function SeriesRaces({ races }: { races: SeriesRace[] }) {
         const others = shown.distances.length - 1;
         const link = href(next ?? shown, lang);
         const place = where(next ?? shown, lang);
-        // Without an announced date, the same weekend a year after the last one.
-        const expected = !next && last ? new Date(toDate(last.date_start).getFullYear() + 1, toDate(last.date_start).getMonth(), 1) : null;
+        // Without an announced date, the same month a year after the last one,
+        // or the year after that when it skipped a season.
+        const expected = !next && last ? expectedMonth(toDate(last.date_start)) : null;
         return (
           <Row
             as="li"

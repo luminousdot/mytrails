@@ -96,12 +96,18 @@ def main() -> None:
         if match:
             match['name'] = name
             match['series'] = e['series']
-            match['registration_url'] = e['registration_url']
-            match['website'] = e['website']
-            if e.get('cover'):
+            # ITRA's links, covers and distances (with points) win; mountain-race.rs
+            # fills what ITRA lacks and adds distances ITRA does not list.
+            match.setdefault('registration_url', e['registration_url'])
+            match.setdefault('website', e['website'])
+            if e.get('cover') and not match.get('cover'):
                 match['cover'] = e['cover']
             if distances:
-                match['distances'] = distances
+                known = match.get('distances') or []
+                extra = [d for d in distances if not any(
+                    abs((k.get('distance_km') or 0) - (d.get('distance_km') or 0)) <= 0.15 * (d.get('distance_km') or 1)
+                    for k in known)]
+                match['distances'] = sorted(known + extra, key=lambda d: d.get('distance_km') or 0, reverse=True)
             match['sources'] = ['mountain-race.rs', 'itra.run']
             merged += 1
             continue
