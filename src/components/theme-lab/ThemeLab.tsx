@@ -30,10 +30,17 @@ import {
 } from "react";
 import { useI18n } from "../../i18n/I18nProvider";
 import type { Race } from "../../lib/types";
-import { dataStyle, style } from "../../resources/once-ui.config";
+import {
+  dataStyle,
+  effects as EFFECTS_NOW,
+  style,
+  type PageEffects,
+} from "../../resources/once-ui.config";
+import { PageBackground } from "../PageBackground";
 import { ElevationProfile } from "../ElevationProfile";
 import { FuelPlan } from "../FuelPlan";
 import { RaceCards } from "../RaceCards";
+import { EffectsPanel } from "./EffectsPanel";
 
 /** Font pairings to compare. `live` is what the site uses now (from the layout's next/font). */
 const FONT_PAIRS = [
@@ -96,7 +103,12 @@ const CURRENT: StylePanelValue = {
   chartMode: dataStyle.mode,
 };
 
-type Preset = { name: string; value: StylePanelValue; fonts: string };
+type Preset = {
+  name: string;
+  value: StylePanelValue;
+  fonts: string;
+  effects?: PageEffects;
+};
 const PRESETS_KEY = "mytrails:theme-lab:presets";
 
 /** Presets live in this browser's localStorage; read through a tiny external store so SSR sees none. */
@@ -154,6 +166,7 @@ export function ThemeLab({
   const l = t.themeLab;
   const [value, setValue] = useState<StylePanelValue>(CURRENT);
   const [fonts, setFonts] = useState<string>("live");
+  const [fx, setFx] = useState<PageEffects>(EFFECTS_NOW);
   const presets = useSyncExternalStore(
     presetStore.subscribe,
     presetStore.get,
@@ -195,7 +208,10 @@ export function ThemeLab({
     surface: value.surface,
     pageBackground: style.pageBackground,
   });
-  const exported = useMemo(() => exportConfig(value, fonts), [value, fonts]);
+  const exported = useMemo(
+    () => exportConfig(value, fonts, fx),
+    [value, fonts, fx],
+  );
 
   const savePresets = presetStore.set;
   const copy = async () => {
@@ -287,6 +303,10 @@ export function ThemeLab({
               </StylePanelRoot>
             </Column>
 
+            <Column border radius="l" background="surface" padding="16">
+              <EffectsPanel value={fx} onValueChange={setFx} />
+            </Column>
+
             <Column
               border
               radius="l"
@@ -308,7 +328,7 @@ export function ThemeLab({
                   onClick={() => {
                     savePresets([
                       ...presets.filter((p) => p.name !== name.trim()),
-                      { name: name.trim(), value, fonts },
+                      { name: name.trim(), value, fonts, effects: fx },
                     ]);
                     setName("");
                   }}
@@ -337,6 +357,7 @@ export function ThemeLab({
                           onClick={() => {
                             setValue(p.value);
                             setFonts(p.fonts);
+                            setFx(p.effects ?? EFFECTS_NOW);
                           }}
                         >
                           {l.load}
@@ -365,6 +386,7 @@ export function ThemeLab({
                   onClick={() => {
                     setValue(CURRENT);
                     setFonts("live");
+                    setFx(EFFECTS_NOW);
                   }}
                 >
                   {l.reset}
@@ -429,35 +451,43 @@ export function ThemeLab({
                 body: pair.body,
                 label: pair.body,
               }}
-              direction="column"
-              gap="24"
-              padding="24"
+              overflow="hidden"
               radius="xl"
               border
               background="page"
             >
-              <Tag size="s">{theme === "light" ? l.light : l.dark}</Tag>
-              <RaceCards races={cards} />
-              <Row gap="24" s={{ direction: "column" }} vertical="start">
-                {race && (
-                  <Column
-                    flex={1}
-                    minWidth="0"
-                    background="surface"
-                    border
-                    radius="l"
-                    padding="16"
-                  >
-                    <FuelPlan race={race} titleVariant="heading-strong-s" />
-                  </Column>
-                )}
-                <Column flex={1} minWidth="0" gap="16">
-                  {race?.profile && profile && (
-                    <ElevationProfile points={profile} profile={race.profile} />
+              <PageBackground effects={fx} />
+              <Column
+                gap="24"
+                padding="24"
+                style={{ zIndex: 1 }}
+              >
+                <Tag size="s">{theme === "light" ? l.light : l.dark}</Tag>
+                <RaceCards races={cards} />
+                <Row gap="24" s={{ direction: "column" }} vertical="start">
+                  {race && (
+                    <Column
+                      flex={1}
+                      minWidth="0"
+                      background="surface"
+                      border
+                      radius="l"
+                      padding="16"
+                    >
+                      <FuelPlan race={race} titleVariant="heading-strong-s" />
+                    </Column>
                   )}
-                  <Controls />
-                </Column>
-              </Row>
+                  <Column flex={1} minWidth="0" gap="16">
+                    {race?.profile && profile && (
+                      <ElevationProfile
+                        points={profile}
+                        profile={race.profile}
+                      />
+                    )}
+                    <Controls />
+                  </Column>
+                </Row>
+              </Column>
             </StyleScope>
           ))}
         </Column>
@@ -511,7 +541,11 @@ function Controls() {
 }
 
 /** The panel's value as the style block of once-ui.config.ts (and the fonts, as a note). */
-function exportConfig(v: StylePanelValue, fonts: string): string {
+function exportConfig(
+  v: StylePanelValue,
+  fonts: string,
+  fx: PageEffects,
+): string {
   const q = (s: unknown) => JSON.stringify(s);
   const lines = [
     "export const style: OnceUIStyleConfig = {",
@@ -543,6 +577,15 @@ function exportConfig(v: StylePanelValue, fonts: string): string {
     "",
     `// dataStyle.mode: ${q(v.chartMode ?? dataStyle.mode)}`,
   ];
+  const on = (Object.keys(fx) as (keyof PageEffects)[]).filter(
+    (k) => fx[k].display,
+  );
+  if (on.length > 0 || JSON.stringify(fx) !== JSON.stringify(EFFECTS_NOW)) {
+    lines.push(
+      "",
+      `export const effects: PageEffects = ${JSON.stringify(fx, null, 2).replace(/"([a-zA-Z]+)":/g, "$1:")};`,
+    );
+  }
   if (fonts !== "live") {
     const f = FONT_NAMES[fonts];
     lines.push(
