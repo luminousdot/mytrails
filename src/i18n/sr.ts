@@ -465,6 +465,9 @@ export const sr: Dictionary = {
     showAll: { one: "Pogledaj je u kalendaru", few: "Pogledaj sve {n} u kalendaru", other: "Pogledaj svih {n} u kalendaru" },
     askMore: "Pitaj nešto drugo",
     points: "{n} ITRA b.",
+  mascot: {
+    /** The mascot's name: Summi in English, Sami in Serbian (from summit). */
+    name: "Sami",
   },
   countries: {
     Serbia: "Srbija",

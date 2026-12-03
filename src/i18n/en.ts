@@ -468,6 +468,9 @@ export const en = {
     showAll: p({ one: "See it in the calendar", other: "See all {n} in the calendar" }),
     askMore: "Ask something else",
     points: "{n} ITRA pts",
+  mascot: {
+    /** The mascot's name: Summi in English, Sami in Serbian (from summit). */
+    name: "Summi",
   },
   countries: {} as Record<string, string>,
 };
