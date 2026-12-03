@@ -1,13 +1,12 @@
 "use client";
 
-import {BucketTag, ItraTag, SeriesTag } from "./RaceTags";
+import { BucketTag, ItraTag } from "./RaceTags";
 import { Card, Column, Grid, Row, Text } from "@once-ui-system/core";
 import { daysUntil, formatDate, formatGain, formatKm, longest, place, raceBucket, toDate } from "../lib/race-utils";
-import { fill, localePath } from "../i18n";
+import { localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { startsIn } from "../i18n/words";
 import type { Race } from "../lib/types";
-import { Hint } from "./Hint";
 import { RaceCover } from "./RaceCover";
 
 
@@ -24,12 +23,11 @@ export function RaceCards({ races }: { races: Race[] }) {
 }
 
 function RaceCard({ race }: { race: Race }) {
-  const { lang, t } = useI18n();
+  const { lang } = useI18n();
   const top = longest(race);
   const bucket = raceBucket(race);
   const start = toDate(race.date_start);
   const days = daysUntil(race.date_start);
-  const others = race.distances.length - 1;
 
   return (
     <Card href={localePath(lang, `/races/${race.slug}`)} fillHeight direction="column" style={{ width: "100%", overflow: "hidden" }}>
@@ -66,40 +64,23 @@ function RaceCard({ race }: { race: Race }) {
             <Text textVariant="body-default-s" onBackground="neutral-weak">
               {place(race, lang)}
             </Text>
+            {/* The longest course, on its own line so a number never breaks from its unit. */}
+            <Text textVariant="body-default-s" onBackground="neutral-medium" style={{ whiteSpace: "nowrap" }}>
+              {[
+                top?.distance_km ? formatKm(top.distance_km, lang) : null,
+                top?.elevation_gain_m ? formatGain(top.elevation_gain_m, lang) : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </Text>
           </Column>
         </Row>
 
-        <Row gap="24" vertical="end" marginTop="auto">
-          <Column gap="2">
-            <Text textVariant="label-default-s" onBackground="neutral-weak">
-              {t.common.longest}
-            </Text>
-            <Text textVariant="heading-strong-s">{formatKm(top?.distance_km, lang)}</Text>
-          </Column>
-          <Column gap="2">
-            <Hint text={t.hints.climb}>
-              <Text textVariant="label-default-s" onBackground="neutral-weak">
-                {t.common.climb}
-              </Text>
-            </Hint>
-            <Text textVariant="heading-strong-s">{formatGain(top?.elevation_gain_m, lang)}</Text>
-          </Column>
-        </Row>
 
-        <Row gap="8" wrap vertical="center" borderTop paddingTop="12">
-          <BucketTag bucket={bucket} />
-          {race.series?.map((s) => (
-            <SeriesTag key={s.slug} title={s.title} />
-          ))}
-          {race.itra_points ? (
-            <ItraTag points={race.itra_points} />
-          ) : null}
-          {others > 0 && (
-            <Text textVariant="body-default-s" onBackground="neutral-weak">
-              {fill(t.common.shorter, { n: others })}
-            </Text>
-          )}
-          <Text textVariant="body-default-s" onBackground="neutral-weak" style={{ marginLeft: "auto" }}>
+        <Row gap="8" vertical="center" horizontal="between" marginTop="auto">
+          {/* ITRA points say more than the distance class, so they take its place when a race has them. */}
+          {race.itra_points ? <ItraTag points={race.itra_points} /> : <BucketTag bucket={bucket} />}
+          <Text textVariant="body-default-s" onBackground="neutral-weak">
             {startsIn(lang, days)}
           </Text>
         </Row>
