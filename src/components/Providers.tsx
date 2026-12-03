@@ -7,6 +7,7 @@ import {
   ToastProvider,
 } from "@once-ui-system/core";
 import { LayoutProvider } from "@once-ui-system/core/next";
+import { customIcons } from "../resources/icons";
 import { dataStyle, style } from "../resources/once-ui.config";
 
 // LayoutProvider from /next, not the package root: only the /next one routes
@@ -17,7 +18,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <ThemeProvider {...style}>
         <DataThemeProvider {...dataStyle}>
           <ToastProvider>
-            <IconProvider>{children}</IconProvider>
+            <IconProvider icons={customIcons}>{children}</IconProvider>
           </ToastProvider>
         </DataThemeProvider>
       </ThemeProvider>

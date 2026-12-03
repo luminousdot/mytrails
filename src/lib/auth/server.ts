@@ -34,6 +34,12 @@ function createAuth() {
         role: { type: "string", required: false, defaultValue: "user", input: false },
       },
     },
+    // Google (only when its keys are set). Its addresses are verified, so a Gmail
+    // that already signed in with an email code lands in the same account.
+    socialProviders:
+      process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+        ? { google: { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET, prompt: "select_account" as const } }
+        : {},
     session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
     databaseHooks: {
       user: {
