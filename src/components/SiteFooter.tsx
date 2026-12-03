@@ -24,6 +24,7 @@ export function SiteFooter() {
         { label: t.common.allRaces, href: localePath(lang, "/") },
         { label: t.series.nav, href: localePath(lang, "/series") },
         { label: t.blog.nav, href: localePath(lang, "/blog") },
+        { label: t.landing.nav, href: localePath(lang, "/about") },
       ],
     },
     {
