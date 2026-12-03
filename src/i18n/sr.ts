@@ -339,8 +339,6 @@ export const sr: Dictionary = {
   review: {
     title: "Red za proveru",
     lead: "Nove trke i preuzimanja od organizatora. Ništa nije javno dok ne odobriš.",
-    noAuthTitle: "Još nema prijave",
-    noAuthText: "Ova stranica radi samo na lokalnom dev serveru. Pre objave sajta joj trebaju pravi nalozi.",
     waiting: "Čeka ({n})",
     decided: "Rešeno",
     allClear: "Sve je rešeno",
@@ -381,7 +379,7 @@ export const sr: Dictionary = {
     reject: "Odbij",
     toastPublished: "Objavljeno u kalendaru.",
     toastRejected: "Odbijeno.",
-    devOnly: "Provera radi samo u razvojnom okruženju.",
+    devOnly: "Proveru radi samo superadmin.",
     needNote: "Napiši razlog, da organizator može da ispravi.",
     failed: "Nešto je pošlo naopako.",
     roles: { director: "Direktor trke", team: "Organizacioni tim", other: "Drugo" },
@@ -550,6 +548,10 @@ export const sr: Dictionary = {
     goTo: "Idi na",
   },
   auth: {
+    signIn: "Prijava",
+    signOut: "Odjavi se",
+    signedInAs: "Prijavljen kao",
+    superadminOnly: "Ovu stranicu otvara samo superadmin.",
     title: "Prijava",
     heading: "Prijavi se na My Trails",
     lead: "Upiši email i poslaćemo ti šestocifreni kod. Lozinka nije potrebna.",

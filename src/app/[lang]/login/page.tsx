@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { LoginForm } from "../../../components/auth/LoginForm";
 import { TopBar } from "../../../components/TopBar";
 import { pageLang } from "../../../i18n/server";
@@ -15,7 +16,10 @@ export default async function LoginPage({ params }: Props) {
   return (
     <>
       <TopBar />
-      <LoginForm dev={process.env.NODE_ENV !== "production"} />
+      {/* The form reads ?next= from the address, which is only known at request time. */}
+      <Suspense fallback={null}>
+        <LoginForm dev={process.env.NODE_ENV !== "production"} />
+      </Suspense>
     </>
   );
 }

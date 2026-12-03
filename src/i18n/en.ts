@@ -342,8 +342,6 @@ export const en = {
   review: {
     title: "Review queue",
     lead: "New races and claims from organisers. Nothing is public until you approve it.",
-    noAuthTitle: "No sign-in yet",
-    noAuthText: "This page only runs on a local dev server. It needs real accounts before the site is deployed.",
     waiting: "Waiting ({n})",
     decided: "Decided",
     allClear: "All clear",
@@ -384,7 +382,7 @@ export const en = {
     reject: "Reject",
     toastPublished: "Published to the calendar.",
     toastRejected: "Rejected.",
-    devOnly: "Review is only available in development.",
+    devOnly: "Only the superadmin can review.",
     needNote: "Say why, so the organiser can fix it.",
     failed: "Something went wrong.",
     roles: { director: "Race director", team: "Organising team", other: "Other" },
@@ -553,6 +551,10 @@ export const en = {
     goTo: "Go to",
   },
   auth: {
+    signIn: "Sign in",
+    signOut: "Sign out",
+    signedInAs: "Signed in as",
+    superadminOnly: "Only the superadmin can open this page.",
     title: "Sign in",
     heading: "Sign in to My Trails",
     lead: "Enter your email and we'll send you a 6-digit code. No password needed.",

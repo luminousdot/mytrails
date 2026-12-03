@@ -13,10 +13,13 @@ import {
   SmartLink,
   Text,
 } from "@once-ui-system/core";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
-import { fill } from "../../i18n";
+import { fill, localePath } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
-import { requestCode, verifyCode } from "../../server/auth-actions";
+import { authClient } from "../../lib/auth/client";
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type Step = "email" | "code" | "done";
 
@@ -25,8 +28,13 @@ type Step = "email" | "code" | "done";
  * then a 6-digit code. The passkey button waits for real accounts.
  */
 export function LoginForm({ dev }: { dev: boolean }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const a = t.auth;
+  const router = useRouter();
+  const params = useSearchParams();
+  // Only our own paths, so a crafted link can't send people elsewhere after sign-in.
+  const nextParam = params.get("next");
+  const next = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : localePath(lang, "/");
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -37,14 +45,15 @@ export function LoginForm({ dev }: { dev: boolean }) {
     e?.preventDefault();
     setError(null);
     start(async () => {
-      try {
-        const res = await requestCode(email);
-        if (res.ok) {
-          setCode("");
-          setStep("code");
-        } else setError(res.error === "email" ? a.emailInvalid : a.failed);
-      } catch {
-        setError(a.failed);
+      if (!EMAIL.test(email.trim())) {
+        setError(a.emailInvalid);
+        return;
+      }
+      const { error: err } = await authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: "sign-in" });
+      if (err) setError(a.failed);
+      else {
+        setCode("");
+        setStep("code");
       }
     });
   };
@@ -52,13 +61,14 @@ export function LoginForm({ dev }: { dev: boolean }) {
   const verify = (value = code) => {
     setError(null);
     start(async () => {
-      try {
-        const res = await verifyCode(email, value);
-        if (res.ok) setStep("done");
-        else setError(res.error === "code" ? a.codeWrong : a.failed);
-      } catch {
-        setError(a.failed);
+      const { error: err } = await authClient.signIn.emailOtp({ email: email.trim(), otp: value });
+      if (err) {
+        setError(err.status && err.status < 500 ? a.codeWrong : a.failed);
+        return;
       }
+      setStep("done");
+      router.replace(next);
+      router.refresh();
     });
   };
 
