@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { localePath, locales, switchLocale, type Locale } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { app } from "../resources/app";
+import { HeaderSearch } from "./HeaderSearch";
 
 export function TopBar() {
   const { lang, t } = useI18n();
@@ -35,6 +36,7 @@ export function TopBar() {
           style={{ "--font-weight-heading-strong": 800 } as React.CSSProperties}
         />
         <Row gap="8" vertical="center">
+          <HeaderSearch />
           <Row s={{ hide: true }} gap="4">
             <Button variant="tertiary" size="s" href={localePath(lang, "/series")}>
               {t.series.nav}

@@ -9,7 +9,7 @@ import type { Metadata } from "next";
 import { Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { AskSummiLoader } from "../../components/AskSummiLoader";
+import { RaceIndexLoader } from "../../components/RaceIndexLoader";
 import { Providers } from "../../components/Providers";
 import { defaultLocale, getDictionary, hasLocale, intlLocale, locales } from "../../i18n";
 import { I18nProvider } from "../../i18n/I18nProvider";
@@ -65,9 +65,9 @@ export default async function RootLayout({
         <I18nProvider lang={lang}>
           <Column as="body" background="page" fillWidth margin="0" padding="0" minHeight="100vh">
             {children}
-            {/* Ask Summi floats over every page; it appears once the calendar is read. */}
+            {/* The calendar for Ask Summi and the header search; Summi appears once it is read. */}
             <Suspense fallback={null}>
-              <AskSummiLoader />
+              <RaceIndexLoader />
             </Suspense>
           </Column>
         </I18nProvider>

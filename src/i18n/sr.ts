@@ -466,6 +466,19 @@ export const sr: Dictionary = {
     askMore: "Pitaj nešto drugo",
     points: "{n} ITRA b.",
   },
+  search: {
+    open: "Pretraga",
+    placeholder: "Pretraži trke, mesta, serije",
+    races: "Trke",
+    series: "Serije",
+    pages: "Stranice",
+    home: "Sve trke",
+    dialog: "Pretraga",
+    results: "Rezultati",
+    noResults: "Ništa nije pronađeno",
+    navigate: "Kretanje",
+    goTo: "Idi na",
+  },
   mascot: {
     /** The mascot's name: Summi in English, Sami in Serbian (from summit). */
     name: "Sami",

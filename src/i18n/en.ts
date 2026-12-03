@@ -469,6 +469,19 @@ export const en = {
     askMore: "Ask something else",
     points: "{n} ITRA pts",
   },
+  search: {
+    open: "Search",
+    placeholder: "Search races, towns, series",
+    races: "Races",
+    series: "Series",
+    pages: "Pages",
+    home: "All races",
+    dialog: "Search",
+    results: "Results",
+    noResults: "Nothing found",
+    navigate: "Navigate",
+    goTo: "Go to",
+  },
   mascot: {
     /** The mascot's name: Summi in English, Sami in Serbian (from summit). */
     name: "Summi",
