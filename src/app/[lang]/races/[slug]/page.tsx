@@ -4,6 +4,7 @@ import { Hint } from "../../../../components/Hint";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ElevationProfile } from "../../../../components/ElevationProfile";
+import { FuelPlan } from "../../../../components/FuelPlan";
 import { RaceCards } from "../../../../components/RaceCards";
 import { RaceCover } from "../../../../components/RaceCover";
 import { StartsIn } from "../../../../components/StartsIn";
@@ -133,151 +134,165 @@ export default async function RacePage({ params }: { params: Params }) {
             </Row>
           ))}
 
-          <Grid columns="4" gap="12" m={{ columns: "2" }}>
-            <Stat label={r.starts} value={<StartsIn date={race.date_start} />} />
-            <Stat label={r.longestDistance} value={formatKm(top?.distance_km, lang)} />
-            <Stat label={t.common.climb} hint={t.hints.climb} value={formatGain(top?.elevation_gain_m, lang)} />
-            <Stat label={r.itraPoints} hint={t.hints.itra} value={race.itra_points ? String(race.itra_points) : "–"} />
-          </Grid>
+          {/* Two columns from here: the race on the left, the fuel plan as a sticky sidebar.
+              Below the m breakpoint the sidebar hides and the plan sits after the stats instead. */}
+          <Row gap="40" vertical="start" m={{ direction: "column" }}>
+            <Column flex={1} gap="40" style={{ minWidth: 0 }}>
+              <Grid columns="4" gap="12" m={{ columns: "2" }}>
+                <Stat label={r.starts} value={<StartsIn date={race.date_start} />} />
+                <Stat label={r.longestDistance} value={formatKm(top?.distance_km, lang)} />
+                <Stat label={t.common.climb} hint={t.hints.climb} value={formatGain(top?.elevation_gain_m, lang)} />
+                <Stat label={r.itraPoints} hint={t.hints.itra} value={race.itra_points ? String(race.itra_points) : "–"} />
+              </Grid>
 
-          <Column gap="12">
-            <Heading as="h2" textVariant="display-strong-xs">
-              {r.profile}
-            </Heading>
-            {race.profile && points ? (
-              <ElevationProfile points={points} profile={race.profile} />
-            ) : (
-              <Row background="surface" border radius="l" padding="20" gap="12" vertical="center">
-                <Icon name="trend" onBackground="neutral-weak" />
-                <Text textVariant="body-default-m" onBackground="neutral-weak" wrap="pretty">
-                  {r.profileComing}
-                </Text>
-              </Row>
-            )}
-          </Column>
-
-          <Grid columns="2" gap="32" m={{ columns: "1" }}>
-            <Column gap="12">
-              <Heading as="h2" textVariant="display-strong-xs">
-                {plural(lang, race.distances.length, r.distancesTitle)}
-              </Heading>
-              <Column as="ul" background="surface" border radius="l">
-                {race.distances.map((d, i) => {
-                  const bucket = bucketOf(d.distance_km);
-                  return (
-                    <Row
-                      as="li"
-                      key={`${d.name}-${i}`}
-                      borderTop={i > 0}
-                      paddingX="16"
-                      paddingY="16"
-                      gap="12"
-                      vertical="center"
-                      horizontal="between"
-                    >
-                      <Column gap="4">
-                        <Text textVariant="label-strong-m">{d.name ?? formatKm(d.distance_km, lang)}</Text>
-                        <Text textVariant="body-default-s" onBackground="neutral-weak">
-                          {formatKm(d.distance_km, lang)} · {formatGain(d.elevation_gain_m, lang)}
-                          {d.time_limit_hours ? ` · ${fill(r.cutoff, { n: formatNumber(d.time_limit_hours, lang, 1) })}` : ""}
-                          {d.start_time ? ` · ${fill(r.startsAt, { time: d.start_time })}` : ""}
-                        </Text>
-                        {d.aid_stations && d.aid_stations.length > 0 && (
-                          <Text textVariant="body-default-s" onBackground="neutral-weak" data-tabular>
-                            {fill(r.aid, { list: d.aid_stations.map((a) => `${a.name} (km ${formatNumber(a.km, lang, 1)})`).join(", ") })}
-                          </Text>
-                        )}
-                      </Column>
-                      <Row gap="8" vertical="center" wrap horizontal="end">
-                        <BucketTag bucket={bucket} />
-                        {d.itra_points != null && d.itra_points > 0 && (
-                          <ItraTag points={d.itra_points} />
-                        )}
-                      </Row>
-                    </Row>
-                  );
-                })}
+              <Column hide m={{ hide: false }}>
+                <FuelPlan race={race} />
               </Column>
-              {race.description && (
-                <Text textVariant="body-default-m" onBackground="neutral-medium" wrap="pretty">
-                  {race.description}
-                </Text>
-              )}
-            </Column>
 
-            <Column gap="12">
-              <Heading as="h2" textVariant="display-strong-xs">
-                {r.where}
-              </Heading>
-              <RaceLocationMap race={race} />
-              <Text textVariant="body-default-s" onBackground="neutral-weak">
-                {fill(r.startArea, {
-                  place: place(race, lang),
-                  sources: (race.sources ?? [race.source]).map((x) => (x === "organiser" ? r.sourceOrganizer : x)).join(r.and),
-                })}
-              </Text>
-              <Column as="section" aria-label={r.info} background="surface" border radius="l">
-                <InfoRow label={r.date} value={when} />
-                {race.organizer && <InfoRow label={r.organiser} value={race.organizer.name} />}
-                <Row paddingX="16" paddingY="12" gap="8" wrap>
-                  <Button variant="secondary" size="s" prefixIcon="map" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
-                    {r.directions}
-                  </Button>
-                  <Button variant="secondary" size="s" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
-                    {r.addToCalendar}
+              <Column gap="12">
+                <Heading as="h2" textVariant="display-strong-xs">
+                  {r.profile}
+                </Heading>
+                {race.profile && points ? (
+                  <ElevationProfile points={points} profile={race.profile} />
+                ) : (
+                  <Row background="surface" border radius="l" padding="20" gap="12" vertical="center">
+                    <Icon name="trend" onBackground="neutral-weak" />
+                    <Text textVariant="body-default-m" onBackground="neutral-weak" wrap="pretty">
+                      {r.profileComing}
+                    </Text>
+                  </Row>
+                )}
+              </Column>
+
+              <Grid columns="2" gap="32" m={{ columns: "1" }}>
+                <Column gap="12">
+                  <Heading as="h2" textVariant="display-strong-xs">
+                    {plural(lang, race.distances.length, r.distancesTitle)}
+                  </Heading>
+                  <Column as="ul" background="surface" border radius="l">
+                    {race.distances.map((d, i) => {
+                      const bucket = bucketOf(d.distance_km);
+                      return (
+                        <Row
+                          as="li"
+                          key={`${d.name}-${i}`}
+                          borderTop={i > 0}
+                          paddingX="16"
+                          paddingY="16"
+                          gap="12"
+                          vertical="center"
+                          horizontal="between"
+                        >
+                          <Column gap="4">
+                            <Text textVariant="label-strong-m">{d.name ?? formatKm(d.distance_km, lang)}</Text>
+                            <Text textVariant="body-default-s" onBackground="neutral-weak">
+                              {formatKm(d.distance_km, lang)} · {formatGain(d.elevation_gain_m, lang)}
+                              {d.time_limit_hours ? ` · ${fill(r.cutoff, { n: formatNumber(d.time_limit_hours, lang, 1) })}` : ""}
+                              {d.start_time ? ` · ${fill(r.startsAt, { time: d.start_time })}` : ""}
+                            </Text>
+                            {d.aid_stations && d.aid_stations.length > 0 && (
+                              <Text textVariant="body-default-s" onBackground="neutral-weak" data-tabular>
+                                {fill(r.aid, { list: d.aid_stations.map((a) => `${a.name} (km ${formatNumber(a.km, lang, 1)})`).join(", ") })}
+                              </Text>
+                            )}
+                          </Column>
+                          <Row gap="8" vertical="center" wrap horizontal="end">
+                            <BucketTag bucket={bucket} />
+                            {d.itra_points != null && d.itra_points > 0 && (
+                              <ItraTag points={d.itra_points} />
+                            )}
+                          </Row>
+                        </Row>
+                      );
+                    })}
+                  </Column>
+                  {race.description && (
+                    <Text textVariant="body-default-m" onBackground="neutral-medium" wrap="pretty">
+                      {race.description}
+                    </Text>
+                  )}
+                </Column>
+
+                <Column gap="12">
+                  <Heading as="h2" textVariant="display-strong-xs">
+                    {r.where}
+                  </Heading>
+                  <RaceLocationMap race={race} />
+                  <Text textVariant="body-default-s" onBackground="neutral-weak">
+                    {fill(r.startArea, {
+                      place: place(race, lang),
+                      sources: (race.sources ?? [race.source]).map((x) => (x === "organiser" ? r.sourceOrganizer : x)).join(r.and),
+                    })}
+                  </Text>
+                  <Column as="section" aria-label={r.info} background="surface" border radius="l">
+                    <InfoRow label={r.date} value={when} />
+                    {race.organizer && <InfoRow label={r.organiser} value={race.organizer.name} />}
+                    <Row paddingX="16" paddingY="12" gap="8" wrap>
+                      <Button variant="secondary" size="s" prefixIcon="map" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
+                        {r.directions}
+                      </Button>
+                      <Button variant="secondary" size="s" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
+                        {r.addToCalendar}
+                      </Button>
+                    </Row>
+                  </Column>
+                  <Row>
+                    <ReportError slug={race.slug} raceName={race.name} />
+                  </Row>
+                </Column>
+              </Grid>
+
+              {race.photos && race.photos.length > 0 && (
+                <Column gap="12">
+                  <Heading as="h2" textVariant="display-strong-xs">
+                    {r.photos}
+                  </Heading>
+                  <Grid columns="3" gap="12" s={{ columns: "2" }}>
+                    {race.photos.map((src, i) => (
+                      <Column key={src} radius="m" overflow="hidden" border>
+                        <Media src={src} alt={fill(r.photoAlt, { name: race.name, n: i + 2 })} aspectRatio="4 / 3" enlarge unoptimized />
+                      </Column>
+                    ))}
+                  </Grid>
+                </Column>
+              )}
+
+              {race.organizer ? (
+                <Row gap="8" vertical="center">
+                  <Icon name="checkCircle" onBackground="success-medium" />
+                  <Text textVariant="body-default-s" onBackground="neutral-medium">
+                    {fill(r.fromOrganizer, { name: race.organizer.name })}
+                  </Text>
+                </Row>
+              ) : (
+                <Row
+                  border
+                  radius="l"
+                  paddingX="20"
+                  paddingY="16"
+                  gap="16"
+                  vertical="center"
+                  horizontal="between"
+                  s={{ direction: "column", horizontal: "start" }}
+                >
+                  <Column gap="2">
+                    <Text textVariant="label-strong-m">{r.claimTitle}</Text>
+                    <Text textVariant="body-default-s" onBackground="neutral-weak">
+                      {r.claimText}
+                    </Text>
+                  </Column>
+                  <Button href={localePath(lang, `/organizers/claim/${race.slug}`)} variant="secondary" size="s">
+                    {r.claimButton}
                   </Button>
                 </Row>
-              </Column>
-              <Row>
-                <ReportError slug={race.slug} raceName={race.name} />
-              </Row>
-            </Column>
-          </Grid>
+              )}
 
-          {race.photos && race.photos.length > 0 && (
-            <Column gap="12">
-              <Heading as="h2" textVariant="display-strong-xs">
-                {r.photos}
-              </Heading>
-              <Grid columns="3" gap="12" s={{ columns: "2" }}>
-                {race.photos.map((src, i) => (
-                  <Column key={src} radius="m" overflow="hidden" border>
-                    <Media src={src} alt={fill(r.photoAlt, { name: race.name, n: i + 2 })} aspectRatio="4 / 3" enlarge unoptimized />
-                  </Column>
-                ))}
-              </Grid>
             </Column>
-          )}
-
-          {race.organizer ? (
-            <Row gap="8" vertical="center">
-              <Icon name="checkCircle" onBackground="success-medium" />
-              <Text textVariant="body-default-s" onBackground="neutral-medium">
-                {fill(r.fromOrganizer, { name: race.organizer.name })}
-              </Text>
-            </Row>
-          ) : (
-            <Row
-              border
-              radius="l"
-              paddingX="20"
-              paddingY="16"
-              gap="16"
-              vertical="center"
-              horizontal="between"
-              s={{ direction: "column", horizontal: "start" }}
-            >
-              <Column gap="2">
-                <Text textVariant="label-strong-m">{r.claimTitle}</Text>
-                <Text textVariant="body-default-s" onBackground="neutral-weak">
-                  {r.claimText}
-                </Text>
-              </Column>
-              <Button href={localePath(lang, `/organizers/claim/${race.slug}`)} variant="secondary" size="s">
-                {r.claimButton}
-              </Button>
-            </Row>
-          )}
+            <Column as="aside" width="24rem" position="sticky" top="80" maxHeight="calc(100dvh - 6rem)" overflowY="auto" scrollbar="minimal" radius="l" m={{ hide: true }} style={{ flexShrink: 0 }}>
+              <FuelPlan race={race} />
+            </Column>
+          </Row>
 
           {sameMonth.length > 0 && (
             <Column gap="16" borderTop paddingTop="40">
