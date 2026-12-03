@@ -6,7 +6,7 @@ import { Column } from "@once-ui-system/core/components/Column";
 import { Row } from "@once-ui-system/core/components/Row";
 import { ThemeInit } from "@once-ui-system/core/components/ThemeInit";
 import type { Metadata } from "next";
-import { Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Inter_Tight } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RaceIndexLoader } from "../../components/RaceIndexLoader";
@@ -16,10 +16,10 @@ import { I18nProvider } from "../../i18n/I18nProvider";
 import { app } from "../../resources/app";
 import { dataStyle, style } from "../../resources/once-ui.config";
 
-// Once UI reads these four variables. Barlow Condensed is the brand's wordmark
-// face, so headings share it; Geist for reading, Geist Mono for numbers.
+// Once UI reads these four variables. Inter Tight sets the titles and the
+// "My Trails" wordmark; Geist for reading, Geist Mono for numbers.
 // latin-ext carries č, ć, š, ž and đ for Serbian.
-const heading = Barlow_Condensed({
+const heading = Inter_Tight({
   variable: "--font-heading",
   subsets: ["latin", "latin-ext"],
   weight: ["500", "600", "700", "800"],

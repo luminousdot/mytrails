@@ -9,3 +9,9 @@ table,
 [data-tabular] {
   font-variant-numeric: tabular-nums;
 }
+
+/* Inter Tight is already tight; Once UI's display tracking (-0.03em) packs it
+   too close, so ease it for the big titles. */
+.font-display {
+  letter-spacing: -0.015em;
+}
