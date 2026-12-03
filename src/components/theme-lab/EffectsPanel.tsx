@@ -13,6 +13,7 @@ import {
 } from "@once-ui-system/core";
 import { useId } from "react";
 import { useI18n } from "../../i18n/I18nProvider";
+import { HexField, normalizeHex } from "./HexField";
 import type { PageEffects } from "../../resources/once-ui.config";
 
 /** Theme colours the layers can take. Token names, so they follow brand, accent and neutral as those change. */
@@ -386,20 +387,31 @@ function ColorSelect({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const { t } = useI18n();
   const id = useId();
+  const hex = normalizeHex(value);
+  // A pasted hex shows as its own option, so the select still names what's on.
+  const options = hex ? [hex, ...COLORS] : COLORS;
   return (
-    <Select
-      id={id}
-      label={label}
-      size="s"
-      value={value}
-      onValueChange={(v) => onChange(String(v))}
-      options={COLORS.map((c) => ({
-        value: c,
-        label: c,
-        prefix: <Swatch color={c} />,
-      }))}
-    />
+    <Column gap="4" flex={1} minWidth="0">
+      <Select
+        id={id}
+        label={label}
+        size="s"
+        value={value}
+        onValueChange={(v) => onChange(String(v))}
+        options={options.map((c) => ({
+          value: c,
+          label: c,
+          prefix: <Swatch color={c} />,
+        }))}
+      />
+      <HexField
+        label={t.themeLab.orHex}
+        value={hex ?? ""}
+        onChange={onChange}
+      />
+    </Column>
   );
 }
 
@@ -412,7 +424,7 @@ function Swatch({ color }: { color: string }) {
         height: 14,
         borderRadius: 4,
         flexShrink: 0,
-        background: `var(--${color})`,
+        background: normalizeHex(color) ?? `var(--${color})`,
         boxShadow: "inset 0 0 0 1px var(--neutral-alpha-medium)",
       }}
     />

@@ -41,6 +41,7 @@ import { ElevationProfile } from "../ElevationProfile";
 import { FuelPlan } from "../FuelPlan";
 import { RaceCards } from "../RaceCards";
 import { EffectsPanel } from "./EffectsPanel";
+import { HexField } from "./HexField";
 
 /** Font pairings to compare. `live` is what the site uses now (from the layout's next/font). */
 const FONT_PAIRS = [
@@ -289,6 +290,41 @@ export function ThemeLab({
               padding="16"
               gap="12"
             >
+              <Column gap="4">
+                <Text textVariant="label-strong-s">{l.hexColors}</Text>
+                <Text
+                  textVariant="body-default-xs"
+                  onBackground="neutral-weak"
+                  wrap="pretty"
+                >
+                  {l.hexLead}
+                </Text>
+              </Column>
+              {(
+                [
+                  ["brand", "brandSeed", l.hexBrand],
+                  ["accent", "accentSeed", l.hexAccent],
+                  ["neutral", "neutralSeed", l.hexNeutral],
+                ] as const
+              ).map(([scheme, seed, label]) => (
+                <HexField
+                  key={scheme}
+                  label={label}
+                  value={value[scheme] === "custom" ? (value[seed] ?? "") : ""}
+                  onChange={(hex) =>
+                    setValue({ ...value, [scheme]: "custom", [seed]: hex })
+                  }
+                />
+              ))}
+            </Column>
+
+            <Column
+              border
+              radius="l"
+              background="surface"
+              padding="16"
+              gap="12"
+            >
               <StylePanelRoot size="s" stacked>
                 <StylePanelFonts
                   label={l.fonts}
@@ -457,11 +493,7 @@ export function ThemeLab({
               background="page"
             >
               <PageBackground effects={fx} />
-              <Column
-                gap="24"
-                padding="24"
-                style={{ zIndex: 1 }}
-              >
+              <Column gap="24" padding="24" style={{ zIndex: 1 }}>
                 <Tag size="s">{theme === "light" ? l.light : l.dark}</Tag>
                 <RaceCards races={cards} />
                 <Row gap="24" s={{ direction: "column" }} vertical="start">
