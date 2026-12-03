@@ -8,9 +8,10 @@ import { RaceCards } from "../../../../components/RaceCards";
 import { RaceCover } from "../../../../components/RaceCover";
 import { StartsIn } from "../../../../components/StartsIn";
 import { RaceLocationMap } from "../../../../components/RaceLocationMap";
+import { ReportError } from "../../../../components/ReportError";
 import { TopBar } from "../../../../components/TopBar";
 import {
-  bucketOf, formatDates, formatGain, countryName, formatKm, formatNumber, longest, place, seriesName, toDate } from "../../../../lib/race-utils";
+  bucketOf, directionsUrl, firstStart, formatDates, formatGain, countryName, formatKm, formatNumber, longest, place, seriesName, toDate } from "../../../../lib/race-utils";
 import { getProfile, getRace, getRaces } from "../../../../lib/races";
 import { fill, getDictionary, hasLocale, localePath, locales, plural, type Locale } from "../../../../i18n";
 
@@ -41,6 +42,8 @@ export default async function RacePage({ params }: { params: Params }) {
   const raceSeries = (race.series ?? []).map((rs) => series.find((s) => s.slug === rs.slug) ?? { ...rs, url: "" });
   const top = longest(race);
   const start = toDate(race.date_start);
+  const firstAt = firstStart(race);
+  const when = firstAt ? `${formatDates(race, lang, true)}, ${fill(r.firstStart, { time: firstAt })}` : formatDates(race, lang, true);
   const sameMonth = races
     .filter((r) => {
       const d = toDate(r.date_start);
@@ -67,7 +70,7 @@ export default async function RacePage({ params }: { params: Params }) {
                 {race.name}
               </Heading>
               <Text textVariant="body-default-l" onBackground="neutral-medium">
-                {formatDates(race, lang, true)} · {place(race, lang)}
+                {when} · {place(race, lang)}
               </Text>
             </Column>
             <Row gap="8" wrap>
@@ -213,6 +216,21 @@ export default async function RacePage({ params }: { params: Params }) {
                   sources: (race.sources ?? [race.source]).map((x) => (x === "organiser" ? r.sourceOrganizer : x)).join(r.and),
                 })}
               </Text>
+              <Column as="section" aria-label={r.info} background="surface" border radius="l">
+                <InfoRow label={r.date} value={when} />
+                {race.organizer && <InfoRow label={r.organiser} value={race.organizer.name} />}
+                <Row paddingX="16" paddingY="12" gap="8" wrap>
+                  <Button variant="secondary" size="s" prefixIcon="map" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
+                    {r.directions}
+                  </Button>
+                  <Button variant="secondary" size="s" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
+                    {r.addToCalendar}
+                  </Button>
+                </Row>
+              </Column>
+              <Row>
+                <ReportError slug={race.slug} raceName={race.name} />
+              </Row>
             </Column>
           </Grid>
 
@@ -286,5 +304,18 @@ function Stat({ label, value, hint }: { label: string; value: React.ReactNode; h
       {hint ? <Hint text={hint}>{text}</Hint> : text}
       {typeof value === "string" ? <Text textVariant="heading-strong-l">{value}</Text> : value}
     </Column>
+  );
+}
+
+function InfoRow({ label, value }: { label: string; value: string }) {
+  return (
+    <Row paddingX="16" paddingY="12" gap="16" horizontal="between" vertical="start" borderBottom>
+      <Text textVariant="label-default-s" onBackground="neutral-weak">
+        {label}
+      </Text>
+      <Text textVariant="body-default-s" align="right" wrap="pretty">
+        {value}
+      </Text>
+    </Row>
   );
 }

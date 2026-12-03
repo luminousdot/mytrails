@@ -125,3 +125,16 @@ export function seriesName(title: string) {
   const [short, ...rest] = title.split("|").map((p) => p.trim());
   return { short, long: rest.join(" ") || short };
 }
+
+/** The earliest start time the organiser gave ("08:00"), or undefined. */
+export function firstStart(race: Race): string | undefined {
+  return race.distances
+    .map((d) => d.start_time)
+    .filter((s): s is string => !!s)
+    .sort()[0];
+}
+
+/** Google Maps directions to the start area, which every phone opens in its maps app. */
+export function directionsUrl(race: Race): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${race.lat},${race.lng}`;
+}

@@ -67,3 +67,22 @@ See `docs/competitor-map.md` (trkesrbija.rs, trka.rs, mountain-race.rs, spisaktr
 3. Difficulty score and GPX route on the map (small, no accounts).
 4. Finish time estimator and the Trail Station fuel link (needs aid stations).
 5. Runner accounts, saved races and Serbian, once decided.
+
+## From trkesrbija.rs (3 Dec 2026)
+
+A closer look at the event page, a single-distance page, series, leagues and the GPX tool.
+
+| Idea | Notes for My Trails | Size |
+|---|---|---|
+| **Add to calendar** (.ics) and **directions to the start** | One button each on the race page. | Small, building now |
+| **First start** at the top, start time per distance | We store `start_time` from the organiser form. | Small, building now |
+| **Report an error in the data** | Lands in the review queue; fixes crawled data cheaply. | Small, building now |
+| **Organiser block** (club, website, contact) | Public phone and email need a consented "public contact" field in the form first. | Small, building now (name and website) |
+| **This week / Next week / Later** grouping | For the home page's Next up section. | Small, building now |
+| **A page per distance** with its own map, GPX download, climb and start | Their honest note when numbers differ: "the organiser says 700 m; the profile is computed from the GPX". Copy that. | Medium |
+| **Weather at the start** for races in the next days | Needs a weather API. | Small–medium |
+| **Ratings from verified finishers only** | Needs accounts and results. | Later |
+| **Serbian trail series** | They list Serbia Epic Series (7), Treking i trejl liga Srbije (6), Nacionalna serija u planinskom trčanju (5), WST 2026 (5; we have 1). A data gap in our crawl. | Medium (data) |
+| **Monthly email**: new races and registration openings | | Medium |
+
+Skipped: their "leagues" are Strava virtual leagues (one active, 3 members), not race series; travel packages and ad slots are a business model; the GPX tool is an upload box, better as part of our race page.

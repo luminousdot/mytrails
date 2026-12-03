@@ -52,6 +52,17 @@ export type Submission = {
   published_slug?: string;
 };
 
+/** A runner's note that something on a race page is wrong. */
+export type DataReport = {
+  id: string;
+  race: { id: string; slug: string; name: string };
+  message: string;
+  /** Optional, so we can ask a follow-up question. Never shown publicly. */
+  email?: string;
+  sent_at: string; // ISO
+  status: "open" | "done";
+};
+
 import type { Dictionary } from "../i18n";
 
 /** Field path → error code; the form shows t.errors[code] in the visitor's language. */
