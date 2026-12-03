@@ -433,6 +433,10 @@ export const en = {
     phases: { mix: "Gels + drink mix", food: "Real food", liquid: "Liquid calories" },
     disclaimer: "General fueling guidance, not medical advice. Rehearse it in training.",
   },
+  mascot: {
+    /** The mascot's name: Summi in English, Sami in Serbian (from summit). */
+    name: "Summi",
+  },
   countries: {} as Record<string, string>,
 };
 

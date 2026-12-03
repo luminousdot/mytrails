@@ -25,7 +25,7 @@ import { RaceCards } from "./RaceCards";
 import { RaceList } from "./RaceList";
 import { RaceMap } from "./RaceMap";
 import { SeasonStrip } from "./SeasonStrip";
-import { Sam } from "./Sam";
+import { Summi } from "./Summi";
 
 export type View = "list" | "cards" | "map" | "calendar";
 
@@ -304,7 +304,7 @@ export function RaceExplorer({
       {shown.length === 0 ? (
         <Column background="surface" border radius="l" padding="40">
           <EmptyState
-            visual={<Sam size="l" mood="confused" />}
+            visual={<Summi size="l" mood="confused" />}
             title={t.filters.emptyTitle}
             description={t.filters.emptyText}
             action={

@@ -1,7 +1,7 @@
 import { Column, Grid, Heading, Text } from "@once-ui-system/core";
 import { notFound } from "next/navigation";
 import { TopBar } from "../../../components/TopBar";
-import { Sam } from "../../../components/Sam";
+import { Summi } from "../../../components/Summi";
 
 // A dev-only sheet of the mascot's moods and states, for design review.
 const POSES = [
@@ -23,12 +23,12 @@ export default function MascotSheet() {
       <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingY="48">
         <Column maxWidth="l" gap="32" fillWidth>
           <Heading as="h1" textVariant="display-strong-s">
-            Sam
+            Summi
           </Heading>
           <Grid columns="4" gap="24" s={{ columns: "2" }}>
             {POSES.map(({ label, props }) => (
               <Column key={label} horizontal="center" gap="8" padding="16" radius="l" border background="surface">
-                <Sam size="l" {...props} />
+                <Summi size="l" {...props} />
                 <Text textVariant="label-default-s" onBackground="neutral-weak">
                   {label}
                 </Text>
