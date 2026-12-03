@@ -433,10 +433,10 @@ export const en = {
     phases: { mix: "Gels + drink mix", food: "Real food", liquid: "Liquid calories" },
     disclaimer: "General fueling guidance, not medical advice. Rehearse it in training.",
   },
-  sam: {
-    ask: "Ask Sam",
-    title: "Ask Sam",
-    hello: "Hi, I’m Sam. What are you looking for?",
+  summi: {
+    ask: "Ask Summi",
+    title: "Ask Summi",
+    hello: "Hi, I’m Summi. What are you looking for?",
     helloText: "Pick a question and I’ll find races in the calendar.",
     looking: "Looking through the calendar",
     groups: { when: "When", far: "How far", where: "Where", points: "Points" },
@@ -468,6 +468,7 @@ export const en = {
     showAll: p({ one: "See it in the calendar", other: "See all {n} in the calendar" }),
     askMore: "Ask something else",
     points: "{n} ITRA pts",
+  },
   mascot: {
     /** The mascot's name: Summi in English, Sami in Serbian (from summit). */
     name: "Summi",

@@ -1,14 +1,14 @@
-// Ask Sam: questions a runner can pick, each one a saved filter over the
+// Ask Summi: questions a runner can pick, each one a saved filter over the
 // calendar. The answers are real races, so nothing is made up. A free-text
-// box can later turn typed words into the same `SamQuery`.
+// box can later turn typed words into the same `SummiQuery`.
 import type { Race, RaceFilters } from "./types";
 import { matches, toDate, type FilterableRace } from "./race-utils";
 
-/** What Sam needs of a race: small enough to send to every page. */
-export type SamRace = FilterableRace &
+/** What Summi needs of a race: small enough to send to every page. */
+export type SummiRace = FilterableRace &
   Pick<Race, "id" | "slug" | "date_start" | "date_end">;
 
-export function toSamRace(r: Race): SamRace {
+export function toSummiRace(r: Race): SummiRace {
   return {
     id: r.id,
     slug: r.slug,
@@ -23,7 +23,7 @@ export function toSamRace(r: Race): SamRace {
   };
 }
 
-type SamQuery = {
+type SummiQuery = {
   filters?: Partial<RaceFilters>;
   /** 0 = this month, 1 = next month. */
   month?: 0 | 1;
@@ -32,17 +32,17 @@ type SamQuery = {
   sort?: "date" | "points";
 };
 
-export const samGroups = {
+export const summiGroups = {
   when: ["thisMonth", "nextMonth", "next"],
   far: ["first", "marathon", "ultra"],
   where: ["serbia", "wst"],
   points: ["itra", "topItra"],
 } as const;
 
-export type SamGroup = keyof typeof samGroups;
-export type SamQuestion = (typeof samGroups)[SamGroup][number];
+export type SummiGroup = keyof typeof summiGroups;
+export type SummiQuestion = (typeof summiGroups)[SummiGroup][number];
 
-const queries: Record<SamQuestion, SamQuery> = {
+const queries: Record<SummiQuestion, SummiQuery> = {
   thisMonth: { month: 0 },
   nextMonth: { month: 1 },
   next: {},
@@ -61,10 +61,10 @@ function monthStart(today: Date, offset: number) {
   return new Date(today.getFullYear(), today.getMonth() + offset, 1);
 }
 
-export type SamAnswer = { total: number; races: SamRace[]; calendarQuery: string };
+export type SummiAnswer = { total: number; races: SummiRace[]; calendarQuery: string };
 
 /** The races that answer a question, soonest (or most points) first, from today on. */
-export function answer(question: SamQuestion, races: SamRace[], today = new Date(), limit = 5): SamAnswer {
+export function answer(question: SummiQuestion, races: SummiRace[], today = new Date(), limit = 5): SummiAnswer {
   const q = queries[question];
   const filters = { ...noFilters, ...q.filters };
   const from = new Date(today.getFullYear(), today.getMonth(), today.getDate());

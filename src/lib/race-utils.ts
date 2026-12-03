@@ -33,7 +33,7 @@ export function fold(s: string): string {
   return s.toLowerCase().replace(/đ/g, "dj").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
-/** The fields `matches` reads, so slimmer race shapes (Ask Sam) can use it too. */
+/** The fields `matches` reads, so slimmer race shapes (Ask Summi) can use it too. */
 export type FilterableRace = Pick<Race, "name" | "city" | "country" | "series" | "itra_points" | "distances">;
 
 export function matches(race: FilterableRace, f: RaceFilters): boolean {

@@ -430,10 +430,10 @@ export const sr: Dictionary = {
     phases: { mix: "Gelovi + napitak", food: "Prava hrana", liquid: "Tečne kalorije" },
     disclaimer: "Opšte smernice za ishranu, ne medicinski savet. Isprobaj ih na treningu.",
   },
-  sam: {
-    ask: "Pitaj Sama",
-    title: "Pitaj Sama",
-    hello: "Ćao, ja sam Sam. Šta tražiš?",
+  summi: {
+    ask: "Pitaj Samija",
+    title: "Pitaj Samija",
+    hello: "Ćao, ja sam Sami. Šta tražiš?",
     helloText: "Izaberi pitanje i naći ću trke u kalendaru.",
     looking: "Tražim po kalendaru",
     groups: { when: "Kada", far: "Koliko daleko", where: "Gde", points: "Bodovi" },
@@ -465,6 +465,7 @@ export const sr: Dictionary = {
     showAll: { one: "Pogledaj je u kalendaru", few: "Pogledaj sve {n} u kalendaru", other: "Pogledaj svih {n} u kalendaru" },
     askMore: "Pitaj nešto drugo",
     points: "{n} ITRA b.",
+  },
   mascot: {
     /** The mascot's name: Summi in English, Sami in Serbian (from summit). */
     name: "Sami",

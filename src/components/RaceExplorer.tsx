@@ -66,7 +66,7 @@ type ExplorerProps = { races: Race[]; series: RaceSeries[] };
 
 /**
  * Filters can arrive in the address: a race page links with ?series=wst, and
- * Ask Sam with ?country=, ?distance=, ?itra=1 and ?month=2027-04. A new address
+ * Ask Summi with ?country=, ?distance=, ?itra=1 and ?month=2027-04. A new address
  * starts the explorer over from it.
  */
 export function RaceExplorer(props: ExplorerProps) {

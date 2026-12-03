@@ -9,7 +9,7 @@ import type { Metadata } from "next";
 import { Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { AskSamLoader } from "../../components/AskSamLoader";
+import { AskSummiLoader } from "../../components/AskSummiLoader";
 import { Providers } from "../../components/Providers";
 import { defaultLocale, getDictionary, hasLocale, intlLocale, locales } from "../../i18n";
 import { I18nProvider } from "../../i18n/I18nProvider";
@@ -65,9 +65,9 @@ export default async function RootLayout({
         <I18nProvider lang={lang}>
           <Column as="body" background="page" fillWidth margin="0" padding="0" minHeight="100vh">
             {children}
-            {/* Ask Sam floats over every page; it appears once the calendar is read. */}
+            {/* Ask Summi floats over every page; it appears once the calendar is read. */}
             <Suspense fallback={null}>
-              <AskSamLoader />
+              <AskSummiLoader />
             </Suspense>
           </Column>
         </I18nProvider>
