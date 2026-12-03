@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!detail || !hasLocale(lang)) return {};
   const name = seriesName(detail.series.title);
   const t = getDictionary(lang).series;
-  return { title: `${name.short} · ${name.long}`, description: fill(t.metaDescription, { name: name.long, n: detail.races.length }) };
+  return { title: name.long === name.short ? name.long : `${name.short} · ${name.long}`, description: fill(t.metaDescription, { name: name.long, n: detail.races.length }) };
 }
 
 export default async function SeriesPage({ params }: { params: Params }) {

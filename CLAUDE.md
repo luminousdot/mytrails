@@ -6,7 +6,7 @@ Trail race calendar for SE Europe. Next.js (App Router) + Once UI (`@once-ui-sys
 
 - `src/` — Next.js app (Once UI). Pages live under `src/app/[lang]/` (`/sr` default, `/en`); `src/proxy.ts` sends bare paths to a language. Data layer in `src/lib/`, the UI never reads JSON directly.
 - `src/i18n/` — `en.ts` (keys) and `sr.ts` (Serbian, Latin script), `plural()` for Serbian's three forms, `localePath()` for links.
-- `crawler/` — Python (uv). `itra_crawl.py` (Crawl4AI) → `data/sources/itra.json`; `mountain_race.py` (mountain-race.rs series JSON, default WST) → `data/sources/mountain-race.json`; `merge.py` combines them into `data/races.json`.
+- `crawler/` — Python (uv). `itra_crawl.py` (Crawl4AI) → `data/sources/itra.json`; `mountain_race.py` (mountain-race.rs series JSON; `--all` for every series, default WST) → `data/sources/mountain-race.json`; `merge.py` combines them into `data/races.json`.
 - `data/races.json` — the race dataset the app reads. Never edit by hand; rerun `merge.py`.
 - `docs/superpowers/specs/`, `docs/superpowers/plans/` — specs and plans.
 
@@ -15,7 +15,7 @@ Trail race calendar for SE Europe. Next.js (App Router) + Once UI (`@once-ui-sys
 - `npm run dev -- -p 3107` — app on http://localhost:3107 (port 3000 is taken on this Mac)
 - `npm run build` — production build
 - `cd crawler && uv sync && uv run crawl4ai-setup` — first-time crawler setup
-- `cd crawler && uv run itra_crawl.py && uv run mountain_race.py && uv run merge.py && uv run gpx.py && uv run merge.py` — refresh all race data
+- `cd crawler && uv run itra_crawl.py && uv run mountain_race.py --all && uv run merge.py && uv run gpx.py && uv run merge.py` — refresh all race data
 - Elevation profiles: drop a track at `public/gpx/<race slug>.gpx`, then `uv run gpx.py --local-only && uv run merge.py`
 - `npm run lint` / `npx once-ui-validate-ai-code src/**/*.tsx` — checks
 

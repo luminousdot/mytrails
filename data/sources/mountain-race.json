@@ -1,7 +1,119 @@
 {
-  "crawled_at": "2026-11-27T13:32:55+00:00",
+  "crawled_at": "2026-12-03T08:59:47+00:00",
   "source": "mountain-race.rs",
   "series": [
+    {
+      "slug": "gradska-liga",
+      "title": "Gradska Liga",
+      "logo_url": "https://api.mountain-race.rs/storage/series/uw5fXVr8H1mfLfElbNgeeKiCXysrhnQ1xg1EEwlS.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/gradska-liga/"
+    },
+    {
+      "slug": "iskra-trail",
+      "title": "Iskra trail",
+      "logo_url": "https://api.mountain-race.rs/storage/series/657933458_17935739307194667_636956187770878149_n_1778240935.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/iskra-trail/"
+    },
+    {
+      "slug": "jug-trejl-serija",
+      "title": "Југ трејл серија",
+      "logo_url": null,
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/jug-trejl-serija/"
+    },
+    {
+      "slug": "liga-pscg-u-planinskom-trcanju",
+      "title": "Liga  PSCG u planinskom trčanju",
+      "logo_url": "https://api.mountain-race.rs/storage/series/pscg-logo-png_1778597614.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/liga-pscg-u-planinskom-trcanju/"
+    },
+    {
+      "slug": "loznicka-trkacka-liga",
+      "title": "Loznička trkačka liga",
+      "logo_url": null,
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/loznicka-trkacka-liga/"
+    },
+    {
+      "slug": "mostarska-trail-liga",
+      "title": "Mostarska Trail Liga",
+      "logo_url": "https://api.mountain-race.rs/storage/series/489025447_122131297088618671_568898016647693679_n_1770210042.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/mostarska-trail-liga/"
+    },
+    {
+      "slug": "nacionalna-serija-u-planinskom-trcanju",
+      "title": "Nacionalna serija u planinskom trčanju",
+      "logo_url": "https://api.mountain-race.rs/storage/series/J5ThszqLinHrQkqdPKPU4avhPGZuizao2374WrMX.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/nacionalna-serija-u-planinskom-trcanju/"
+    },
+    {
+      "slug": "pljesevicka-trail-liga",
+      "title": "Plješevička trail liga",
+      "logo_url": "https://api.mountain-race.rs/storage/series/Y7k0R8krTELXwnSD6fENIcjjuGLAYZ2KoBZseX1h.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/pljesevicka-trail-liga/"
+    },
+    {
+      "slug": "serbia-epic-series",
+      "title": "Serbia Epic Series",
+      "logo_url": "https://api.mountain-race.rs/storage/series/HnrVxdbuHYWXGvEmO8RBHwKerFnmDKsaxkG2tL2s.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/serbia-epic-series/"
+    },
+    {
+      "slug": "serija-8k",
+      "title": "Serija 8K",
+      "logo_url": null,
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/serija-8k/"
+    },
+    {
+      "slug": "skurunning-liga-makedonija",
+      "title": "Skurunning Liga Makedonija",
+      "logo_url": "https://api.mountain-race.rs/storage/series/cbOUZCDbkfiYL4PmIsBgGLMsWZDF7sgCTqlocee4.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/skurunning-liga-makedonija/"
+    },
+    {
+      "slug": "skyrunning-serbia-montenegro",
+      "title": "Skyrunning Serbia & Montenegro",
+      "logo_url": "https://api.mountain-race.rs/storage/series/zgxENyEH3dDmtu3Xxb9roQITVQH63zs5469e7eDI.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/skyrunning-serbia-montenegro/"
+    },
+    {
+      "slug": "suboticka-liga-drugarstva",
+      "title": "Subotička Liga Drugarstva",
+      "logo_url": "https://api.mountain-race.rs/storage/series/416018002_1808912612881604_1645168519285096503_n_1778240926.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/suboticka-liga-drugarstva/"
+    },
+    {
+      "slug": "sumadija-trejl",
+      "title": "Šumadija Trejl",
+      "logo_url": "https://api.mountain-race.rs/storage/series/IMG_7181-Sumadija-Trejl_1778241696.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/sumadija-trejl/"
+    },
+    {
+      "slug": "ttls",
+      "title": "TTLS | Treking i Trejl liga Srbije",
+      "logo_url": "https://api.mountain-race.rs/storage/series/3ETtOd003jhHROJjHRtmalLdrsKLbZnT0l7P5rdx.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/ttls/"
+    },
+    {
+      "slug": "vtl",
+      "title": "VTL | Vojvođanska treking liga",
+      "logo_url": "https://api.mountain-race.rs/storage/series/F2Lsh1mmxv6CkviWyMktfRthlPW6DV104CbKqb7Z.webp",
+      "cover_url": null,
+      "url": "https://mountain-race.rs/s/vtl/"
+    },
     {
       "slug": "wst",
       "title": "WST | West Serbia Trail Series",
@@ -11,6 +123,3565 @@
     }
   ],
   "races": [
+    {
+      "id": "mr-90",
+      "race_key": "trka-stepenim-lugom",
+      "name": "Trka Stepenim Lugom 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Beograd",
+      "date_start": "2025-03-08",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/trka-stepenim-lugom/2025/",
+      "website": "https://mountain-race.rs/trka/trka-stepenim-lugom/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/QMBnQgDOrA55IkgVhrykFoXG0mPE1cVqe3LSsHb6.webp",
+        "source": "mountain-race"
+      },
+      "distances": [],
+      "series": [
+        {
+          "slug": "gradska-liga",
+          "title": "Gradska Liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-91",
+      "race_key": "bara-reva-trail",
+      "name": "Bara Reva Trail 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Beograd",
+      "date_start": "2025-04-27",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/bara-reva-trail/2025/",
+      "website": "https://mountain-race.rs/trka/bara-reva-trail/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/ZjoJHRWhOcqpWFrXXKaY50LbCtrAh2vuc94jm6Ah.webp",
+        "source": "mountain-race"
+      },
+      "distances": [],
+      "series": [
+        {
+          "slug": "gradska-liga",
+          "title": "Gradska Liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-92",
+      "race_key": "trka-na-10-kilometara",
+      "name": "Trka na 10 kilometara 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Beograd",
+      "date_start": "2025-05-07",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/trka-na-10-kilometara/2025/",
+      "website": "https://mountain-race.rs/trka/trka-na-10-kilometara/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/G4Z3dPb4V42vndy6BnmAK8WrmJxc1BkNKFuk7JqI.webp",
+        "source": "mountain-race"
+      },
+      "distances": [],
+      "series": [
+        {
+          "slug": "gradska-liga",
+          "title": "Gradska Liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-215",
+      "race_key": "trka-stepenim-lugom",
+      "name": "Trka Stepenim Lugom 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Beograd",
+      "date_start": "2026-02-28",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/trka-stepenim-lugom/2026/",
+      "website": "https://mountain-race.rs/trka/trka-stepenim-lugom/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/QMBnQgDOrA55IkgVhrykFoXG0mPE1cVqe3LSsHb6.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "7 km 340 D+",
+          "distance_km": 7.0,
+          "elevation_gain_m": 340
+        }
+      ],
+      "series": [
+        {
+          "slug": "gradska-liga",
+          "title": "Gradska Liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-216",
+      "race_key": "bara-reva-trail",
+      "name": "Bara Reva Trail 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Beograd",
+      "date_start": "2026-04-22",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/bara-reva-trail/2026/",
+      "website": "https://mountain-race.rs/trka/bara-reva-trail/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/ZjoJHRWhOcqpWFrXXKaY50LbCtrAh2vuc94jm6Ah.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "12 km",
+          "distance_km": 12.0
+        }
+      ],
+      "series": [
+        {
+          "slug": "gradska-liga",
+          "title": "Gradska Liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-301",
+      "race_key": "trka-na-10-kilometara",
+      "name": "Trka na 10 kilometara 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Beograd, Večna vatra\" u Parku prijateljstva",
+      "date_start": "2026-10-28",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/trka-na-10-kilometara/2026/",
+      "website": "https://mountain-race.rs/trka/trka-na-10-kilometara/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/G4Z3dPb4V42vndy6BnmAK8WrmJxc1BkNKFuk7JqI.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "10 km",
+          "distance_km": 10.0
+        }
+      ],
+      "series": [
+        {
+          "slug": "gradska-liga",
+          "title": "Gradska Liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-309",
+      "race_key": "babe-trail",
+      "name": "Babe Trail 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Stojnik",
+      "date_start": "2026-11-29",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/babe-trail/2026/",
+      "website": "https://mountain-race.rs/trka/babe-trail/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/887011221_18472904938143834_5566321214872860193_n_1794075884.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "11.5 km 450 D+",
+          "distance_km": 11.5,
+          "elevation_gain_m": 450
+        }
+      ],
+      "series": [
+        {
+          "slug": "gradska-liga",
+          "title": "Gradska Liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-214",
+      "race_key": "kosutnjak-trail",
+      "name": "Košutnjak trail 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Košutnjak",
+      "date_start": "2026-03-22",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/kosutnjak-trail/2026/",
+      "website": "https://mountain-race.rs/trka/kosutnjak-trail/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/610684138_17925032178194667_8639874799255409703_n_1768852119.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "10.7 km 358 D+",
+          "distance_km": 10.7,
+          "elevation_gain_m": 358
+        },
+        {
+          "name": "7.4 km 180 D+",
+          "distance_km": 7.4,
+          "elevation_gain_m": 180
+        }
+      ],
+      "series": [
+        {
+          "slug": "iskra-trail",
+          "title": "Iskra trail"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-211",
+      "race_key": "iskra-trail",
+      "name": "Kosmaj trail 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Kosmaj, Spomenik Kosmajskom partizanskom odredu",
+      "date_start": "2026-06-21",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/iskra-trail/2026-kosmaj-trail/",
+      "website": "https://mountain-race.rs/trka/iskra-trail/2026-kosmaj-trail/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/starts/504345215_17903429088194667_3344216419733348272_n_1768851398.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "19 km 1074 D+",
+          "distance_km": 19.0,
+          "elevation_gain_m": 1074
+        },
+        {
+          "name": "10.45 km 569 D+",
+          "distance_km": 10.45,
+          "elevation_gain_m": 569
+        },
+        {
+          "name": "6 km 275 D+",
+          "distance_km": 6.0,
+          "elevation_gain_m": 275
+        }
+      ],
+      "series": [
+        {
+          "slug": "iskra-trail",
+          "title": "Iskra trail"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-212",
+      "race_key": "avala-nocna-trail",
+      "name": "Avala noćna trail 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Avalski toranj, Beograd",
+      "date_start": "2026-08-29",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/avala-nocna-trail/2026/",
+      "website": "https://mountain-race.rs/trka/avala-nocna-trail/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/iskra-avala-nocna-ostani-budan.jpg_1768851689.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "10 km 527 D+",
+          "distance_km": 10.0,
+          "elevation_gain_m": 527
+        },
+        {
+          "name": "6 km 319 D+",
+          "distance_km": 6.0,
+          "elevation_gain_m": 319
+        }
+      ],
+      "series": [
+        {
+          "slug": "iskra-trail",
+          "title": "Iskra trail"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-213",
+      "race_key": "avala-trail",
+      "name": "Avala trail 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Avalski toranj, Beograd",
+      "date_start": "2026-08-30",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/avala-trail/2026/",
+      "website": "https://mountain-race.rs/trka/avala-trail/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/453441614_1012455806835504_4820582023087532613_n_1768851929.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "10 km 527 D+",
+          "distance_km": 10.0,
+          "elevation_gain_m": 527
+        },
+        {
+          "name": "6 km 319 D+",
+          "distance_km": 6.0,
+          "elevation_gain_m": 319
+        }
+      ],
+      "series": [
+        {
+          "slug": "iskra-trail",
+          "title": "Iskra trail"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-296",
+      "race_key": "kamenica-trejl-2",
+      "name": "Kamenica trejl 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Izletište Dabilo, Kamenica (Niš)",
+      "date_start": "2026-10-18",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/kamenica-trejl-2/2026/",
+      "website": "https://mountain-race.rs/trka/kamenica-trejl-2/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/808661234_18095508080247266_7038851408405274988_n_1789930020.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Kamenica trejl",
+          "distance_km": 20.7,
+          "elevation_gain_m": 807
+        },
+        {
+          "name": "Dabilo trejl",
+          "distance_km": 5.6,
+          "elevation_gain_m": 243
+        }
+      ],
+      "series": [
+        {
+          "slug": "jug-trejl-serija",
+          "title": "Југ трејл серија"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-129",
+      "race_key": "bjelogrivac-trail",
+      "name": "BJELOGRIVAC TRAIL 2025",
+      "country": "Montenegro",
+      "country_code": "ME",
+      "city": "Planina Bjelasica, Mojkovac",
+      "date_start": "2025-06-28",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/bjelogrivac-trail/2025/",
+      "website": "https://mountain-race.rs/trka/bjelogrivac-trail/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/bIDvOnP88kVd4EjiT1RvtgCF03WyQ0XGyoO65bnp.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "19 km 750 D+",
+          "distance_km": 19.0,
+          "elevation_gain_m": 750
+        }
+      ],
+      "series": [
+        {
+          "slug": "liga-pscg-u-planinskom-trcanju",
+          "title": "Liga  PSCG u planinskom trčanju"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-128",
+      "race_key": "planinska-trka-prokletije-trail",
+      "name": "PLANINSKA TRKA “PROKLETIJE TRAIL” 2025",
+      "country": "Montenegro",
+      "country_code": "ME",
+      "city": "Prokletije, Gusinje",
+      "date_start": "2025-08-03",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/planinska-trka-prokletije-trail/2025/",
+      "website": "https://mountain-race.rs/trka/planinska-trka-prokletije-trail/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/Kjjs9S3pTWfoTLvZluHw5yGfzoKhpGJ0sNAT6yXq.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "18.5 km 1090 D+",
+          "distance_km": 18.5,
+          "elevation_gain_m": 1090
+        }
+      ],
+      "series": [
+        {
+          "slug": "liga-pscg-u-planinskom-trcanju",
+          "title": "Liga  PSCG u planinskom trčanju"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-263",
+      "race_key": "bjelasica-half-vertical",
+      "name": "Bjelasica Half Vertical 2026",
+      "country": "Montenegro",
+      "country_code": "ME",
+      "city": "Restoran Troglava - Kolašin 1600",
+      "date_start": "2026-05-09",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/bjelasica-half-vertical/2026/",
+      "website": "https://mountain-race.rs/trka/bjelasica-half-vertical/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/687684602_18007764674909938_2589713269036121569_n_1778514225.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "4.5 km 500 D+",
+          "distance_km": 4.5,
+          "elevation_gain_m": 500
+        }
+      ],
+      "series": [
+        {
+          "slug": "liga-pscg-u-planinskom-trcanju",
+          "title": "Liga  PSCG u planinskom trčanju"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-45",
+      "race_key": "gucevo-vertikal",
+      "name": "Gučevo vertikal 2024",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Park u Banji Koviljači",
+      "date_start": "2024-12-22",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/gucevo-vertikal/2024/",
+      "website": "https://mountain-race.rs/trka/gucevo-vertikal/2024/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/7JpIQNmbZdi85xe2qj0vCExprRODYkMDYLi2rOPm.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "9 km 930 D+",
+          "distance_km": 9.0,
+          "elevation_gain_m": 930
+        }
+      ],
+      "series": [
+        {
+          "slug": "loznicka-trkacka-liga",
+          "title": "Loznička trkačka liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-219",
+      "race_key": "jastrebinka",
+      "name": "Jastrebinka 2026",
+      "country": "Bosnia and Herzegovina",
+      "country_code": "BA",
+      "city": "Mostar",
+      "date_start": "2026-02-14",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/jastrebinka/2026/",
+      "website": "https://mountain-race.rs/trka/jastrebinka/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/617071792_122172285800618671_9189015237917433655_n_1770210269.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "26 km 1450 D+",
+          "distance_km": 26.0,
+          "elevation_gain_m": 1450
+        }
+      ],
+      "series": [
+        {
+          "slug": "mostarska-trail-liga",
+          "title": "Mostarska Trail Liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-227",
+      "race_key": "sivadije",
+      "name": "Sivadije 2026",
+      "country": "Bosnia and Herzegovina",
+      "country_code": "BA",
+      "city": "Rujište/Prenj",
+      "date_start": "2026-04-25",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/sivadije/2026/",
+      "website": "https://mountain-race.rs/trka/sivadije/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/637635123_122175794966618671_2602538502709141431_n_1771831942.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Blue Race",
+          "distance_km": 20.0,
+          "elevation_gain_m": 1200
+        },
+        {
+          "name": "Green race",
+          "distance_km": 12.5,
+          "elevation_gain_m": 650
+        }
+      ],
+      "series": [
+        {
+          "slug": "mostarska-trail-liga",
+          "title": "Mostarska Trail Liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-283",
+      "race_key": "velez",
+      "name": "VELEŽ 2026",
+      "country": "Bosnia and Herzegovina",
+      "country_code": "BA",
+      "city": "Nevesinje, Šipovac (Mostar)",
+      "date_start": "2026-10-17",
+      "canceled": true,
+      "registration_url": "https://mountain-race.rs/trka/velez/2026/",
+      "website": "https://mountain-race.rs/trka/velez/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/766762666_122192249600618671_4971568230262805913_n_1786539956.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "23 km 1900 D+",
+          "distance_km": 23.0,
+          "elevation_gain_m": 1900
+        }
+      ],
+      "series": [
+        {
+          "slug": "mostarska-trail-liga",
+          "title": "Mostarska Trail Liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-264",
+      "race_key": "nebeski-visovi",
+      "name": "Nebeski visovi 2024",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Jablanica, Zlatibor",
+      "date_start": "2024-04-20",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/nebeski-visovi/2024/",
+      "website": "https://mountain-race.rs/trka/nebeski-visovi/2024/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/Nebeski visovil-Photo-ShadowHunter (487 of 1047) (1)_1779363069.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "21 km 1400 D+",
+          "distance_km": 21.0,
+          "elevation_gain_m": 1400
+        },
+        {
+          "name": "10 km 500 D+",
+          "distance_km": 10.0,
+          "elevation_gain_m": 500
+        }
+      ],
+      "series": [
+        {
+          "slug": "nacionalna-serija-u-planinskom-trcanju",
+          "title": "Nacionalna serija u planinskom trčanju"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-22",
+      "race_key": "nebeski-visovi",
+      "name": "Nebeski visovi 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Jablanica, Zlatibor",
+      "date_start": "2025-05-03",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/nebeski-visovi/2025/",
+      "website": "https://mountain-race.rs/trka/nebeski-visovi/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/Nebeski visovil-Photo-ShadowHunter (487 of 1047) (1)_1779363069.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Crvena staza",
+          "distance_km": 21.0,
+          "elevation_gain_m": 1400
+        },
+        {
+          "name": "Plava staza",
+          "distance_km": 10.0,
+          "elevation_gain_m": 500
+        }
+      ],
+      "series": [
+        {
+          "slug": "nacionalna-serija-u-planinskom-trcanju",
+          "title": "Nacionalna serija u planinskom trčanju"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-28",
+      "race_key": "rtanj-vertikal",
+      "name": "Rtanj Vertikal 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Rtanj",
+      "date_start": "2025-05-31",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/rtanj-vertikal/2025/",
+      "website": "https://mountain-race.rs/trka/rtanj-vertikal/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/xJIIanPpYr3PKF44ARB9UYedOev8F4WryMgg4odc_1776769758.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "6 km 950 D+",
+          "distance_km": 6.0,
+          "elevation_gain_m": 950
+        }
+      ],
+      "series": [
+        {
+          "slug": "nacionalna-serija-u-planinskom-trcanju",
+          "title": "Nacionalna serija u planinskom trčanju"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-26",
+      "race_key": "tara-ultra-trail",
+      "name": "Tara Ultra Trail 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Bajina Bašta",
+      "date_start": "2025-07-05",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/tara-ultra-trail/2025/",
+      "website": "https://mountain-race.rs/trka/tara-ultra-trail/2025/",
+      "itra_points": 3,
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/qFOoQymUbJCBR0Uum5T6Cfxp7QeQL13K731I45NY.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "TUT62",
+          "distance_km": 63.0,
+          "elevation_gain_m": 3000,
+          "itra_points": 3,
+          "time_limit_hours": 12.5
+        },
+        {
+          "name": "TUT28",
+          "distance_km": 29.0,
+          "elevation_gain_m": 1550,
+          "itra_points": 1
+        },
+        {
+          "name": "TUT12",
+          "distance_km": 13.0,
+          "elevation_gain_m": 650
+        }
+      ],
+      "series": [
+        {
+          "slug": "nacionalna-serija-u-planinskom-trcanju",
+          "title": "Nacionalna serija u planinskom trčanju"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-74",
+      "race_key": "trail-race-kopaonik",
+      "name": "Trail race Kopaonik 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Kopaonik",
+      "date_start": "2025-07-25",
+      "date_end": "2025-07-27",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/trail-race-kopaonik/2025/",
+      "website": "https://mountain-race.rs/trka/trail-race-kopaonik/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/5PxQOKJAx78PxzsW99DfRXs0QbFCZC7M4nSk9TdG.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "15 km 540 D+",
+          "distance_km": 15.0,
+          "elevation_gain_m": 540
+        },
+        {
+          "name": "7 km 240 D+",
+          "distance_km": 7.0,
+          "elevation_gain_m": 240
+        },
+        {
+          "name": "Trail race kids",
+          "distance_km": 0.5
+        }
+      ],
+      "series": [
+        {
+          "slug": "nacionalna-serija-u-planinskom-trcanju",
+          "title": "Nacionalna serija u planinskom trčanju"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-27",
+      "race_key": "suva-trail",
+      "name": "Suva trail 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Suva Planina, Niš",
+      "date_start": "2025-08-23",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/suva-trail/2025/",
+      "website": "https://mountain-race.rs/trka/suva-trail/2025/",
+      "itra_points": 2,
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/6ojl3Y3yvJzdDaiirEnRAbsGaaWqwk2qJePYChYd.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "47.2 km 2700 D+",
+          "distance_km": 47.2,
+          "elevation_gain_m": 2700,
+          "itra_points": 2
+        },
+        {
+          "name": "Kutina Trail",
+          "distance_km": 16.2,
+          "elevation_gain_m": 920
+        }
+      ],
+      "series": [
+        {
+          "slug": "nacionalna-serija-u-planinskom-trcanju",
+          "title": "Nacionalna serija u planinskom trčanju"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-136",
+      "race_key": "avala-trail-race",
+      "name": "Avala Trail Race 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Avala",
+      "date_start": "2026-03-14",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/avala-trail-race/2026/",
+      "website": "https://mountain-race.rs/trka/avala-trail-race/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/Dcb0Unr8Scns9sjWOXPa1VeaUAkvt9affgZZaMXO.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Avala 18K",
+          "distance_km": 18.0,
+          "elevation_gain_m": 790
+        },
+        {
+          "name": "Avala 12K",
+          "distance_km": 12.0,
+          "elevation_gain_m": 520
+        },
+        {
+          "name": "Avala 7.5K",
+          "distance_km": 7.5,
+          "elevation_gain_m": 300
+        }
+      ],
+      "series": [
+        {
+          "slug": "nacionalna-serija-u-planinskom-trcanju",
+          "title": "Nacionalna serija u planinskom trčanju"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-156",
+      "race_key": "kablar-skyrace",
+      "name": "Kablar Skyrace 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Овчар Бања",
+      "date_start": "2026-04-04",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/kablar-skyrace/2026/",
+      "website": "https://mountain-race.rs/trka/kablar-skyrace/2026/",
+      "itra_points": 1,
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/kablar_1776799548.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "22 km 1500 D+",
+          "distance_km": 22.0,
+          "elevation_gain_m": 1500,
+          "itra_points": 1
+        }
+      ],
+      "series": [
+        {
+          "slug": "nacionalna-serija-u-planinskom-trcanju",
+          "title": "Nacionalna serija u planinskom trčanju"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-157",
+      "race_key": "rtanj-vertikal",
+      "name": "Rtanj Vertikal 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Rtanj",
+      "date_start": "2026-04-18",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/rtanj-vertikal/2026/",
+      "website": "https://mountain-race.rs/trka/rtanj-vertikal/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/xJIIanPpYr3PKF44ARB9UYedOev8F4WryMgg4odc_1776769758.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Vertikalni kilometar",
+          "distance_km": 4.6,
+          "elevation_gain_m": 950
+        }
+      ],
+      "series": [
+        {
+          "slug": "nacionalna-serija-u-planinskom-trcanju",
+          "title": "Nacionalna serija u planinskom trčanju"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-158",
+      "race_key": "nebeski-visovi",
+      "name": "Nebeski visovi 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Jablanica, Zlatibor",
+      "date_start": "2026-05-16",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/nebeski-visovi/2026/",
+      "website": "https://mountain-race.rs/trka/nebeski-visovi/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/Nebeski visovil-Photo-ShadowHunter (487 of 1047) (1)_1779363069.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "21 km 1400 D+",
+          "distance_km": 21.0,
+          "elevation_gain_m": 1400
+        },
+        {
+          "name": "10 km 500 D+",
+          "distance_km": 10.0,
+          "elevation_gain_m": 500
+        }
+      ],
+      "series": [
+        {
+          "slug": "nacionalna-serija-u-planinskom-trcanju",
+          "title": "Nacionalna serija u planinskom trčanju"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-235",
+      "race_key": "tara-extreme-skychallenge",
+      "name": "Tara Extreme SkyChallenge 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Bajina Bašta",
+      "date_start": "2026-08-22",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/tara-extreme-skychallenge/2026/",
+      "website": "https://mountain-race.rs/trka/tara-extreme-skychallenge/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/783875991_1634424512015991_8853167608761841628_n_1792665813.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Tara Extreme Skymarathon",
+          "distance_km": 46.0,
+          "elevation_gain_m": 3300,
+          "time_limit_hours": 12.0
+        },
+        {
+          "name": "Tara Extreme Skyrace",
+          "distance_km": 24.0,
+          "elevation_gain_m": 1700
+        },
+        {
+          "name": "Tara Extreme Skytrail",
+          "distance_km": 10.0,
+          "elevation_gain_m": 700
+        }
+      ],
+      "series": [
+        {
+          "slug": "nacionalna-serija-u-planinskom-trcanju",
+          "title": "Nacionalna serija u planinskom trčanju"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-294",
+      "race_key": "avala-trail-race",
+      "name": "Avala Trail Race 2027",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Avala",
+      "date_start": "2027-03-13",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/avala-trail-race/2027/",
+      "website": "https://mountain-race.rs/trka/avala-trail-race/2027/",
+      "itra_points": 1,
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/Dcb0Unr8Scns9sjWOXPa1VeaUAkvt9affgZZaMXO.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "18 km 790 D+",
+          "distance_km": 18.0,
+          "elevation_gain_m": 790,
+          "itra_points": 1
+        },
+        {
+          "name": "12 km 520 D+",
+          "distance_km": 12.0,
+          "elevation_gain_m": 520
+        },
+        {
+          "name": "7.5 km 300 D+",
+          "distance_km": 7.5,
+          "elevation_gain_m": 300
+        },
+        {
+          "name": "Avala trail race KIDS",
+          "distance_km": 1.5,
+          "elevation_gain_m": 90
+        }
+      ],
+      "series": [
+        {
+          "slug": "nacionalna-serija-u-planinskom-trcanju",
+          "title": "Nacionalna serija u planinskom trčanju"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-80",
+      "race_key": "sutica-kamen-trail",
+      "name": "ŠUTIĆA KAMEN trail 2025",
+      "country": "Bosnia and Herzegovina",
+      "country_code": "BA",
+      "city": "Bihać, planine Plješevica",
+      "date_start": "2025-04-19",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/sutica-kamen-trail/2025/",
+      "website": "https://mountain-race.rs/trka/sutica-kamen-trail/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/B5oFSWwH4hazsmjxGzoEr6hbT3bYDP23C0GEsgec.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "16 km 660 D+",
+          "distance_km": 16.0,
+          "elevation_gain_m": 660
+        }
+      ],
+      "series": [
+        {
+          "slug": "pljesevicka-trail-liga",
+          "title": "Plješevička trail liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-81",
+      "race_key": "dva-vrha-trail",
+      "name": "DVA VRHA trail 2025",
+      "country": "Bosnia and Herzegovina",
+      "country_code": "BA",
+      "city": "Bihać",
+      "date_start": "2025-05-17",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/dva-vrha-trail/2025/",
+      "website": "https://mountain-race.rs/trka/dva-vrha-trail/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/dmggHsr44VxWd4xZteKj7nCKLuzsJdDFxWL4SwJ9.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "28 km 1300 D+",
+          "distance_km": 28.0,
+          "elevation_gain_m": 1300
+        }
+      ],
+      "series": [
+        {
+          "slug": "pljesevicka-trail-liga",
+          "title": "Plješevička trail liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-82",
+      "race_key": "nocni-vrijesak-trail",
+      "name": "NOĆNI VRIJESAK trail 2025",
+      "country": "Bosnia and Herzegovina",
+      "country_code": "BA",
+      "city": "Bihać, planine Plješevica",
+      "date_start": "2025-06-07",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/nocni-vrijesak-trail/2025/",
+      "website": "https://mountain-race.rs/trka/nocni-vrijesak-trail/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/0ao7CFQl4Q2SxuAW3tTAR9IZioOHDoywU1WgQDv3.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "14 km 760 D+",
+          "distance_km": 14.0,
+          "elevation_gain_m": 760
+        }
+      ],
+      "series": [
+        {
+          "slug": "pljesevicka-trail-liga",
+          "title": "Plješevička trail liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-83",
+      "race_key": "6h-zavalja",
+      "name": "6h ZAVALJA 2025",
+      "country": "Bosnia and Herzegovina",
+      "country_code": "BA",
+      "city": "Bihać, planine Plješevica",
+      "date_start": "2025-08-23",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/6h-zavalja/2025/",
+      "website": "https://mountain-race.rs/trka/6h-zavalja/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/to25eRs1BtnsCQ2NrKpRWKJFqPSOlkMfHlw9YC6B.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "4 km 100 D+",
+          "distance_km": 4.0,
+          "elevation_gain_m": 100
+        }
+      ],
+      "series": [
+        {
+          "slug": "pljesevicka-trail-liga",
+          "title": "Plješevička trail liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-84",
+      "race_key": "javornjaca-trail",
+      "name": "JAVORNJAČA trail 2025",
+      "country": "Bosnia and Herzegovina",
+      "country_code": "BA",
+      "city": "Bihać, planine Plješevica",
+      "date_start": "2025-09-27",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/javornjaca-trail/2025/",
+      "website": "https://mountain-race.rs/trka/javornjaca-trail/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/rIFMcE4AcXGWBfYdRUtbr2KyUgF50mzazBIgtNn3.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "19 km 987 D+",
+          "distance_km": 19.0,
+          "elevation_gain_m": 987
+        }
+      ],
+      "series": [
+        {
+          "slug": "pljesevicka-trail-liga",
+          "title": "Plješevička trail liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-85",
+      "race_key": "dvije-drage-trail",
+      "name": "DVIJE DRAGE trail 2025",
+      "country": "Bosnia and Herzegovina",
+      "country_code": "BA",
+      "city": "Bihać, planine Plješevica",
+      "date_start": "2025-10-18",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/dvije-drage-trail/2025/",
+      "website": "https://mountain-race.rs/trka/dvije-drage-trail/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/ZQV9oDltAlCHgR1P4UBtZLi6aILUronPouzQvpQI.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "10 km 330 D+",
+          "distance_km": 10.0,
+          "elevation_gain_m": 330
+        }
+      ],
+      "series": [
+        {
+          "slug": "pljesevicka-trail-liga",
+          "title": "Plješevička trail liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-265",
+      "race_key": "sutica-kamen-trail",
+      "name": "ŠUTIĆA KAMEN trail 2026",
+      "country": "Bosnia and Herzegovina",
+      "country_code": "BA",
+      "city": "Bihać, planina Plješevica",
+      "date_start": "2026-05-16",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/sutica-kamen-trail/2026/",
+      "website": "https://mountain-race.rs/trka/sutica-kamen-trail/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/starts/700343426_961243096702029_1140636330434085862_n_1779084677.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "15 km 660 D+",
+          "distance_km": 15.0,
+          "elevation_gain_m": 660
+        }
+      ],
+      "series": [
+        {
+          "slug": "pljesevicka-trail-liga",
+          "title": "Plješevička trail liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-266",
+      "race_key": "dva-vrha-trail",
+      "name": "DVA VRHA trail 2026",
+      "country": "Bosnia and Herzegovina",
+      "country_code": "BA",
+      "city": "Bihać",
+      "date_start": "2026-06-06",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/dva-vrha-trail/2026/",
+      "website": "https://mountain-race.rs/trka/dva-vrha-trail/2026/",
+      "itra_points": 1,
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/dmggHsr44VxWd4xZteKj7nCKLuzsJdDFxWL4SwJ9.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "28 km 1300 D+",
+          "distance_km": 28.0,
+          "elevation_gain_m": 1300,
+          "itra_points": 1
+        }
+      ],
+      "series": [
+        {
+          "slug": "pljesevicka-trail-liga",
+          "title": "Plješevička trail liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-267",
+      "race_key": "dvije-drage-trail",
+      "name": "NOĆNI DVIJE DRAGE trail 2026",
+      "country": "Bosnia and Herzegovina",
+      "country_code": "BA",
+      "city": "Bihać, planine Plješevica",
+      "date_start": "2026-07-18",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/dvije-drage-trail/2026-nocni-dvije-drage-trail/",
+      "website": "https://mountain-race.rs/trka/dvije-drage-trail/2026-nocni-dvije-drage-trail/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/starts/Plakati-2026-45-Recovered_03_1779084326.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "10 km 330 D+",
+          "distance_km": 10.0,
+          "elevation_gain_m": 330
+        }
+      ],
+      "series": [
+        {
+          "slug": "pljesevicka-trail-liga",
+          "title": "Plješevička trail liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-268",
+      "race_key": "6h-zavalja",
+      "name": "6h ZAVALJA 2026",
+      "country": "Bosnia and Herzegovina",
+      "country_code": "BA",
+      "city": "Bihać, planina Plješevica",
+      "date_start": "2026-08-22",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/6h-zavalja/2026/",
+      "website": "https://mountain-race.rs/trka/6h-zavalja/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/to25eRs1BtnsCQ2NrKpRWKJFqPSOlkMfHlw9YC6B.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "loop",
+          "distance_km": 4.0,
+          "elevation_gain_m": 100
+        }
+      ],
+      "series": [
+        {
+          "slug": "pljesevicka-trail-liga",
+          "title": "Plješevička trail liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-269",
+      "race_key": "javornjaca-trail",
+      "name": "JAVORNJAČA trail 2026",
+      "country": "Bosnia and Herzegovina",
+      "country_code": "BA",
+      "city": "Bihać, planina Plješevica",
+      "date_start": "2026-09-26",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/javornjaca-trail/2026/",
+      "website": "https://mountain-race.rs/trka/javornjaca-trail/2026/",
+      "itra_points": 1,
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/rIFMcE4AcXGWBfYdRUtbr2KyUgF50mzazBIgtNn3.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "19 km 1000 D+",
+          "distance_km": 19.0,
+          "elevation_gain_m": 1000,
+          "itra_points": 1
+        }
+      ],
+      "series": [
+        {
+          "slug": "pljesevicka-trail-liga",
+          "title": "Plješevička trail liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-270",
+      "race_key": "nocni-vrijesak-trail",
+      "name": "VRIJESAK trail 2026",
+      "country": "Bosnia and Herzegovina",
+      "country_code": "BA",
+      "city": "Bihać, planina Plješevica",
+      "date_start": "2026-10-24",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/nocni-vrijesak-trail/2026-vrijesak-trail/",
+      "website": "https://mountain-race.rs/trka/nocni-vrijesak-trail/2026-vrijesak-trail/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/0ao7CFQl4Q2SxuAW3tTAR9IZioOHDoywU1WgQDv3.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "14 km 760 D+",
+          "distance_km": 14.0,
+          "elevation_gain_m": 760
+        }
+      ],
+      "series": [
+        {
+          "slug": "pljesevicka-trail-liga",
+          "title": "Plješevička trail liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-15",
+      "race_key": "serbia-epic-andrevlje",
+      "name": "Serbia Epic Andrevlje 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Andrevlje, Fruška Gora",
+      "date_start": "2025-03-23",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/serbia-epic-andrevlje/2025/",
+      "website": "https://mountain-race.rs/trka/serbia-epic-andrevlje/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/7bKzAJwfAViGUs4NjTuCSjYNZFJmHDDIPGfYnrwj.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "13.6 km 400 D+",
+          "distance_km": 13.6,
+          "elevation_gain_m": 400
+        },
+        {
+          "name": "5.4 km 180 D+",
+          "distance_km": 5.4,
+          "elevation_gain_m": 180
+        }
+      ],
+      "series": [
+        {
+          "slug": "serbia-epic-series",
+          "title": "Serbia Epic Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-21",
+      "race_key": "serbia-epic-pirot-4-kilometar",
+      "name": "Serbia Epic PIROT 4 Kilometar 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Pirot",
+      "date_start": "2025-04-13",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/serbia-epic-pirot-4-kilometar/2025/",
+      "website": "https://mountain-race.rs/trka/serbia-epic-pirot-4-kilometar/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/CGEMhbUWU1QhmSEENVyXeQ65zYpG5DOLKV0dBQVE.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "15 km",
+          "distance_km": 15.0
+        }
+      ],
+      "series": [
+        {
+          "slug": "serbia-epic-series",
+          "title": "Serbia Epic Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-64",
+      "race_key": "serbia-epic-vrnjacka-banja",
+      "name": "Serbia Epic Vrnjačka Banja 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Vrnjačka banja",
+      "date_start": "2025-06-07",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/serbia-epic-vrnjacka-banja/2025/",
+      "website": "https://mountain-race.rs/trka/serbia-epic-vrnjacka-banja/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/hJJDe81VSSnWHDjjk1pZbYZmH2Kzk1DCVrLhzBED.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "20 km",
+          "distance_km": 20.0
+        },
+        {
+          "name": "10 km",
+          "distance_km": 10.0
+        }
+      ],
+      "series": [
+        {
+          "slug": "serbia-epic-series",
+          "title": "Serbia Epic Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-65",
+      "race_key": "serbia-epic-skoda-stara-planina",
+      "name": "Serbia Epic ŠKODA Stara Planina 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Stara Planina",
+      "date_start": "2025-08-23",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/serbia-epic-skoda-stara-planina/2025/",
+      "website": "https://mountain-race.rs/trka/serbia-epic-skoda-stara-planina/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/gZWjSCzg4i1vtP4j95aW1w57GXHfCTFzihb0gEIc.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "15 km",
+          "distance_km": 15.0
+        },
+        {
+          "name": "10 km",
+          "distance_km": 10.0
+        }
+      ],
+      "series": [
+        {
+          "slug": "serbia-epic-series",
+          "title": "Serbia Epic Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-143",
+      "race_key": "serbia-epic-kosutnjak",
+      "name": "Serbia EPIC KOŠUTNJAK 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Košutnjak pionirski grad",
+      "date_start": "2026-03-01",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/serbia-epic-kosutnjak/2026-serbia-epic-kosutnjak/",
+      "website": "https://mountain-race.rs/trka/serbia-epic-kosutnjak/2026-serbia-epic-kosutnjak/",
+      "distances": [
+        {
+          "name": "9 km 195 D+",
+          "distance_km": 9.0,
+          "elevation_gain_m": 195
+        },
+        {
+          "name": "6 km 107 D+",
+          "distance_km": 6.0,
+          "elevation_gain_m": 107
+        }
+      ],
+      "series": [
+        {
+          "slug": "serbia-epic-series",
+          "title": "Serbia Epic Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-144",
+      "race_key": "serbia-epic-fruska-gora-trail-2",
+      "name": "Serbia EPIC FRUŠKA GORA TRAIL #2 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Andrevlje",
+      "date_start": "2026-03-22",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/serbia-epic-fruska-gora-trail-2/2026-serbia-epic-fruska-gora-trail-2/",
+      "website": "https://mountain-race.rs/trka/serbia-epic-fruska-gora-trail-2/2026-serbia-epic-fruska-gora-trail-2/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/487054000_18060144866015463_859634959252445775_n_1764862267.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "13.7 km 400 D+",
+          "distance_km": 13.7,
+          "elevation_gain_m": 400
+        },
+        {
+          "name": "5.4 km 180 D+",
+          "distance_km": 5.4,
+          "elevation_gain_m": 180
+        }
+      ],
+      "series": [
+        {
+          "slug": "serbia-epic-series",
+          "title": "Serbia Epic Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-147",
+      "race_key": "serbia-epic-mionica-3",
+      "name": "Serbia EPIC MIONICA #3 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Mionica",
+      "date_start": "2026-05-31",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/serbia-epic-mionica-3/2026-serbia-epic-mionica-3/",
+      "website": "https://mountain-race.rs/trka/serbia-epic-mionica-3/2026-serbia-epic-mionica-3/",
+      "distances": [
+        {
+          "name": "17.4 km 650 D+",
+          "distance_km": 17.4,
+          "elevation_gain_m": 650
+        },
+        {
+          "name": "6 km 300 D+",
+          "distance_km": 6.0,
+          "elevation_gain_m": 300
+        }
+      ],
+      "series": [
+        {
+          "slug": "serbia-epic-series",
+          "title": "Serbia Epic Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-148",
+      "race_key": "serbia-epic-vrnjacka-banja",
+      "name": "Serbia EPIC VRNJAČKA BANJA #4 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Vrnjačka Banja",
+      "date_start": "2026-06-06",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/serbia-epic-vrnjacka-banja/2026-serbia-epic-vrnjacka-banja-4/",
+      "website": "https://mountain-race.rs/trka/serbia-epic-vrnjacka-banja/2026-serbia-epic-vrnjacka-banja-4/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/hJJDe81VSSnWHDjjk1pZbYZmH2Kzk1DCVrLhzBED.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Serbia EPIC VRNJAČKA BANJA",
+          "distance_km": 19.0
+        },
+        {
+          "name": "Serbia EPIC VRNJAČKA BANJA",
+          "distance_km": 6.0
+        }
+      ],
+      "series": [
+        {
+          "slug": "serbia-epic-series",
+          "title": "Serbia Epic Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-151",
+      "race_key": "serbia-epic-skoda-stara-planina",
+      "name": "Serbia EPIC STARA PLANINA #5 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Stara Planina",
+      "date_start": "2026-08-09",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/serbia-epic-skoda-stara-planina/2026-serbia-epic-stara-planina-5/",
+      "website": "https://mountain-race.rs/trka/serbia-epic-skoda-stara-planina/2026-serbia-epic-stara-planina-5/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/gZWjSCzg4i1vtP4j95aW1w57GXHfCTFzihb0gEIc.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Serbia EPIC STARA PLANINA",
+          "distance_km": 15.0
+        }
+      ],
+      "series": [
+        {
+          "slug": "serbia-epic-series",
+          "title": "Serbia Epic Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-279",
+      "race_key": "serbia-epic-kosutnjak-night-trail",
+      "name": "Serbia Epic KOŠUTNJAK NIGHT TRAIL 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Košutnjak trim staza",
+      "date_start": "2026-08-22",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/serbia-epic-kosutnjak-night-trail/2026/",
+      "website": "https://mountain-race.rs/trka/serbia-epic-kosutnjak-night-trail/2026/",
+      "distances": [
+        {
+          "name": "6 km",
+          "distance_km": 6.0
+        }
+      ],
+      "series": [
+        {
+          "slug": "serbia-epic-series",
+          "title": "Serbia Epic Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-153",
+      "race_key": "serbia-epic-zlatibor-night-trail-6",
+      "name": "Serbia EPIC ZLATIBOR NIGHT TRAIL #6 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Zlatibor",
+      "date_start": "2026-09-12",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/serbia-epic-zlatibor-night-trail-6/2026-serbia-epic-zlatibor-night-trail-6/",
+      "website": "https://mountain-race.rs/trka/serbia-epic-zlatibor-night-trail-6/2026-serbia-epic-zlatibor-night-trail-6/",
+      "distances": [
+        {
+          "name": "Serbia EPIC ZLATIBOR NIGHT TRAIL",
+          "distance_km": 10.0
+        },
+        {
+          "name": "Serbia EPIC ZLATIBOR NIGHT TRAIL",
+          "distance_km": 6.0
+        }
+      ],
+      "series": [
+        {
+          "slug": "serbia-epic-series",
+          "title": "Serbia Epic Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-199",
+      "race_key": "petrovaradin-fortress-night-trail-serbia-epic",
+      "name": "Petrovaradin Fortress NIGHT trail Serbia EPIC 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Petrovaradinska tvrđava",
+      "date_start": "2026-10-09",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/petrovaradin-fortress-night-trail-serbia-epic/2026/",
+      "website": "https://mountain-race.rs/trka/petrovaradin-fortress-night-trail-serbia-epic/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/251024_HL_042 (2)_1766601967.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "5 km",
+          "distance_km": 5.0
+        }
+      ],
+      "series": [
+        {
+          "slug": "serbia-epic-series",
+          "title": "Serbia Epic Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-98",
+      "race_key": "trka-kamenicka-osa",
+      "name": "Trka Kamenička osa 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Planina Rudnik, selo Kamenica",
+      "date_start": "2025-02-23",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/trka-kamenicka-osa/2025/",
+      "website": "https://mountain-race.rs/trka/trka-kamenicka-osa/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/Ni8OfMvg5m9PZH9waxzjUSq8abqibUG0dGx6nCAZ.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "13 km 480 D+",
+          "distance_km": 13.0,
+          "elevation_gain_m": 480
+        }
+      ],
+      "series": [
+        {
+          "slug": "serija-8k",
+          "title": "Serija 8K"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-75",
+      "race_key": "chupino-winter-vertical",
+      "name": "Chupino Winter Vertical 2025",
+      "country": "North Macedonia",
+      "country_code": "MK",
+      "city": "Vinica",
+      "date_start": "2025-02-23",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/chupino-winter-vertical/2025/",
+      "website": "https://mountain-race.rs/trka/chupino-winter-vertical/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/X1e7gPpuBxSxdTsU315AUeKntyYlQWTiAyGg2z3H.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "5.5 km 1030 D+",
+          "distance_km": 5.5,
+          "elevation_gain_m": 1030
+        }
+      ],
+      "series": [
+        {
+          "slug": "skurunning-liga-makedonija",
+          "title": "Skurunning Liga Makedonija"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-76",
+      "race_key": "ohrid-ultra-trail",
+      "name": "Ohrid Ultra-Trail 2025",
+      "country": "North Macedonia",
+      "country_code": "MK",
+      "city": "Ohrid",
+      "date_start": "2025-05-23",
+      "date_end": "2025-05-25",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/ohrid-ultra-trail/2025/",
+      "website": "https://mountain-race.rs/trka/ohrid-ultra-trail/2025/",
+      "itra_points": 4,
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/y5Muunf35bM1k7ajilmSzfeNgonBkDtHcdiptCMi.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "OHRID ULTRA-TRAIL",
+          "distance_km": 105.0,
+          "elevation_gain_m": 4850,
+          "itra_points": 4
+        },
+        {
+          "name": "GALICICA ULTRA",
+          "distance_km": 65.0,
+          "elevation_gain_m": 3350,
+          "itra_points": 3
+        },
+        {
+          "name": "SAMOTSKA TRAIL",
+          "distance_km": 42.0,
+          "elevation_gain_m": 1950,
+          "itra_points": 2
+        },
+        {
+          "name": "LETNICA TRAIL",
+          "distance_km": 21.0,
+          "elevation_gain_m": 1100,
+          "itra_points": 1
+        },
+        {
+          "name": "GTOF Leko Trail 10K - Juniors",
+          "distance_km": 10.0,
+          "elevation_gain_m": 350
+        },
+        {
+          "name": "RAMNE TRAIL",
+          "distance_km": 10.0,
+          "elevation_gain_m": 350
+        }
+      ],
+      "series": [
+        {
+          "slug": "skurunning-liga-makedonija",
+          "title": "Skurunning Liga Makedonija"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-71",
+      "race_key": "titov-vrv-skyrace",
+      "name": "Titov Vrv SkyRace 2025",
+      "country": "North Macedonia",
+      "country_code": "MK",
+      "city": "Пансионот “Конак“ на Попова Шапка",
+      "date_start": "2025-06-22",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/titov-vrv-skyrace/2025/",
+      "website": "https://mountain-race.rs/trka/titov-vrv-skyrace/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/n50eaPzpsmzo2gqLlBoc44ye81MVsW1DQ622AZ7l.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "20 km 2000 D+",
+          "distance_km": 20.0,
+          "elevation_gain_m": 2000
+        }
+      ],
+      "series": [
+        {
+          "slug": "skurunning-liga-makedonija",
+          "title": "Skurunning Liga Makedonija"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-77",
+      "race_key": "ljuboten-skyrace",
+      "name": "Ljuboten Skyrace 2025",
+      "country": "North Macedonia",
+      "country_code": "MK",
+      "city": "Šar Mountains, Staro Selo",
+      "date_start": "2025-09-14",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/ljuboten-skyrace/2025/",
+      "website": "https://mountain-race.rs/trka/ljuboten-skyrace/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/nkCFTnYIySWlRatNFaIQ9BTsLw1PV1SMg2rOmdoP.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "23.5 km 1680 D+",
+          "distance_km": 23.5,
+          "elevation_gain_m": 1680
+        }
+      ],
+      "series": [
+        {
+          "slug": "skurunning-liga-makedonija",
+          "title": "Skurunning Liga Makedonija"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-78",
+      "race_key": "pestani-extreme-vertical",
+      "name": "Peštani Extreme Vertical 2025",
+      "country": "North Macedonia",
+      "country_code": "MK",
+      "city": "Nacionalni park Galičica",
+      "date_start": "2025-09-28",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/pestani-extreme-vertical/2025/",
+      "website": "https://mountain-race.rs/trka/pestani-extreme-vertical/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/vAhU4vxOxcQvrJDUCHbd9JEuI7zX1BJYNLrfVCuo.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Bajrače Trail",
+          "distance_km": 23.0,
+          "elevation_gain_m": 1300
+        },
+        {
+          "name": "Vertical Kilometer",
+          "distance_km": 5.0,
+          "elevation_gain_m": 1150
+        }
+      ],
+      "series": [
+        {
+          "slug": "skurunning-liga-makedonija",
+          "title": "Skurunning Liga Makedonija"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-271",
+      "race_key": "chupino-winter-vertical",
+      "name": "Chupino Winter Vertical 2026",
+      "country": "North Macedonia",
+      "country_code": "MK",
+      "city": "с. Блатец",
+      "date_start": "2026-02-22",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/chupino-winter-vertical/2026/",
+      "website": "https://mountain-race.rs/trka/chupino-winter-vertical/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/X1e7gPpuBxSxdTsU315AUeKntyYlQWTiAyGg2z3H.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "5 km 1000 D+",
+          "distance_km": 5.0,
+          "elevation_gain_m": 1000
+        }
+      ],
+      "series": [
+        {
+          "slug": "skurunning-liga-makedonija",
+          "title": "Skurunning Liga Makedonija"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-178",
+      "race_key": "ohrid-ultra-trail",
+      "name": "Ohrid Ultra-Trail 2026",
+      "country": "North Macedonia",
+      "country_code": "MK",
+      "city": "Ohrid",
+      "date_start": "2026-05-22",
+      "date_end": "2026-05-24",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/ohrid-ultra-trail/2026/",
+      "website": "https://mountain-race.rs/trka/ohrid-ultra-trail/2026/",
+      "itra_points": 4,
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/y5Muunf35bM1k7ajilmSzfeNgonBkDtHcdiptCMi.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "OHRID ULTRA-TRAIL",
+          "distance_km": 105.0,
+          "elevation_gain_m": 4800,
+          "itra_points": 4
+        },
+        {
+          "name": "GALICICA ULTRA",
+          "distance_km": 65.5,
+          "elevation_gain_m": 3350,
+          "itra_points": 3
+        },
+        {
+          "name": "SAMOTSKA TRAIL",
+          "distance_km": 42.0,
+          "elevation_gain_m": 1950,
+          "itra_points": 2
+        },
+        {
+          "name": "LETNICA TRAIL",
+          "distance_km": 21.0,
+          "elevation_gain_m": 1100
+        },
+        {
+          "name": "Ramne Trail",
+          "distance_km": 10.0,
+          "elevation_gain_m": 350
+        },
+        {
+          "name": "GTOF Trail - Juniors",
+          "distance_km": 10.0,
+          "elevation_gain_m": 350
+        }
+      ],
+      "series": [
+        {
+          "slug": "skurunning-liga-makedonija",
+          "title": "Skurunning Liga Makedonija"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-272",
+      "race_key": "titov-vrv-skyrace",
+      "name": "Titov Vrv SkyRace 2026",
+      "country": "North Macedonia",
+      "country_code": "MK",
+      "city": "Пансионот “Конак“ на Попова Шапка",
+      "date_start": "2026-06-21",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/titov-vrv-skyrace/2026/",
+      "website": "https://mountain-race.rs/trka/titov-vrv-skyrace/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/n50eaPzpsmzo2gqLlBoc44ye81MVsW1DQ622AZ7l.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "20 km 1900 D+",
+          "distance_km": 20.0,
+          "elevation_gain_m": 1900
+        }
+      ],
+      "series": [
+        {
+          "slug": "skurunning-liga-makedonija",
+          "title": "Skurunning Liga Makedonija"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-278",
+      "race_key": "ljuboten-skyrace",
+      "name": "Ljuboten Skyrace 2026",
+      "country": "North Macedonia",
+      "country_code": "MK",
+      "city": "Šar Mountains, Staro Selo",
+      "date_start": "2026-09-13",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/ljuboten-skyrace/2026/",
+      "website": "https://mountain-race.rs/trka/ljuboten-skyrace/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/nkCFTnYIySWlRatNFaIQ9BTsLw1PV1SMg2rOmdoP.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "23.5 km 1680 D+",
+          "distance_km": 23.5,
+          "elevation_gain_m": 1680
+        }
+      ],
+      "series": [
+        {
+          "slug": "skurunning-liga-makedonija",
+          "title": "Skurunning Liga Makedonija"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-299",
+      "race_key": "peshtani-extreme-vertical",
+      "name": "Peshtani Extreme Vertical 2026",
+      "country": "North Macedonia",
+      "country_code": "MK",
+      "city": "Peshtani, National park Galicica",
+      "date_start": "2026-10-17",
+      "date_end": "2026-10-18",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/peshtani-extreme-vertical/2026/",
+      "website": "https://mountain-race.rs/trka/peshtani-extreme-vertical/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/704667261_1033611819594767_6081113817842772551_n_1790348924.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Bajrače Trail",
+          "distance_km": 24.0,
+          "elevation_gain_m": 1500
+        },
+        {
+          "name": "Peštani Ekstrem Vertikal",
+          "distance_km": 5.0,
+          "elevation_gain_m": 1150
+        }
+      ],
+      "series": [
+        {
+          "slug": "skurunning-liga-makedonija",
+          "title": "Skurunning Liga Makedonija"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-17",
+      "race_key": "ultra-kleka-stara-planina",
+      "name": "Ultra kleka - Stara planina 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Stara planina",
+      "date_start": "2025-06-14",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/ultra-kleka-stara-planina/2025/",
+      "website": "https://mountain-race.rs/trka/ultra-kleka-stara-planina/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/P4inKf6jyaEel13b9HG7gnB7DZPjX58HPFyt3SC1.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Sky Ultra Midžor",
+          "distance_km": 51.0,
+          "elevation_gain_m": 3100
+        },
+        {
+          "name": "Sky Race Dupljak",
+          "distance_km": 31.0,
+          "elevation_gain_m": 1900
+        },
+        {
+          "name": "Sky Trail Babin Zub",
+          "distance_km": 8.5,
+          "elevation_gain_m": 500
+        }
+      ],
+      "series": [
+        {
+          "slug": "skyrunning-serbia-montenegro",
+          "title": "Skyrunning Serbia & Montenegro"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-18",
+      "race_key": "prokletije",
+      "name": "Prokletije 2025",
+      "country": "Montenegro",
+      "country_code": "ME",
+      "city": "Gusinje",
+      "date_start": "2025-07-25",
+      "canceled": true,
+      "registration_url": "https://mountain-race.rs/trka/prokletije/2025/",
+      "website": "https://mountain-race.rs/trka/prokletije/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/Avrtgu9nZeGeNa3ty2fMW7ZVDe6rUqsGc2pb729l.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "100 milja Prokletija",
+          "distance_km": 177.0,
+          "elevation_gain_m": 11000
+        },
+        {
+          "name": "Gusinje SkyUltra",
+          "distance_km": 57.5,
+          "elevation_gain_m": 3500
+        },
+        {
+          "name": "Hajla SkyRace",
+          "distance_km": 31.0,
+          "elevation_gain_m": 1650
+        }
+      ],
+      "series": [
+        {
+          "slug": "skyrunning-serbia-montenegro",
+          "title": "Skyrunning Serbia & Montenegro"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-255",
+      "race_key": "dan-na-jezeru",
+      "name": "DAN NA JEZERU 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Park Fizicke Kulture, Palić",
+      "date_start": "2026-06-07",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/dan-na-jezeru/2026/",
+      "website": "https://mountain-race.rs/trka/dan-na-jezeru/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/487214145_122211470036173327_7143368942890768999_n_1777664237.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "12.5 km",
+          "distance_km": 12.5
+        },
+        {
+          "name": "5 km",
+          "distance_km": 5.0
+        },
+        {
+          "name": "Dečija trka",
+          "distance_km": 0.8
+        },
+        {
+          "name": "Dečija trka",
+          "distance_km": 0.2
+        }
+      ],
+      "series": [
+        {
+          "slug": "suboticka-liga-drugarstva",
+          "title": "Subotička Liga Drugarstva"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-256",
+      "race_key": "noc-na-jezeru",
+      "name": "Noć na Jezeru 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Jezero Palić",
+      "date_start": "2026-10-03",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/noc-na-jezeru/2026/",
+      "website": "https://mountain-race.rs/trka/noc-na-jezeru/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/561376162_122240641100173327_3872874137676347345_n_1777664669.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "10 km",
+          "distance_km": 10.0
+        },
+        {
+          "name": "5 km",
+          "distance_km": 5.0
+        },
+        {
+          "name": "Dečija trka",
+          "distance_km": 1.0
+        },
+        {
+          "name": "Dečija trka",
+          "distance_km": 0.3
+        }
+      ],
+      "series": [
+        {
+          "slug": "suboticka-liga-drugarstva",
+          "title": "Subotička Liga Drugarstva"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-257",
+      "race_key": "cudesna-suma",
+      "name": "Čudesna šuma 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Šuma Makove Sedmice",
+      "date_start": "2026-12-20",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/cudesna-suma/2026/",
+      "website": "https://mountain-race.rs/trka/cudesna-suma/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/606967215_122250135926173327_2667762713964031599_n_1777665084.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "10 km",
+          "distance_km": 10.0
+        },
+        {
+          "name": "5 km",
+          "distance_km": 5.0
+        },
+        {
+          "name": "Trka za decu",
+          "distance_km": 1.0
+        },
+        {
+          "name": "Trka za decu",
+          "distance_km": 0.3
+        }
+      ],
+      "series": [
+        {
+          "slug": "suboticka-liga-drugarstva",
+          "title": "Subotička Liga Drugarstva"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-166",
+      "race_key": "kamenica-trejl",
+      "name": "Kamenica trejl 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Kamenica, Kragujevac",
+      "date_start": "2026-02-28",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/kamenica-trejl/2026/",
+      "website": "https://mountain-race.rs/trka/kamenica-trejl/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/584391834_18050579639678176_3682883277644531158_n_1764951727.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "15.6 km 650 D+",
+          "distance_km": 15.6,
+          "elevation_gain_m": 650
+        }
+      ],
+      "series": [
+        {
+          "slug": "sumadija-trejl",
+          "title": "Šumadija Trejl"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-237",
+      "race_key": "staza-snage",
+      "name": "Staza snage 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Adžine livade",
+      "date_start": "2026-04-25",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/staza-snage/2026/",
+      "website": "https://mountain-race.rs/trka/staza-snage/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/604273383_18053629970678176_771821052109002158_n_1772657141.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Staza Prkos",
+          "distance_km": 17.5,
+          "elevation_gain_m": 1000
+        },
+        {
+          "name": "Staza Zamah",
+          "distance_km": 8.0,
+          "elevation_gain_m": 450
+        }
+      ],
+      "series": [
+        {
+          "slug": "sumadija-trejl",
+          "title": "Šumadija Trejl"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-236",
+      "race_key": "gledic-ultra-trejl",
+      "name": "Gledić Ultra trejl 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Gledićke planine, Kragujevac",
+      "date_start": "2026-10-31",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/gledic-ultra-trejl/2026/",
+      "website": "https://mountain-race.rs/trka/gledic-ultra-trejl/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/604273383_18053629970678176_771821052109002158_n_1772657050.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Jelen (ultra)",
+          "distance_km": 58.0,
+          "elevation_gain_m": 2100
+        },
+        {
+          "name": "Srna",
+          "distance_km": 22.0,
+          "elevation_gain_m": 930
+        },
+        {
+          "name": "Lane",
+          "distance_km": 12.0,
+          "elevation_gain_m": 530
+        }
+      ],
+      "series": [
+        {
+          "slug": "sumadija-trejl",
+          "title": "Šumadija Trejl"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-248",
+      "race_key": "indija-trejl",
+      "name": "IT05 | Mečki na rupu 2023",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Selo Jarkovci, Jarkovačko jezero",
+      "date_start": "2023-03-05",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/indija-trejl/2023-it05-mecki-na-rupu/",
+      "website": "https://mountain-race.rs/trka/indija-trejl/2023-it05-mecki-na-rupu/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/rjXkivcsMr10sMCLAay8dBkRQWxdFN7JmFP1hIgs.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "31 km",
+          "distance_km": 31.0
+        },
+        {
+          "name": "24 km",
+          "distance_km": 24.0
+        },
+        {
+          "name": "18 km",
+          "distance_km": 18.0
+        }
+      ],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-13",
+      "race_key": "indija-trejl",
+      "name": "IT06 | Pas koji je voleo trejlove 2024",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Selo Jarkovci, Jarkovačko jezero",
+      "date_start": "2024-03-03",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/indija-trejl/2024-it06-pas-koji-je-voleo-trejlove/",
+      "website": "https://mountain-race.rs/trka/indija-trejl/2024-it06-pas-koji-je-voleo-trejlove/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/rjXkivcsMr10sMCLAay8dBkRQWxdFN7JmFP1hIgs.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "30 km",
+          "distance_km": 30.0
+        },
+        {
+          "name": "20 km",
+          "distance_km": 20.0
+        },
+        {
+          "name": "10 km",
+          "distance_km": 10.0
+        },
+        {
+          "name": "Canicross",
+          "distance_km": 7.0
+        }
+      ],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-3",
+      "race_key": "jelica",
+      "name": "Jelica 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Ovčar Banja",
+      "date_start": "2025-03-29",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/jelica/2025/",
+      "website": "https://mountain-race.rs/trka/jelica/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/L88oJlz0zFvmmSj5Gj8zH2LFEZ7SsAP5d67KOx48.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "34 km 1520 D+",
+          "distance_km": 34.0,
+          "elevation_gain_m": 1520
+        },
+        {
+          "name": "25 km 1150 D+",
+          "distance_km": 25.0,
+          "elevation_gain_m": 1150
+        },
+        {
+          "name": "16 km 820 D+",
+          "distance_km": 16.0,
+          "elevation_gain_m": 820
+        }
+      ],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-2",
+      "race_key": "bukulja-trail",
+      "name": "Bukulja Trail 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Aranđelovac",
+      "date_start": "2025-04-12",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/bukulja-trail/2025/",
+      "website": "https://mountain-race.rs/trka/bukulja-trail/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/K8qSvkFmd3ByJY5f6NhHindpsCAseay98toud4vG.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "32.5 km 1077 D+",
+          "distance_km": 32.5,
+          "elevation_gain_m": 1077
+        },
+        {
+          "name": "22 km 739 D+",
+          "distance_km": 22.0,
+          "elevation_gain_m": 739
+        },
+        {
+          "name": "15 km 618 D+",
+          "distance_km": 15.0,
+          "elevation_gain_m": 618
+        },
+        {
+          "name": "Bukulja mini trail",
+          "distance_km": 5.5
+        }
+      ],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-4",
+      "race_key": "na-ledima-zirafe",
+      "name": "Na leđima žirafe 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Babušnica",
+      "date_start": "2025-05-10",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/na-ledima-zirafe/2025/",
+      "website": "https://mountain-race.rs/trka/na-ledima-zirafe/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/XK2mjfNARwsHcT5wtamROWHrHfChAifTgh87buHR.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "32.5 km 1853 D+",
+          "distance_km": 32.5,
+          "elevation_gain_m": 1853
+        },
+        {
+          "name": "24.8 km 1182 D+",
+          "distance_km": 24.8,
+          "elevation_gain_m": 1182
+        },
+        {
+          "name": "16.8 km 708 D+",
+          "distance_km": 16.8,
+          "elevation_gain_m": 708
+        }
+      ],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-93",
+      "race_key": "ozren",
+      "name": "Ozren 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Sokobanja",
+      "date_start": "2025-06-01",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/ozren/2025/",
+      "website": "https://mountain-race.rs/trka/ozren/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/C8BhDX6zJKWij94GEw4m7H2T1CcdTdBLTVaz3iJe.webp",
+        "source": "mountain-race"
+      },
+      "distances": [],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-118",
+      "race_key": "arilje-drzavno-prvenstvo",
+      "name": "Arilje Državno Prvenstvo 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Arilje",
+      "date_start": "2025-06-14",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/arilje-drzavno-prvenstvo/2025/",
+      "website": "https://mountain-race.rs/trka/arilje-drzavno-prvenstvo/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/GYyXhTeJLqIFQ0PoxBvqzOsm28niUhuJMG3XC7iU.webp",
+        "source": "mountain-race"
+      },
+      "distances": [],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-49",
+      "race_key": "dunavske-carolije",
+      "name": "Dunavske Čarolije 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Čortanovci",
+      "date_start": "2025-08-30",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/dunavske-carolije/2025/",
+      "website": "https://mountain-race.rs/trka/dunavske-carolije/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/5bySnti9QBuLBWBK9FMmljDM0wqyNSEA2U43lGe8.webp",
+        "source": "mountain-race"
+      },
+      "distances": [],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-94",
+      "race_key": "rajac",
+      "name": "Rajac 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Rajac",
+      "date_start": "2025-09-28",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/rajac/2025/",
+      "website": "https://mountain-race.rs/trka/rajac/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/ovoAyPItnxAW7xiEsmTFzWnTd72jkbRjTgyvnLcD.webp",
+        "source": "mountain-race"
+      },
+      "distances": [],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-95",
+      "race_key": "starica-trail",
+      "name": "Starica Trail 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Starica",
+      "date_start": "2025-10-18",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/starica-trail/2025/",
+      "website": "https://mountain-race.rs/trka/starica-trail/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/z676ASRwvlXkc3SvPUTBdBbglWF0Vzv21q2TYRrz.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "32 km",
+          "distance_km": 32.0
+        },
+        {
+          "name": "23 km",
+          "distance_km": 23.0
+        },
+        {
+          "name": "14 km",
+          "distance_km": 14.0
+        }
+      ],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-191",
+      "race_key": "vrsacke-planine",
+      "name": "Vršačke Planine 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Vršac",
+      "date_start": "2026-03-28",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/vrsacke-planine/2026/",
+      "website": "https://mountain-race.rs/trka/vrsacke-planine/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/662421401_1737746860531235_3532399525492361376_n_1780306363.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "32.9 km 1626 D+",
+          "distance_km": 32.9,
+          "elevation_gain_m": 1626,
+          "time_limit_hours": 8.2
+        },
+        {
+          "name": "24.1 km 1056 D+",
+          "distance_km": 24.1,
+          "elevation_gain_m": 1056,
+          "time_limit_hours": 7.0
+        },
+        {
+          "name": "12.5 km 584 D+",
+          "distance_km": 12.5,
+          "elevation_gain_m": 584,
+          "time_limit_hours": 4.2
+        }
+      ],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-201",
+      "race_key": "kozomor",
+      "name": "Kozomor 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Kosjerić",
+      "date_start": "2026-05-10",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/kozomor/2026/",
+      "website": "https://mountain-race.rs/trka/kozomor/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/YDP01778_1778591265.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Велика стаза",
+          "distance_km": 35.5,
+          "elevation_gain_m": 1746,
+          "time_limit_hours": 9.0
+        },
+        {
+          "name": "Средња стаза",
+          "distance_km": 23.5,
+          "elevation_gain_m": 1160,
+          "time_limit_hours": 6.8
+        },
+        {
+          "name": "Мала стаза",
+          "distance_km": 15.7,
+          "elevation_gain_m": 750,
+          "time_limit_hours": 5.2
+        },
+        {
+          "name": "Mини трејл",
+          "distance_km": 1.0
+        }
+      ],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-202",
+      "race_key": "ozren-i-devica",
+      "name": "Ozren i Devica 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Sokobanja",
+      "date_start": "2026-05-30",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/ozren-i-devica/2026/",
+      "website": "https://mountain-race.rs/trka/ozren-i-devica/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/IMG_1614_1780305394.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Velika staza",
+          "distance_km": 36.0,
+          "elevation_gain_m": 1835,
+          "time_limit_hours": 9.0
+        },
+        {
+          "name": "Srednja staza",
+          "distance_km": 27.0,
+          "elevation_gain_m": 1239,
+          "time_limit_hours": 7.8
+        },
+        {
+          "name": "Mala staza",
+          "distance_km": 14.6,
+          "elevation_gain_m": 869,
+          "time_limit_hours": 5.0
+        },
+        {
+          "name": "Mini staza",
+          "distance_km": 7.5
+        }
+      ],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-203",
+      "race_key": "stara-planina",
+      "name": "Stara Planina 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Stara Planina",
+      "date_start": "2026-06-13",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/stara-planina/2026/",
+      "website": "https://mountain-race.rs/trka/stara-planina/2026/",
+      "distances": [
+        {
+          "name": "Velika Staza",
+          "distance_km": 30.3,
+          "elevation_gain_m": 1250,
+          "time_limit_hours": 7.8
+        },
+        {
+          "name": "Srednja Staza",
+          "distance_km": 23.8,
+          "elevation_gain_m": 1140,
+          "time_limit_hours": 7.0
+        },
+        {
+          "name": "Mala Staza",
+          "distance_km": 15.6,
+          "elevation_gain_m": 747,
+          "time_limit_hours": 5.2
+        }
+      ],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-204",
+      "race_key": "vlasina",
+      "name": "Vlasina 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Vladičin Han",
+      "date_start": "2026-09-06",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/vlasina/2026/",
+      "website": "https://mountain-race.rs/trka/vlasina/2026/",
+      "distances": [
+        {
+          "name": "Velika Staza",
+          "distance_km": 35.4,
+          "elevation_gain_m": 1186,
+          "time_limit_hours": 8.5
+        },
+        {
+          "name": "Srednja Staza",
+          "distance_km": 27.6,
+          "elevation_gain_m": 823,
+          "time_limit_hours": 7.0
+        },
+        {
+          "name": "Mala Staza",
+          "distance_km": 16.9,
+          "elevation_gain_m": 445,
+          "time_limit_hours": 5.5
+        }
+      ],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-205",
+      "race_key": "rajac",
+      "name": "Rajac 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Rajac",
+      "date_start": "2026-09-27",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/rajac/2026/",
+      "website": "https://mountain-race.rs/trka/rajac/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/ovoAyPItnxAW7xiEsmTFzWnTd72jkbRjTgyvnLcD.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Велика стаза",
+          "distance_km": 35.2,
+          "elevation_gain_m": 1332,
+          "time_limit_hours": 9.0
+        },
+        {
+          "name": "Средња стаза",
+          "distance_km": 26.1,
+          "elevation_gain_m": 1034,
+          "time_limit_hours": 7.5
+        },
+        {
+          "name": "Мала стаза",
+          "distance_km": 16.9,
+          "elevation_gain_m": 670,
+          "time_limit_hours": 5.8
+        }
+      ],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-206",
+      "race_key": "ovcar",
+      "name": "Ovčar 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Ovčarska Banja",
+      "date_start": "2026-10-24",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/ovcar/2026/",
+      "website": "https://mountain-race.rs/trka/ovcar/2026/",
+      "distances": [
+        {
+          "name": "Велика стаза",
+          "distance_km": 33.4,
+          "elevation_gain_m": 1700,
+          "time_limit_hours": 8.5
+        },
+        {
+          "name": "Средња стаза",
+          "distance_km": 26.5,
+          "elevation_gain_m": 1200,
+          "time_limit_hours": 7.8
+        },
+        {
+          "name": "Мала стаза",
+          "distance_km": 18.5,
+          "elevation_gain_m": 890,
+          "time_limit_hours": 6.2
+        }
+      ],
+      "series": [
+        {
+          "slug": "ttls",
+          "title": "TTLS | Treking i Trejl liga Srbije"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-46",
+      "race_key": "zasavica-trail",
+      "name": "Zasavica Trail 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Zasavica",
+      "date_start": "2025-02-09",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/zasavica-trail/2025/",
+      "website": "https://mountain-race.rs/trka/zasavica-trail/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/ykN73xqi47zZdASWeRYOO399TFRZSj5h0d4sJCgJ.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "36.7 km",
+          "distance_km": 36.7
+        },
+        {
+          "name": "21 km",
+          "distance_km": 21.0
+        },
+        {
+          "name": "13.2 km",
+          "distance_km": 13.2
+        }
+      ],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-47",
+      "race_key": "vrsacke-planine",
+      "name": "Vršačke Planine 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Vršac",
+      "date_start": "2025-04-05",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/vrsacke-planine/2025/",
+      "website": "https://mountain-race.rs/trka/vrsacke-planine/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/662421401_1737746860531235_3532399525492361376_n_1780306363.webp",
+        "source": "mountain-race"
+      },
+      "distances": [],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-48",
+      "race_key": "kup-fruske-gore",
+      "name": "Kup Fruške Gore 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Fruška Gora",
+      "date_start": "2025-05-18",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/kup-fruske-gore/2025/",
+      "website": "https://mountain-race.rs/trka/kup-fruske-gore/2025/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/O2703XYL8jTFfqoTKxqLTeZnWSVnzdMHDtoRlIsj.webp",
+        "source": "mountain-race"
+      },
+      "distances": [],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-50",
+      "race_key": "bukovacki-maraton",
+      "name": "Bukovački maraton 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Bukovac",
+      "date_start": "2025-09-13",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/bukovacki-maraton/2025/",
+      "website": "https://mountain-race.rs/trka/bukovacki-maraton/2025/",
+      "distances": [
+        {
+          "name": "35.6 km 1090 D+",
+          "distance_km": 35.6,
+          "elevation_gain_m": 1090
+        },
+        {
+          "name": "23.7 km 782 D+",
+          "distance_km": 23.7,
+          "elevation_gain_m": 782
+        },
+        {
+          "name": "16.7 km 529 D+",
+          "distance_km": 16.7,
+          "elevation_gain_m": 529
+        }
+      ],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-51",
+      "race_key": "subotica-trail",
+      "name": "Subotica Trail 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Subotica",
+      "date_start": "2025-10-11",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/subotica-trail/2025/",
+      "website": "https://mountain-race.rs/trka/subotica-trail/2025/",
+      "distances": [],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-52",
+      "race_key": "zapad-fruske-gore",
+      "name": "Гргуревци - На трагу Бизона Трејл 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Grgurevci",
+      "date_start": "2025-11-16",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/zapad-fruske-gore/2025/",
+      "website": "https://mountain-race.rs/trka/zapad-fruske-gore/2025/",
+      "distances": [],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-53",
+      "race_key": "deliblatska-pescara",
+      "name": "8. Kolo Vojvođanske Treking Lige 2025",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "čardak",
+      "date_start": "2025-12-07",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/deliblatska-pescara/2025/",
+      "website": "https://mountain-race.rs/trka/deliblatska-pescara/2025/",
+      "distances": [],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-190",
+      "race_key": "zasavica-trail",
+      "name": "Zasavica Trail 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Zasavica",
+      "date_start": "2026-02-22",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/zasavica-trail/2026/",
+      "website": "https://mountain-race.rs/trka/zasavica-trail/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/ykN73xqi47zZdASWeRYOO399TFRZSj5h0d4sJCgJ.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Velika staza",
+          "distance_km": 29.0
+        },
+        {
+          "name": "Mala staza",
+          "distance_km": 13.2
+        }
+      ],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-192",
+      "race_key": "kup-fruske-gore",
+      "name": "Kup Fruške Gore 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Fruška Gora",
+      "date_start": "2026-06-06",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/kup-fruske-gore/2026/",
+      "website": "https://mountain-race.rs/trka/kup-fruske-gore/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/O2703XYL8jTFfqoTKxqLTeZnWSVnzdMHDtoRlIsj.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Velika staza",
+          "distance_km": 24.0,
+          "elevation_gain_m": 1200
+        },
+        {
+          "name": "Mala staza",
+          "distance_km": 16.0,
+          "elevation_gain_m": 550
+        }
+      ],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-193",
+      "race_key": "dunavske-carolije",
+      "name": "Dunavske Čarolije 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Čortanovci",
+      "date_start": "2026-08-29",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/dunavske-carolije/2026/",
+      "website": "https://mountain-race.rs/trka/dunavske-carolije/2026/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/5bySnti9QBuLBWBK9FMmljDM0wqyNSEA2U43lGe8.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "Velika",
+          "distance_km": 23.4
+        },
+        {
+          "name": "Mala",
+          "distance_km": 13.4
+        }
+      ],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-194",
+      "race_key": "bukovacki-maraton",
+      "name": "Bukovački maraton 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Bukovac",
+      "date_start": "2026-09-12",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/bukovacki-maraton/2026/",
+      "website": "https://mountain-race.rs/trka/bukovacki-maraton/2026/",
+      "distances": [
+        {
+          "name": "23.7 km 780 D+",
+          "distance_km": 23.7,
+          "elevation_gain_m": 780
+        },
+        {
+          "name": "16.7 km 529 D+",
+          "distance_km": 16.7,
+          "elevation_gain_m": 529
+        }
+      ],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-195",
+      "race_key": "subotica-trail",
+      "name": "Subotica Trail 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Subotica",
+      "date_start": "2026-10-10",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/subotica-trail/2026/",
+      "website": "https://mountain-race.rs/trka/subotica-trail/2026/",
+      "distances": [
+        {
+          "name": "Velika staza",
+          "distance_km": 29.8
+        },
+        {
+          "name": "Mala staza",
+          "distance_km": 19.5
+        }
+      ],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-196",
+      "race_key": "zapad-fruske-gore",
+      "name": "Гргуревци - На трагу Бизона Трејл 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Grgurevci",
+      "date_start": "2026-11-29",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/zapad-fruske-gore/2026/",
+      "website": "https://mountain-race.rs/trka/zapad-fruske-gore/2026/",
+      "distances": [
+        {
+          "name": "Velika staza",
+          "distance_km": 21.0,
+          "elevation_gain_m": 700
+        },
+        {
+          "name": "Mala staza",
+          "distance_km": 9.6,
+          "elevation_gain_m": 355
+        }
+      ],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-197",
+      "race_key": "deliblatska-pescara",
+      "name": "8. Kolo Vojvođanske Treking Lige 2026",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Čardak",
+      "date_start": "2026-12-06",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/deliblatska-pescara/2026/",
+      "website": "https://mountain-race.rs/trka/deliblatska-pescara/2026/",
+      "distances": [
+        {
+          "name": "Velika staza",
+          "distance_km": 20.6
+        },
+        {
+          "name": "Mala staza",
+          "distance_km": 10.9
+        }
+      ],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-307",
+      "race_key": "zasavica-trail",
+      "name": "Zasavica Trail 2027",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Zasavica",
+      "date_start": "2027-02-28",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/zasavica-trail/2027/",
+      "website": "https://mountain-race.rs/trka/zasavica-trail/2027/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/ykN73xqi47zZdASWeRYOO399TFRZSj5h0d4sJCgJ.webp",
+        "source": "mountain-race"
+      },
+      "distances": [],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-308",
+      "race_key": "vrsacke-planine",
+      "name": "Vršačke Planine 2027",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Vršac",
+      "date_start": "2027-03-06",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/vrsacke-planine/2027/",
+      "website": "https://mountain-race.rs/trka/vrsacke-planine/2027/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/662421401_1737746860531235_3532399525492361376_n_1780306363.webp",
+        "source": "mountain-race"
+      },
+      "distances": [],
+      "series": [
+        {
+          "slug": "vtl",
+          "title": "VTL | Vojvođanska treking liga"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
     {
       "id": "mr-247",
       "race_key": "divca-winter-trail",
@@ -496,13 +4167,13 @@
           "elevation_gain_m": 920
         },
         {
-          "name": "Hajk avantura",
-          "distance_km": 10.0
-        },
-        {
           "name": "BLUE RACE",
           "distance_km": 10.0,
           "elevation_gain_m": 450
+        },
+        {
+          "name": "Hajk avantura",
+          "distance_km": 10.0
         }
       ],
       "series": [
@@ -683,7 +4354,254 @@
         "url": "https://api.mountain-race.rs/storage/races/WcwpDOdiS5ZOygWCtOrHsaNeOkcK1mpOO4XHA5vU.webp",
         "source": "mountain-race"
       },
-      "distances": [],
+      "distances": [
+        {
+          "name": "12.7 km 650 D+",
+          "distance_km": 12.7,
+          "elevation_gain_m": 650
+        },
+        {
+          "name": "6.7 km 320 D+",
+          "distance_km": 6.7,
+          "elevation_gain_m": 320
+        }
+      ],
+      "series": [
+        {
+          "slug": "wst",
+          "title": "WST | West Serbia Trail Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-312",
+      "race_key": "jablanik-trail",
+      "name": "Jablanik Trail 2027",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Jablanik",
+      "date_start": "2027-04-25",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/jablanik-trail/2027/",
+      "website": "https://mountain-race.rs/trka/jablanik-trail/2027/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/tp024DkkJjukhhhk1COxTRhPoj6XJxCOGb6yDorA.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "17.1 km 776 D+",
+          "distance_km": 17.1,
+          "elevation_gain_m": 776
+        },
+        {
+          "name": "8.5 km 290 D+",
+          "distance_km": 8.5,
+          "elevation_gain_m": 290
+        }
+      ],
+      "series": [
+        {
+          "slug": "wst",
+          "title": "WST | West Serbia Trail Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-313",
+      "race_key": "vidra-gradac-trail",
+      "name": "Vidra Gradac Trail 2027",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Klisura reke Gradac",
+      "date_start": "2027-06-12",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/vidra-gradac-trail/2027/",
+      "website": "https://mountain-race.rs/trka/vidra-gradac-trail/2027/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/1qpufzeL5M5vhBvu7UvMZMQRjYXUgHVeMECGAfxt.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "15.8 km 576 D+",
+          "distance_km": 15.8,
+          "elevation_gain_m": 576
+        },
+        {
+          "name": "9.6 km 299 D+",
+          "distance_km": 9.6,
+          "elevation_gain_m": 299
+        }
+      ],
+      "series": [
+        {
+          "slug": "wst",
+          "title": "WST | West Serbia Trail Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-314",
+      "race_key": "sova-night-trail",
+      "name": "Sova Night Trail 2027",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Divčibare ski resort, restoran DivčiBar",
+      "date_start": "2027-07-10",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/sova-night-trail/2027/",
+      "website": "https://mountain-race.rs/trka/sova-night-trail/2027/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/Xaa8Qn2PSQJ002kU7ZDywqR7wGMeNJje34J3MjQx.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "12.7 km 650 D+",
+          "distance_km": 12.7,
+          "elevation_gain_m": 650
+        },
+        {
+          "name": "6.7 km 320 D+",
+          "distance_km": 6.7,
+          "elevation_gain_m": 320
+        }
+      ],
+      "series": [
+        {
+          "slug": "wst",
+          "title": "WST | West Serbia Trail Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-315",
+      "race_key": "bobija-trail",
+      "name": "Bobija Trail 2027",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "selo Tornik",
+      "date_start": "2027-08-14",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/bobija-trail/2027/",
+      "website": "https://mountain-race.rs/trka/bobija-trail/2027/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/bv0yL6m21REAPVydyMM8yL5iS2k6DnCqD6IEEHwH.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "16.2 km 683 D+",
+          "distance_km": 16.2,
+          "elevation_gain_m": 683
+        },
+        {
+          "name": "8.7 km 269 D+",
+          "distance_km": 8.7,
+          "elevation_gain_m": 269
+        }
+      ],
+      "series": [
+        {
+          "slug": "wst",
+          "title": "WST | West Serbia Trail Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-316",
+      "race_key": "gradac-night-trail",
+      "name": "Gradac Night Trail 2027",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Клисура реке Градац",
+      "date_start": "2027-08-28",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/gradac-night-trail/2027/",
+      "website": "https://mountain-race.rs/trka/gradac-night-trail/2027/",
+      "distances": [
+        {
+          "name": "9.6 km 683 D+",
+          "distance_km": 9.6,
+          "elevation_gain_m": 683
+        }
+      ],
+      "series": [
+        {
+          "slug": "wst",
+          "title": "WST | West Serbia Trail Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-317",
+      "race_key": "divca-trail",
+      "name": "Divča Trail 2027",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Divčibare Ski Resort",
+      "date_start": "2027-09-25",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/divca-trail/2027/",
+      "website": "https://mountain-race.rs/trka/divca-trail/2027/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/RXUjAoKaABEout1Qc06oaJ6K0WGA8EILB5QaA3l4.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "17.7 km 862 D+",
+          "distance_km": 17.7,
+          "elevation_gain_m": 862
+        },
+        {
+          "name": "7.9 km 323 D+",
+          "distance_km": 7.9,
+          "elevation_gain_m": 323
+        }
+      ],
+      "series": [
+        {
+          "slug": "wst",
+          "title": "WST | West Serbia Trail Series"
+        }
+      ],
+      "source": "mountain-race.rs"
+    },
+    {
+      "id": "mr-318",
+      "race_key": "povlen-trail",
+      "name": "Povlen Trail 2027",
+      "country": "Serbia",
+      "country_code": "RS",
+      "city": "Mravinjci, Povlen",
+      "date_start": "2027-10-17",
+      "canceled": false,
+      "registration_url": "https://mountain-race.rs/trka/povlen-trail/2027/",
+      "website": "https://mountain-race.rs/trka/povlen-trail/2027/",
+      "cover": {
+        "url": "https://api.mountain-race.rs/storage/races/W2p7bSzfyqsZNuzKGV6Bqxscpe6zUDt4DWsKhK4R.webp",
+        "source": "mountain-race"
+      },
+      "distances": [
+        {
+          "name": "16.3 km 477 D+",
+          "distance_km": 16.3,
+          "elevation_gain_m": 477
+        },
+        {
+          "name": "9.5 km 349 D+",
+          "distance_km": 9.5,
+          "elevation_gain_m": 349
+        }
+      ],
       "series": [
         {
           "slug": "wst",

@@ -9,12 +9,14 @@ merge.py decides which ones the calendar shows.
 
     uv run mountain_race.py            # WST
     uv run mountain_race.py wst other  # several series
+    uv run mountain_race.py --all      # every series listed on /serije/
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import urllib.request
 from datetime import datetime, timezone
@@ -93,19 +95,37 @@ def build(start: dict, series: dict) -> dict:
     return {k: v for k, v in race.items() if v is not None}
 
 
+def all_series() -> list[str]:
+    req = urllib.request.Request(f'{BASE}/serije/', headers={'User-Agent': UA})
+    with urllib.request.urlopen(req, timeout=20) as res:
+        html = res.read().decode('utf-8', 'replace')
+    return sorted(set(re.findall(r'/s/([a-z0-9-]+)', html)))
+
+
 def main(slugs: list[str]) -> None:
     races = []
     series_meta = []
+    by_id: dict[str, dict] = {}
     for slug in slugs:
         log(f'  Fetching series {slug}…')
         s = get_json(f'{BASE}/api/get-series?slug={slug}')
+        if not s.get('starts'):
+            log(f"  - {s['title']}: no races yet, left out")
+            continue
         series_meta.append({
             'slug': s['slug'], 'title': s['title'],
             'logo_url': s.get('logo_url'), 'cover_url': s.get('cover_img_url'),
             'url': f'{BASE}/s/{s["slug"]}/',
         })
         for start in s.get('starts') or []:
-            races.append(build(start, s))
+            race = build(start, s)
+            # A race can belong to several series: keep one entry, list them all.
+            seen = by_id.get(race['id'])
+            if seen:
+                seen['series'] += [x for x in race['series'] if x not in seen['series']]
+            else:
+                by_id[race['id']] = race
+                races.append(race)
         log(f"  ✓ {s['title']}: {len(s.get('starts') or [])} editions")
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -121,4 +141,6 @@ def main(slugs: list[str]) -> None:
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('series', nargs='*', default=['wst'], help='series slugs on mountain-race.rs')
-    main(ap.parse_args().series)
+    ap.add_argument('--all', action='store_true', help='every series listed on mountain-race.rs/serije/')
+    args = ap.parse_args()
+    main(all_series() if args.all else args.series)
