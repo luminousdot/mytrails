@@ -121,7 +121,7 @@ export default async function RacePage({ params }: { params: Params }) {
                 </Text>
               </Column>
               <Row gap="8" wrap>
-                <Button variant="secondary" size="s" href={localePath(lang, `/?series=${s.slug}`)} prefixIcon="list">
+                <Button variant="secondary" size="s" href={localePath(lang, `/series/${s.slug}`)} prefixIcon="list">
                   {fill(r.allSeriesRaces, { series: seriesName(s.title).short })}
                 </Button>
                 {s.url && (
