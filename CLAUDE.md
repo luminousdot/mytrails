@@ -24,5 +24,6 @@ Trail race calendar for SE Europe. Next.js (App Router) + Once UI (`@once-ui-sys
 - **The current race data is the demo dataset** (ITRA crawled 27 Nov 2026, every mountain-race.rs series 3 Dec 2026: `data/races.json`, `data/sources/`, `data/profiles/`, `public/gpx/`). Keep it as is: don't re-run the crawlers or `merge.py` unless Vlada asks.
 - **Every UI string goes in `src/i18n/en.ts` and `sr.ts`**, never inline; every internal link goes through `localePath(lang, …)`. Race data (names, descriptions) is not translated.
 - Once UI components only; no Tailwind, no other UI kit. Read `node_modules/@once-ui-system/core/AGENTS.md` before writing UI.
+- **Brand** comes from the Figma file "BetaBlok", page Logo (node 26:3950): navy ink `#051831`, chalk `#F4F1EA`, dusk `#12161D`, amber shade `#EDA321`; Barlow Condensed (headings, wordmark) and Geist. Marks live in `public/brand/`, theme in `src/resources/once-ui.config.ts`.
 - Never use JetBrains Mono. Check every screen in light and dark.
 - `trail-os` is a reference for ideas only; don't copy its code.

@@ -6,7 +6,7 @@ import { Column } from "@once-ui-system/core/components/Column";
 import { Row } from "@once-ui-system/core/components/Row";
 import { ThemeInit } from "@once-ui-system/core/components/ThemeInit";
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Geist_Mono, Inter } from "next/font/google";
+import { Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Providers } from "../../components/Providers";
 import { defaultLocale, getDictionary, hasLocale, intlLocale, locales } from "../../i18n";
@@ -14,12 +14,17 @@ import { I18nProvider } from "../../i18n/I18nProvider";
 import { app } from "../../resources/app";
 import { dataStyle, style } from "../../resources/once-ui.config";
 
-// Once UI reads these four variables. A condensed grotesque for headings,
-// Inter for reading, Geist Mono for numbers in code style.
+// Once UI reads these four variables. Barlow Condensed is the brand's wordmark
+// face, so headings share it; Geist for reading, Geist Mono for numbers.
 // latin-ext carries č, ć, š, ž and đ for Serbian.
-const heading = Bricolage_Grotesque({ variable: "--font-heading", subsets: ["latin", "latin-ext"], display: "swap" });
-const body = Inter({ variable: "--font-body", subsets: ["latin", "latin-ext"], display: "swap" });
-const label = Inter({ variable: "--font-label", subsets: ["latin", "latin-ext"], display: "swap" });
+const heading = Barlow_Condensed({
+  variable: "--font-heading",
+  subsets: ["latin", "latin-ext"],
+  weight: ["500", "600", "700", "800"],
+  display: "swap",
+});
+const body = Geist({ variable: "--font-body", subsets: ["latin", "latin-ext"], display: "swap" });
+const label = Geist({ variable: "--font-label", subsets: ["latin", "latin-ext"], display: "swap" });
 const code = Geist_Mono({ variable: "--font-code", subsets: ["latin"], display: "swap" });
 
 export function generateStaticParams() {
