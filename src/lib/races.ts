@@ -44,3 +44,13 @@ export async function getProfile(raceId: string): Promise<[number, number][] | n
   }
   return null;
 }
+
+/** [lng, lat, km] points along the race's route for the map, or null when it has none. */
+export async function getRoute(raceId: string): Promise<[number, number, number][] | null> {
+  "use cache";
+  try {
+    return JSON.parse(await readFile(path.join(process.cwd(), "data", "routes", `${raceId}.json`), "utf8"));
+  } catch {
+    return null;
+  }
+}

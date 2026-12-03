@@ -466,6 +466,18 @@ export const sr: Dictionary = {
     askMore: "Pitaj nešto drugo",
     points: "{n} ITRA b.",
   },
+  raceMap: {
+    distances: "Staze",
+    track: "Staza na mapi",
+    noTrack: "Još nema staze",
+    noTrackText: "Organizator nije objavio GPX za ovu stazu. Mapa pokazuje mesto starta.",
+    profile: "Visinski profil",
+    showProfile: "Prikaži profil",
+    hideProfile: "Sakrij profil",
+    plan: "Isplaniraj trku",
+    alsoThisMonth: "Još ovog meseca",
+    oldPage: "Stari raspored",
+  },
   mascot: {
     /** The mascot's name: Summi in English, Sami in Serbian (from summit). */
     name: "Sami",

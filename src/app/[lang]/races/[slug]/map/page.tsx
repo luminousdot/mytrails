@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { RaceMapLayout } from "../../../../../components/RaceMapLayout";
+import { TopBar } from "../../../../../components/TopBar";
+import { hasLocale } from "../../../../../i18n";
+import { toDate } from "../../../../../lib/race-utils";
+import { getProfile, getRace, getRaces, getRoute } from "../../../../../lib/races";
+
+// Mock of the map-first race page; the current page stays at /races/<slug>.
+export const metadata: Metadata = { robots: { index: false } };
+
+export default async function RaceMapPage({ params }: { params: Promise<{ lang: string; slug: string }> }) {
+  const { lang, slug } = await params;
+  const race = await getRace(slug);
+  if (!race || !hasLocale(lang)) notFound();
+  const [points, route, { races }] = await Promise.all([
+    race.profile ? getProfile(race.id) : null,
+    getRoute(race.id),
+    getRaces(),
+  ]);
+  const start = toDate(race.date_start);
+  const sameMonth = races.filter((r) => {
+    const d = toDate(r.date_start);
+    return r.id !== race.id && d.getFullYear() === start.getFullYear() && d.getMonth() === start.getMonth();
+  });
+  return (
+    <>
+      <TopBar />
+      <RaceMapLayout race={race} points={points} route={route} sameMonth={sameMonth} />
+    </>
+  );
+}

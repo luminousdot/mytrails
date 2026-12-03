@@ -469,6 +469,18 @@ export const en = {
     askMore: "Ask something else",
     points: "{n} ITRA pts",
   },
+  raceMap: {
+    distances: "Distances",
+    track: "Route on the map",
+    noTrack: "No route yet",
+    noTrackText: "The organiser hasn’t published a GPX for this distance. The map shows the start area.",
+    profile: "Elevation",
+    showProfile: "Show elevation",
+    hideProfile: "Hide elevation",
+    plan: "Plan your race",
+    alsoThisMonth: "Also this month",
+    oldPage: "Old layout",
+  },
   mascot: {
     /** The mascot's name: Summi in English, Sami in Serbian (from summit). */
     name: "Summi",
