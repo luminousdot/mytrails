@@ -3,14 +3,14 @@
 import { Button, Column, EmptyState } from "@once-ui-system/core";
 import { localePath } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
-import { Vrh } from "../../components/Vrh";
+import { Sam } from "../../components/Sam";
 
 export default function NotFound() {
   const { lang, t } = useI18n();
   return (
     <Column as="main" fillWidth horizontal="center" paddingX="24" paddingY="104">
       <EmptyState
-        visual={<Vrh size="l" mood="confused" />}
+        visual={<Sam size="l" mood="confused" />}
         title={t.states.notFoundTitle}
         description={t.states.notFoundText}
         action={<Button href={localePath(lang, "/")}>{t.states.seeAll}</Button>}

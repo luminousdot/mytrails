@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Column, EmptyState } from "@once-ui-system/core";
-import { Vrh } from "../../components/Vrh";
+import { Sam } from "../../components/Sam";
 import { useI18n } from "../../i18n/I18nProvider";
 
 export default function RacesError({ reset }: { error: Error; reset: () => void }) {
@@ -9,7 +9,7 @@ export default function RacesError({ reset }: { error: Error; reset: () => void 
   return (
     <Column as="main" fillWidth horizontal="center" paddingX="24" paddingY="104">
       <EmptyState
-        visual={<Vrh size="l" mood="sad" />}
+        visual={<Sam size="l" mood="sad" />}
         title={t.states.errorTitle}
         description={t.states.errorText}
         action={

@@ -8,7 +8,7 @@ import { fill, localePath, plural, type Locale } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import type { Race } from "../lib/types";
 import { DistanceLegend } from "./DistanceLegend";
-import { Vrh } from "./Vrh";
+import { Sam } from "./Sam";
 
 // Serbian month names are lower case ("mart 2027."); a heading starts with a capital.
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -78,8 +78,8 @@ export function RaceAgenda({
 
       {days.length === 0 ? (
         <Column padding="32" gap="12" horizontal="center" align="center">
-          {/* Nothing on this month: Vrh naps. */}
-          <Vrh size="m" state="sleeping" />
+          {/* Nothing on this month: Sam naps. */}
+          <Sam size="m" state="sleeping" />
           <Text textVariant="body-default-m" onBackground="neutral-medium">
             {fill(t.agenda.empty, { month: monthLabel(month) })}
           </Text>

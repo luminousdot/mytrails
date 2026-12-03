@@ -3,7 +3,7 @@
 import { Mascot, useTheme } from "@once-ui-system/core";
 import type { ComponentProps } from "react";
 
-// Vrh ("peak"), the My Trails mascot: Once UI's Mascot shaped as a mountain.
+// Sam (as in summit), the My Trails mascot: Once UI's Mascot shaped as a mountain.
 // A soft triangle in the Mascot's 200 × 200 box, with a snow cap as a layer
 // clipped to the body, so it moves and squashes with it.
 const BODY =
@@ -17,9 +17,9 @@ const BODY_COLOR = { light: "#051831", dark: "#8C97A8" } as const;
 const SNOW_COLOR = { light: "#C9D1DC", dark: "#F4F1EA" } as const;
 const EYE_COLOR = { light: "#F4F1EA", dark: "#12161D" } as const;
 
-type VrhProps = Omit<ComponentProps<typeof Mascot>, "bodyPath" | "color" | "layers">;
+type SamProps = Omit<ComponentProps<typeof Mascot>, "bodyPath" | "color" | "layers">;
 
-export function Vrh({ size = "m", ...rest }: VrhProps) {
+export function Sam({ size = "m", ...rest }: SamProps) {
   const { resolvedTheme } = useTheme();
   const theme = resolvedTheme === "dark" ? "dark" : "light";
   return (
@@ -36,7 +36,7 @@ export function Vrh({ size = "m", ...rest }: VrhProps) {
       mouth="smile"
       personality="calm"
       size={size}
-      aria-label="Vrh"
+      aria-label="Sam"
       {...rest}
     />
   );
