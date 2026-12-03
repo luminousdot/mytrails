@@ -59,6 +59,10 @@ export function RaceMapLayout({
   const [selected, setSelected] = useState(trackIndex);
   const [profileOpen, setProfileOpen] = useState(true);
   const [hoverKm, setHoverKm] = useState<number | null>(null);
+  // Which pin's tip is open, and whether it opens leftward so it stays clear of the right panel.
+  const [openAid, setOpenAid] = useState<{ n: number; left: boolean } | null>(null);
+  const showAid = (n: number, el: HTMLElement) =>
+    setOpenAid({ n, left: el.getBoundingClientRect().left > window.innerWidth / 2 });
   const mapRef = useRef<MapLibreMap | null>(null);
 
   // Only the distance the GPX belongs to has a route; the others show the start.
@@ -95,7 +99,18 @@ export function RaceMapLayout({
         const p = route[j < 0 ? route.length - 1 : j];
         // The chart marks a row's x value, so snap to the nearest profile point.
         const near = points.reduce((best, q) => (Math.abs(q[0] - share * profileKm) < Math.abs(best[0] - share * profileKm) ? q : best));
-        return { n: i + 1, name: a.name, km: a.km, position: [p[0], p[1]] as [number, number], chartKm: near[0] };
+        return { n: i + 1, name: a.name, km: a.km, position: [p[0], p[1]] as [number, number], chartKm: near[0], elevation: near[1] };
+      })
+      .map((a, i, all) => {
+        // The stretch to the next stop: its length and the climbing in it.
+        const nextKm = all[i + 1]?.km ?? courseKm;
+        const toChart = all[i + 1]?.chartKm ?? points[points.length - 1][0];
+        let climb = 0;
+        for (let k = 1; k < points.length; k++) {
+          if (points[k][0] <= a.chartKm || points[k - 1][0] >= toChart) continue;
+          climb += Math.max(0, points[k][1] - points[k - 1][1]);
+        }
+        return { ...a, next: all[i + 1]?.name ?? null, legKm: nextKm - a.km, legClimb: Math.round(climb / 10) * 10 };
       });
   }, [hasTrack, route, points, courseKm, distance]);
   // From the hovered point to the next station, in course km.
@@ -140,19 +155,59 @@ export function RaceMapLayout({
           {aid.map((a) => (
             <MapMarker key={a.n} position={a.position} anchor="center">
               <Row
+                position="relative"
+                tabIndex={0}
+                cursor="interactive"
+                onMouseEnter={(e) => showAid(a.n, e.currentTarget)}
+                onMouseLeave={() => setOpenAid(null)}
+                onFocus={(e) => showAid(a.n, e.currentTarget)}
+                onBlur={() => setOpenAid(null)}
                 width="24"
                 height="24"
                 radius="full"
                 center
                 solid="brand-strong"
                 border="surface"
-                title={fill(t.raceMap.aid, { n: a.n, name: a.name })}
                 aria-label={fill(t.raceMap.aid, { n: a.n, name: a.name })}
                 style={{ borderWidth: 2, boxShadow: "var(--shadow-m)" }}
               >
                 <Text textVariant="label-strong-xs" onSolid="brand-strong">
                   {a.n}
                 </Text>
+                {openAid?.n === a.n && (
+                  <Column
+                    role="tooltip"
+                    position="absolute"
+                    bottom="32"
+                    gap="4"
+                    padding="12"
+                    background="surface"
+                    border
+                    radius="m"
+                    shadow="l"
+                    zIndex={4}
+                    style={{
+                      ...(openAid.left ? { right: -4 } : { left: -4 }),
+                      width: "max-content",
+                      maxWidth: "16rem",
+                      pointerEvents: "none",
+                    }}
+                  >
+                    <Text textVariant="label-strong-s" onBackground="neutral-strong">
+                      {fill(t.raceMap.aid, { n: a.n, name: a.name })}
+                    </Text>
+                    <Text textVariant="body-default-xs" onBackground="neutral-medium" data-tabular>
+                      {fill(t.raceMap.aidAt, { km: formatKm(a.km, lang), m: formatNumber(Math.round(a.elevation), lang) })}
+                    </Text>
+                    <Text textVariant="body-default-xs" onBackground="neutral-medium" data-tabular>
+                      {fill(a.next ? t.raceMap.aidNext : t.raceMap.aidLast, {
+                        name: a.next ?? "",
+                        km: formatKm(a.legKm, lang),
+                        climb: formatNumber(a.legClimb, lang),
+                      })}
+                    </Text>
+                  </Column>
+                )}
               </Row>
             </MapMarker>
           ))}
