@@ -13,7 +13,8 @@ const SNOW = "M 46 80 L 154 80 L 100 0 Z M 66 80 L 78 93 L 90 80 L 100 96 L 110 
 // Navy with chalk snow by day; slate with chalk snow at dusk, so it stands
 // apart from the dark page. Eyes in the opposite colour.
 const BODY_COLOR = { light: "#051831", dark: "#8C97A8" } as const;
-const SNOW_COLOR = "#F4F1EA";
+// On the chalk page, chalk snow would vanish; light mode gets a pale slate cap.
+const SNOW_COLOR = { light: "#C9D1DC", dark: "#F4F1EA" } as const;
 const EYE_COLOR = { light: "#F4F1EA", dark: "#12161D" } as const;
 
 type VrhProps = Omit<ComponentProps<typeof Mascot>, "bodyPath" | "color" | "layers">;
@@ -24,7 +25,7 @@ export function Vrh({ size = "m", ...rest }: VrhProps) {
   return (
     <Mascot
       bodyPath={BODY}
-      layers={[{ d: SNOW, fill: SNOW_COLOR, place: "on", clip: true }]}
+      layers={[{ d: SNOW, fill: SNOW_COLOR[theme], place: "on", clip: true }]}
       color={BODY_COLOR[theme]}
       eyeColor={EYE_COLOR[theme]}
       surface="flat"
