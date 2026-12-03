@@ -3,7 +3,7 @@
 import { Button, Column, Heading, Icon, IconButton, Row, SmartLink, Tag, Text } from "@once-ui-system/core";
 import { LineChart } from "@once-ui-system/core/data";
 import { Map as TrailMap, MapMarker, MapMarkers, MapPin, MapRoute } from "@once-ui-system/core/map";
-import { Suspense, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { fill, localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import {
@@ -16,7 +16,7 @@ import {
   place,
   seriesName,
 } from "../lib/race-utils";
-import { mainClimbs, routeBetween, steepSections, type RoutePoint } from "../lib/climbs";
+import { mainClimbs, routeBetween, steepSections, type RoutePoint, type Section } from "../lib/climbs";
 import type { Race } from "../lib/types";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { FuelPlan } from "./FuelPlan";
@@ -105,6 +105,29 @@ export function RaceMapLayout({
   const [openClimb, setOpenClimb] = useState<number | null>(null);
   const climbShown = climbs.find((c) => c.n === openClimb);
 
+  // Steep stretches answer the pointer: hover shows a tip, a click pins the stretch on the profile.
+  const [hoverSection, setHoverSection] = useState<{ id: number; x: number; y: number } | null>(null);
+  const [pinnedSection, setPinnedSection] = useState<number | null>(null);
+  const live = useRef({ sections, route });
+  useEffect(() => {
+    live.current = { sections, route };
+  }, [sections, route]);
+  const sectionShown = sections.find((sec) => sec.id === (hoverSection?.id ?? pinnedSection));
+  const pinned = sections.find((sec) => sec.id === pinnedSection);
+  const bindSections = (map: MapLibreMap) => {
+    const hit = (point: { x: number; y: number }) => sectionUnder(map, point, live.current.sections, live.current.route);
+    map.on("mousemove", (e) => {
+      const sec = hit(e.point);
+      map.getCanvas().style.cursor = sec ? "pointer" : "";
+      setHoverSection(sec ? { id: sec.id, x: e.point.x, y: e.point.y } : null);
+    });
+    map.on("mouseout", () => setHoverSection(null));
+    map.on("click", (e) => {
+      const sec = hit(e.point);
+      setPinnedSection((current) => (sec ? (current === sec.id ? null : sec.id) : null));
+    });
+  };
+
   // Aid stations of the distance on the map, placed on the route by share of the course.
   const courseKm = distance?.distance_km ?? race.profile?.distance_km ?? 0;
   const aid = useMemo(() => {
@@ -157,6 +180,7 @@ export function RaceMapLayout({
           onMapLoad={(map) => {
             mapRef.current = map;
             frame(map, hasTrack ? path : null);
+            bindSections(map);
           }}
           defaultViewport={{ center: start, zoom: hasTrack ? 12 : 11 }}
         >
@@ -165,6 +189,9 @@ export function RaceMapLayout({
             sections.map((sec, i) => (
               <MapRoute key={`${sec.kind}-${i}`} path={sec.path} tone={sec.kind === "steep" ? "danger" : "brand"} width={5} />
             ))}
+          {hasTrack && sectionShown && !climbShown && (
+            <MapRoute key={`section-${sectionShown.id}`} path={sectionShown.path} tone="accent" width={9} />
+          )}
           {hasTrack && climbShown && climbShown.stretch.length > 1 && (
             <MapRoute key={`climb-${climbShown.n}`} path={climbShown.stretch} tone="accent" width={9} />
           )}
@@ -282,6 +309,34 @@ export function RaceMapLayout({
             </MapMarker>
           )}
         </TrailMap>
+        {hoverSection && sectionShown && (
+          <Column
+            role="tooltip"
+            position="absolute"
+            zIndex={4}
+            gap="2"
+            paddingX="12"
+            paddingY="8"
+            background="surface"
+            border
+            radius="m"
+            shadow="l"
+            // Past the middle of the screen the tip opens leftward, clear of the right panel.
+            style={{
+              ...(hoverSection.x > window.innerWidth / 2
+                ? { right: `calc(100% - ${hoverSection.x - 14}px)` }
+                : { left: hoverSection.x + 14 }),
+              top: hoverSection.y + 14,
+              pointerEvents: "none",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <SectionSummary section={sectionShown} />
+            <Text textVariant="body-default-xs" onBackground="neutral-weak">
+              {pinnedSection === sectionShown.id ? t.raceMap.sectionUnpin : t.raceMap.sectionPin}
+            </Text>
+          </Column>
+        )}
       </Column>
 
       {/* Bottom: the elevation, between the two panels. */}
@@ -309,6 +364,19 @@ export function RaceMapLayout({
               {nextAid && aid.length > 0 && <Stat label={nextAid.label} value={formatKm(nextAid.km, lang)} />}
             </Row>
             <Row gap="12" vertical="center" flex={1} horizontal="end">
+              {pinned && (
+                <Row gap="4" vertical="center" paddingLeft="8" paddingRight="4" radius="full" background="accent-alpha-weak">
+                  <SectionSummary section={pinned} />
+                  <IconButton
+                    size="s"
+                    variant="ghost"
+                    icon="close"
+                    tooltip={t.raceMap.sectionClear}
+                    aria-label={t.raceMap.sectionClear}
+                    onClick={() => setPinnedSection(null)}
+                  />
+                </Row>
+              )}
               <Legend solid="brand-strong" label={t.raceMap.legendClimb} />
               <Legend solid="danger-strong" label={t.raceMap.legendSteep} />
             </Row>
@@ -326,6 +394,7 @@ export function RaceMapLayout({
               points={points}
               profile={race.profile}
               onHover={setHoverKm}
+              band={(pinned ?? (hoverSection ? sectionShown : undefined)) ?? (climbShown ? { from: climbShown.from, to: climbShown.to } : undefined)}
               marks={
                 climbShown
                   ? [
@@ -566,6 +635,55 @@ function Panel({ side, bare, children }: { side: "left" | "right"; bare?: boolea
   );
 }
 
+/** The chart's plot: the widest path is the elevation area, km 0 at its left edge and the finish at its right. */
+function plotArea(box: HTMLElement): DOMRect | null {
+  const paths = [...box.querySelectorAll("svg path")].map((p) => p.getBoundingClientRect());
+  const area = paths.reduce<DOMRect | null>((w, b) => (!w || b.width > w.width ? b : w), null);
+  return area && area.width > 0 ? area : null;
+}
+
+/** The steep stretch nearest the pointer, within a few pixels of the line. */
+function sectionUnder(map: MapLibreMap, point: { x: number; y: number }, sections: Section[], route: RoutePoint[] | null) {
+  if (!route) return null;
+  const REACH = 8;
+  let best: { sec: Section; d: number } | null = null;
+  for (const sec of sections) {
+    let prev = map.project([route[sec.fromIndex][0], route[sec.fromIndex][1]]);
+    for (let i = sec.fromIndex + 1; i <= sec.toIndex; i++) {
+      const next = map.project([route[i][0], route[i][1]]);
+      const d = distanceToSegment(point, prev, next);
+      if (d <= REACH && (!best || d < best.d)) best = { sec, d };
+      prev = next;
+    }
+  }
+  return best?.sec ?? null;
+}
+
+function distanceToSegment(p: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = dx * dx + dy * dy;
+  const t = len ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len)) : 0;
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+}
+
+function SectionSummary({ section }: { section: Section }) {
+  const { lang, t } = useI18n();
+  return (
+    <Row gap="8" vertical="center">
+      <Row width="12" height="4" radius="full" solid={section.kind === "steep" ? "danger-strong" : "brand-strong"} />
+      <Text textVariant="label-strong-xs" onBackground="neutral-strong" data-tabular>
+        {fill(t.raceMap.section, {
+          kind: section.kind === "steep" ? t.raceMap.sectionSteep : t.raceMap.sectionClimb,
+          km: formatKm(section.km, lang),
+          gain: formatNumber(section.gain, lang),
+          grade: formatNumber(Math.round(section.grade * 100), lang),
+        })}
+      </Text>
+    </Row>
+  );
+}
+
 function Legend({ solid, label }: { solid: "brand-strong" | "danger-strong"; label: string }) {
   return (
     <Row gap="4" vertical="center">
@@ -594,22 +712,43 @@ function Profile({
   profile,
   onHover,
   marks,
+  band,
 }: {
   points: [number, number][];
   profile: NonNullable<Race["profile"]>;
   onHover: (km: number | null) => void;
   marks: { x: number; label: string; tone?: "info" }[];
+  /** A stretch to shade, as shares of the course. */
+  band?: { from: number; to: number };
 }) {
   const { lang, t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const data = useMemo(() => points.map(([km, elevation]) => ({ km, elevation })), [points]);
   const total = points[points.length - 1][0];
 
+  // The shaded stretch is placed over the chart's plot, measured from its area path.
+  const bandRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = bandRef.current;
+    const box = ref.current;
+    if (!el || !box) return;
+    const area = plotArea(box);
+    if (!band || !area) {
+      el.style.display = "none";
+      return;
+    }
+    const outer = box.getBoundingClientRect();
+    el.style.display = "block";
+    el.style.left = `${area.left - outer.left + band.from * area.width}px`;
+    el.style.width = `${(band.to - band.from) * area.width}px`;
+    el.style.top = `${area.top - outer.top}px`;
+    el.style.height = `${area.height}px`;
+  }, [band]);
+
   const track = (clientX: number) => {
     // The widest path in the chart is the area itself: its left edge is km 0, its right edge the finish.
-    const paths = [...(ref.current?.querySelectorAll("svg path") ?? [])].map((p) => p.getBoundingClientRect());
-    const area = paths.reduce<DOMRect | null>((w, b) => (!w || b.width > w.width ? b : w), null);
-    if (!area || area.width === 0) return;
+    const area = ref.current ? plotArea(ref.current) : null;
+    if (!area) return;
     const share = (clientX - area.left) / area.width;
     onHover(share < 0 || share > 1 ? null : share * total);
   };
@@ -617,11 +756,25 @@ function Profile({
   return (
     <Column
       ref={ref}
+      position="relative"
       paddingX="8"
       paddingBottom="8"
       onMouseMove={(e) => track(e.clientX)}
       onMouseLeave={() => onHover(null)}
     >
+      <div
+        ref={bandRef}
+        aria-hidden
+        style={{
+          display: "none",
+          position: "absolute",
+          zIndex: 1,
+          pointerEvents: "none",
+          background: "var(--accent-alpha-weak)",
+          borderLeft: "2px solid var(--accent-border-strong)",
+          borderRight: "2px solid var(--accent-border-strong)",
+        }}
+      />
       <LineChart
         data={data}
         xKey="km"

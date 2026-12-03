@@ -5,6 +5,7 @@
 
 export type RoutePoint = [number, number, number];
 export type Steepness = "climb" | "steep";
+export type Section = ReturnType<typeof steepSections>[number];
 
 /** Average grade over this many metres either side, so GPS noise doesn't paint the line. */
 const WINDOW_M = 250;
@@ -76,10 +77,25 @@ export function steepSections(route: RoutePoint[], profile: [number, number][]) 
 
   return runs()
     .filter((r) => r.level > 0)
-    .map((r) => ({
-      kind: (r.level === 2 ? "steep" : "climb") as Steepness,
-      path: route.slice(r.from, r.to + 2).map((p) => [p[0], p[1]] as [number, number]),
-    }));
+    .map((r, i) => {
+      const fromKm = route[r.from][2];
+      const toKm = route[r.to + 1][2];
+      const gain = elevationAt(profile, toKm / total) - elevationAt(profile, fromKm / total);
+      return {
+        id: i,
+        kind: (r.level === 2 ? "steep" : "climb") as Steepness,
+        path: route.slice(r.from, r.to + 2).map((p) => [p[0], p[1]] as [number, number]),
+        /** Route point indexes it spans, to find it under the pointer. */
+        fromIndex: r.from,
+        toIndex: r.to + 1,
+        /** Shares of the course, to find it on the elevation profile. */
+        from: fromKm / total,
+        to: toKm / total,
+        km: toKm - fromKm,
+        gain: Math.round(gain / 10) * 10,
+        grade: gain / ((toKm - fromKm) * 1000),
+      };
+    });
 }
 
 export type Climb = {
