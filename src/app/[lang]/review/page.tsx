@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { OrganizerShell } from "../../../components/organizer/OrganizerShell";
 import { PageIntro } from "../../../components/organizer/PageIntro";
-import { listSubmissions } from "../../../lib/organizer";
-import type { Submission } from "../../../lib/organizer-types";
+import { listReports, listSubmissions } from "../../../lib/organizer";
+import { ReportDone } from "../../../components/organizer/ReportDone";
+import type { DataReport, Submission } from "../../../lib/organizer-types";
 import { fill, intlLocale, localePath, type Dictionary, type Locale } from "../../../i18n";
 import { pageLang } from "../../../i18n/server";
 
@@ -27,6 +28,7 @@ export default async function ReviewPage({ params }: Props) {
   const all = await listSubmissions();
   const pending = all.filter((s) => s.status === "pending");
   const done = all.filter((s) => s.status !== "pending");
+  const reports = await listReports();
 
   return (
     <OrganizerShell>
@@ -41,6 +43,7 @@ export default async function ReviewPage({ params }: Props) {
         description={t.review.noAuthText}
       />
       <Queue lang={lang} t={t} title={fill(t.review.waiting, { n: pending.length })} items={pending} empty={t.review.emptyText} />
+      <Reports lang={lang} t={t} items={reports} />
       {done.length > 0 && <Queue lang={lang} t={t} title={t.review.decided} items={done} />}
     </OrganizerShell>
   );
@@ -88,6 +91,51 @@ function Queue({
               <Tag size="s" tone={statusTag[s.status].tone}>
                 {t.review[statusTag[s.status].label] as string}
               </Tag>
+            </Row>
+          ))}
+        </Column>
+      )}
+    </Column>
+  );
+}
+
+function Reports({ lang, t, items }: { lang: Locale; t: Dictionary; items: DataReport[] }) {
+  const when = new Intl.DateTimeFormat(intlLocale[lang], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const open = items.filter((r) => r.status === "open");
+  return (
+    <Column gap="12">
+      <Text as="h2" textVariant="heading-strong-m">
+        {fill(t.review.reports, { n: open.length })}
+      </Text>
+      {items.length === 0 ? (
+        <Column background="surface" border radius="l" padding="32">
+          <EmptyState icon="inbox" title={t.review.allClear} description={t.review.reportsEmpty} />
+        </Column>
+      ) : (
+        <Column as="ul" background="surface" border radius="l">
+          {items.map((r, i) => (
+            <Row as="li" key={r.id} borderTop={i > 0} paddingX="20" paddingY="16" gap="16" vertical="start" horizontal="between" s={{ direction: "column", horizontal: "start" }}>
+              <Column gap="4" minWidth="0">
+                <SmartLink href={localePath(lang, `/races/${r.race.slug}`)}>
+                  <Text textVariant="label-strong-m" onBackground="neutral-strong">
+                    {r.race.name}
+                  </Text>
+                </SmartLink>
+                <Text textVariant="body-default-m" wrap="pretty">
+                  {r.message}
+                </Text>
+                <Text textVariant="body-default-s" onBackground="neutral-weak" data-tabular>
+                  {r.id} · {r.email ? `${r.email} · ` : ""}
+                  {when.format(new Date(r.sent_at))}
+                </Text>
+              </Column>
+              {r.status === "open" ? (
+                <ReportDone id={r.id} />
+              ) : (
+                <Tag size="s" tone="success">
+                  {t.review.reportDone}
+                </Tag>
+              )}
             </Row>
           ))}
         </Column>
