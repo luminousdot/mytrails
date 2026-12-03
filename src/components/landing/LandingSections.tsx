@@ -87,7 +87,7 @@ export function LandingShowcase({ lang, t }: { lang: Locale; t: Dictionary }) {
   const l = t.landing;
   const cards = [
     { ...l.showcase[0], variant: "brand" as const, shot: "race-map", alt: l.mapAlt, href: localePath(lang, "/races/velenje-trail/map") },
-    { ...l.showcase[1], variant: "accent" as const, shot: "fuel", alt: l.fuelAlt, href: localePath(lang, "/races/velenje-trail/map") },
+    { ...l.showcase[1], variant: "accent" as const, shot: "fuel-plan", alt: l.fuelAlt, href: localePath(lang, "/races/velenje-trail/map") },
   ];
   return (
     <Row fillWidth horizontal="center" gap="24" s={{ direction: "column" }}>
