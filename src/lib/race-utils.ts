@@ -55,24 +55,44 @@ export function toDate(iso: string): Date {
   return new Date(y, m - 1, d);
 }
 
-const formats = new Map<string, Intl.DateTimeFormat>();
-function dateFmt(lang: Locale, kind: "day" | "full" | "dayYear"): Intl.DateTimeFormat {
-  const key = `${lang}:${kind}`;
-  if (!formats.has(key)) {
-    const opts: Intl.DateTimeFormatOptions =
-      kind === "full"
-        ? { weekday: "short", day: "numeric", month: "long", year: "numeric" }
-        : kind === "dayYear"
-          ? { day: "numeric", month: "short", year: "numeric" }
-          : { day: "numeric", month: "short" };
-    formats.set(key, new Intl.DateTimeFormat(intlLocale[lang], opts));
-  }
-  return formats.get(key)!;
-}
+// Serbian month and weekday names, fixed here rather than taken from Intl: Node
+// and browsers ship different CLDR data for sr-Latn (the server printed
+// "27. nov 2026." where Chrome printed "27. novembar 2026."), and any
+// difference between the two breaks hydration.
+const SR_MONTHS = {
+  long: ["januar", "februar", "mart", "april", "maj", "jun", "jul", "avgust", "septembar", "oktobar", "novembar", "decembar"],
+  short: ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"],
+};
+const SR_WEEKDAYS = {
+  long: ["nedelja", "ponedeljak", "utorak", "sreda", "četvrtak", "petak", "subota"],
+  short: ["ned", "pon", "uto", "sre", "čet", "pet", "sub"],
+};
 
 /** A date in the given language with the given Intl options (months, weekdays…). */
 export function formatDate(lang: Locale, date: Date, opts: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat(intlLocale[lang], opts).format(date);
+  const fmt = new Intl.DateTimeFormat(intlLocale[lang], opts);
+  if (lang !== "sr") return fmt.format(date);
+  return fmt
+    .formatToParts(date)
+    .map((part) => {
+      if (part.type === "month" && (opts.month === "long" || opts.month === "short")) {
+        return SR_MONTHS[opts.month][date.getMonth()];
+      }
+      if (part.type === "weekday" && (opts.weekday === "long" || opts.weekday === "short")) {
+        return SR_WEEKDAYS[opts.weekday][date.getDay()];
+      }
+      return part.value;
+    })
+    .join("");
+}
+
+const DATE_OPTS: Record<"day" | "full" | "dayYear", Intl.DateTimeFormatOptions> = {
+  full: { weekday: "short", day: "numeric", month: "long", year: "numeric" },
+  dayYear: { day: "numeric", month: "short", year: "numeric" },
+  day: { day: "numeric", month: "short" },
+};
+function dateFmt(lang: Locale, kind: "day" | "full" | "dayYear") {
+  return { format: (date: Date) => formatDate(lang, date, DATE_OPTS[kind]) };
 }
 
 /**
