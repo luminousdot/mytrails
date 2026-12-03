@@ -84,7 +84,7 @@ export function RaceMapLayout({
       <Column position="absolute" top="0" left="0" fill s={{ position: "relative", height: "60dvh" }}>
         <TrailMap
           fill
-          controls
+          controls={false}
           onMapLoad={(map) => {
             mapRef.current = map;
             frame(map, hasTrack ? path : null);
@@ -291,9 +291,8 @@ export function RaceMapLayout({
       {/* Right: planning. */}
       <Panel side="right" bare>
         <Column gap="16">
-          <FuelPlan race={race} />
           {/* The floating helper button would sit on this panel, so it lives here on wide screens. */}
-          <Row fillWidth s={{ hide: true }}>
+          <Row fillWidth background="surface" radius="l" shadow="l" s={{ hide: true }}>
             <Button variant="secondary" size="m" fillWidth onClick={openAskSummi}>
               <Row gap="8" vertical="center">
                 <Summi size={24} mood="happy" shadow={false} aria-label="" />
@@ -301,6 +300,7 @@ export function RaceMapLayout({
               </Row>
             </Button>
           </Row>
+          <FuelPlan race={race} />
           {sameMonth.length > 0 && (
             <Column gap="12" background="surface" border radius="l" padding="16">
               <Text textVariant="label-default-s" onBackground="neutral-weak">
@@ -316,7 +316,7 @@ export function RaceMapLayout({
                     style={{ textDecoration: "none" }}
                   >
                     <Row fillWidth gap="12" vertical="center" paddingY="8">
-                      <Text textVariant="label-strong-s" onBackground="brand-weak" style={{ minWidth: "3.5rem" }}>
+                      <Text textVariant="label-strong-s" onBackground="brand-weak" style={{ width: "6.5rem", flexShrink: 0 }}>
                         {formatDates(other, lang)}
                       </Text>
                       <Column flex={1} minWidth="0" gap="2">
