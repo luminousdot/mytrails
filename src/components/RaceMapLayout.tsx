@@ -19,10 +19,11 @@ import {
 import type { Race } from "../lib/types";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { FuelPlan } from "./FuelPlan";
-import { RaceCards } from "./RaceCards";
+import { openAskSummi } from "./AskSummi";
 import { BucketTag, ItraTag } from "./RaceTags";
 import { ReportError } from "./ReportError";
 import { StartsIn } from "./StartsIn";
+import { Summi } from "./Summi";
 
 type RoutePoint = [number, number, number]; // lng, lat, km
 
@@ -291,12 +292,46 @@ export function RaceMapLayout({
       <Panel side="right" bare>
         <Column gap="16">
           <FuelPlan race={race} />
+          {/* The floating helper button would sit on this panel, so it lives here on wide screens. */}
+          <Row fillWidth s={{ hide: true }}>
+            <Button variant="secondary" size="m" fillWidth onClick={openAskSummi}>
+              <Row gap="8" vertical="center">
+                <Summi size={24} mood="happy" shadow={false} aria-label="" />
+                {t.summi.ask}
+              </Row>
+            </Button>
+          </Row>
           {sameMonth.length > 0 && (
             <Column gap="12" background="surface" border radius="l" padding="16">
               <Text textVariant="label-default-s" onBackground="neutral-weak">
                 {t.raceMap.alsoThisMonth}
               </Text>
-              <RaceCards races={sameMonth.slice(0, 2)} />
+              <Column gap="4">
+                {sameMonth.slice(0, 4).map((other) => (
+                  <SmartLink
+                    key={other.id}
+                    href={localePath(lang, `/races/${other.slug}`)}
+                    unstyled
+                    fillWidth
+                    style={{ textDecoration: "none" }}
+                  >
+                    <Row fillWidth gap="12" vertical="center" paddingY="8">
+                      <Text textVariant="label-strong-s" onBackground="brand-weak" style={{ minWidth: "3.5rem" }}>
+                        {formatDates(other, lang)}
+                      </Text>
+                      <Column flex={1} minWidth="0" gap="2">
+                        <Text textVariant="label-strong-s" onBackground="neutral-strong" truncate>
+                          {other.name}
+                        </Text>
+                        <Text textVariant="body-default-xs" onBackground="neutral-weak" truncate>
+                          {[place(other, lang), formatKm(other.distances[0]?.distance_km, lang)].filter(Boolean).join(" · ")}
+                        </Text>
+                      </Column>
+                      <Icon name="chevronRight" size="xs" onBackground="neutral-weak" />
+                    </Row>
+                  </SmartLink>
+                ))}
+              </Column>
             </Column>
           )}
         </Column>
