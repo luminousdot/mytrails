@@ -1,5 +1,4 @@
 import { Column, Media, Row, Text } from "@once-ui-system/core";
-import { buckets, raceBucket } from "../lib/race-utils";
 import type { Race } from "../lib/types";
 
 // A static map from raster tiles, not a live Map: dozens of cards would each
@@ -23,7 +22,6 @@ export function MapCover({ race }: { race: Race }) {
   // Where the race sits inside the mosaic; the mosaic is shifted so that point is the cover's centre.
   const offsetX = x - tx0 * TILE;
   const offsetY = y - ty0 * TILE;
-  const tone = buckets[raceBucket(race)].tone;
 
   const tiles = Array.from({ length: COLS * ROWS }, (_, i) => {
     const tx = (((tx0 + (i % COLS)) % n) + n) % n;
@@ -67,19 +65,8 @@ export function MapCover({ race }: { race: Race }) {
           ))}
         </Row>
       ))}
+      {/* The start, marked with the brand mark: a branded placeholder for a race with no photo. */}
       <Row position="absolute" top="0" left="0" fill center pointerEvents="none">
-        <Row
-          width="16px"
-          height="16px"
-          radius="full"
-          solid={`${tone}-strong`}
-          border="surface"
-          borderWidth={2}
-          shadow="m"
-        />
-      </Row>
-      {/* The brand mark in the corner turns the map into a My Trails placeholder. */}
-      <Row position="absolute" top="12" left="12" pointerEvents="none">
         {(["light", "dark"] as const).map((scheme) => (
           <Media
             key={scheme}
@@ -88,7 +75,7 @@ export function MapCover({ race }: { race: Race }) {
             alt=""
             aspectRatio="1 / 1"
             unoptimized
-            style={{ width: 28, height: 28 }}
+            style={{ width: 32, height: 32 }}
           />
         ))}
       </Row>
