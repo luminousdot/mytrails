@@ -18,7 +18,10 @@ export default async function LoginPage({ params }: Props) {
       <TopBar />
       {/* The form reads ?next= from the address, which is only known at request time. */}
       <Suspense fallback={null}>
-        <LoginForm dev={process.env.NODE_ENV !== "production"} />
+        <LoginForm
+          dev={process.env.NODE_ENV !== "production"}
+          strava={!!(process.env.STRAVA_CLIENT_ID && process.env.STRAVA_CLIENT_SECRET)}
+        />
       </Suspense>
     </>
   );

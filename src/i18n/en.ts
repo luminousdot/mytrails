@@ -551,6 +551,9 @@ export const en = {
     goTo: "Go to",
   },
   auth: {
+    strava: "Continue with Strava",
+    stravaLead: "Runners: your page, the races you ran and finish estimates from your own training.",
+    orEmail: "Organisers: sign in with email",
     signIn: "Sign in",
     signOut: "Sign out",
     signedInAs: "Signed in as",

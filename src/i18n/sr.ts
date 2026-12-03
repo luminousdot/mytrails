@@ -548,6 +548,9 @@ export const sr: Dictionary = {
     goTo: "Idi na",
   },
   auth: {
+    strava: "Nastavi preko Strave",
+    stravaLead: "Trkači: tvoja stranica, trke koje si istrčao i procena cilja iz tvojih treninga.",
+    orEmail: "Organizatori: prijava emailom",
     signIn: "Prijava",
     signOut: "Odjavi se",
     signedInAs: "Prijavljen kao",
