@@ -62,27 +62,43 @@ export function saveView(view: View) {
 
 const defaultFilters: RaceFilters = { country: "all", series: "all", distance: "all", itraOnly: false, search: "" };
 
-export function RaceExplorer({
-  races,
-  series,
-}: {
-  races: Race[];
-  series: RaceSeries[];
-}) {
+type ExplorerProps = { races: Race[]; series: RaceSeries[] };
+
+/**
+ * Filters can arrive in the address: a race page links with ?series=wst, and
+ * Ask Sam with ?country=, ?distance=, ?itra=1 and ?month=2027-04. A new address
+ * starts the explorer over from it.
+ */
+export function RaceExplorer(props: ExplorerProps) {
+  const params = useSearchParams();
+  return <Explorer key={params.toString()} params={params} {...props} />;
+}
+
+function filtersFrom(params: URLSearchParams, races: Race[], series: RaceSeries[]): RaceFilters {
+  const get = (k: string) => params.get(k) ?? "";
+  const distance = get("distance") as RaceFilters["distance"];
+  return {
+    ...defaultFilters,
+    series: series.some((s) => s.slug === get("series")) ? get("series") : "all",
+    country: races.some((r) => r.country === get("country")) ? get("country") : "all",
+    distance: (bucketKeys as string[]).includes(distance) ? distance : "all",
+    itraOnly: get("itra") === "1",
+  };
+}
+
+function Explorer({ races, series, params }: ExplorerProps & { params: URLSearchParams }) {
   const { lang, t } = useI18n();
   const view = useSyncExternalStore(subscribeView, readView, () => "list" as View);
-  // A race page links here with ?series=wst to show that series.
-  const seriesParam = useSearchParams().get("series");
-  const [filters, setFilters] = useState<RaceFilters>(() => ({
-    ...defaultFilters,
-    series: series.some((s) => s.slug === seriesParam) ? (seriesParam as string) : "all",
-  }));
+  const [filters, setFilters] = useState<RaceFilters>(() => filtersFrom(params, races, series));
+  // ?month=2027-04 narrows to that month.
+  const monthParam = /^(\d{4})-(\d{2})$/.exec(params.get("month") ?? "");
   const [month, setMonth] = useState<Date>(() => {
+    if (monthParam) return new Date(Number(monthParam[1]), Number(monthParam[2]) - 1, 1);
     const first = races[0] ? toDate(races[0].date_start) : new Date();
     return new Date(first.getFullYear(), first.getMonth(), 1);
   });
   // A month picked in the season strip narrows the list, cards and map; the calendar just shows it.
-  const [monthOnly, setMonthOnly] = useState(false);
+  const [monthOnly, setMonthOnly] = useState(Boolean(monthParam));
 
 
   const countries = useMemo(
