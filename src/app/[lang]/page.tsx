@@ -37,16 +37,17 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       />
       <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80">
         <Column maxWidth="l" gap="80" fillWidth>
-          <HomeSections races={races} />
+          {/* Search and filters come first; the season's slices follow. */}
           <Column as="section" id={ALL_RACES_ID} gap="24" fillWidth style={{ scrollMarginTop: "var(--static-space-80)" }}>
             <Heading as="h2" textVariant="heading-strong-xl">
               {t.sections.allTitle}
             </Heading>
-            {/* The explorer reads ?series= from the address, which needs a Suspense boundary. */}
+            {/* The explorer reads filters from the address, which needs a Suspense boundary. */}
             <Suspense fallback={<Loading />}>
               <RaceExplorer races={races} series={series} />
             </Suspense>
           </Column>
+          <HomeSections races={races} />
         </Column>
       </Column>
     </>
