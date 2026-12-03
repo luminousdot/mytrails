@@ -5,6 +5,7 @@ import {
   Breadcrumbs,
   Dropdown,
   Icon,
+  Line,
   Option,
   Button,
   Column,
@@ -125,11 +126,12 @@ export function RaceMapHeader({ race }: { race: Race }) {
  * superadmin's switch between the runner's and the organiser's view.
  */
 function AccountMenu({ viewer }: { viewer: Viewer }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const h = t.raceHeader;
   const pathname = usePathname();
   const router = useRouter();
-  const view = (next: string) => router.replace(next === "organizer" ? `${pathname}?as=organizer` : pathname, { scroll: false });
+  const view = (next: string) =>
+    next === "theme" ? router.push(localePath(lang, "/theme")) : router.replace(next === "organizer" ? `${pathname}?as=organizer` : pathname, { scroll: false });
   return (
     <Dropdown
       placement="bottom-end"
@@ -151,6 +153,8 @@ function AccountMenu({ viewer }: { viewer: Viewer }) {
         </Column>
         <Option value="runner" label={h.asRunner} prefix={<Icon name="person" size="s" />} selected={viewer === "runner"} />
         <Option value="organizer" label={h.asOrganizer} prefix={<Icon name="flag" size="s" />} selected={viewer === "organizer"} />
+        <Line marginY="4" />
+        <Option value="theme" label={t.themeLab.title} prefix={<Icon name="swatch" size="s" />} />
       </Column>
     </Dropdown>
   );

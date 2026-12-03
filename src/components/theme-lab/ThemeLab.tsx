@@ -1,0 +1,553 @@
+"use client";
+
+import {
+  Button,
+  Column,
+  Feedback,
+  Heading,
+  Input,
+  Row,
+  SegmentedControl,
+  StyleScope,
+  type StyleScopeConfig,
+  Switch,
+  Tag,
+  Text,
+} from "@once-ui-system/core";
+import {
+  StylePanel,
+  StylePanelFonts,
+  StylePanelRoot,
+  type StylePanelFontPair,
+  type StylePanelValue,
+} from "@once-ui-system/blocks";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { useI18n } from "../../i18n/I18nProvider";
+import type { Race } from "../../lib/types";
+import { dataStyle, style } from "../../resources/once-ui.config";
+import { ElevationProfile } from "../ElevationProfile";
+import { FuelPlan } from "../FuelPlan";
+import { RaceCards } from "../RaceCards";
+
+/** Font pairings to compare. `live` is what the site uses now (from the layout's next/font). */
+const FONT_PAIRS = [
+  {
+    value: "live",
+    label: "Inter Tight · Geist",
+    heading: "var(--font-heading)",
+    body: "var(--font-body)",
+  },
+  {
+    value: "barlow",
+    label: "Barlow Condensed · Geist",
+    heading: "var(--lab-barlow)",
+    body: "var(--font-body)",
+  },
+  {
+    value: "grotesk",
+    label: "Space Grotesk · Inter",
+    heading: "var(--lab-grotesk)",
+    body: "var(--lab-inter)",
+  },
+  {
+    value: "fraunces",
+    label: "Fraunces · Geist",
+    heading: "var(--lab-fraunces)",
+    body: "var(--font-body)",
+  },
+  {
+    value: "manrope",
+    label: "Manrope",
+    heading: "var(--lab-manrope)",
+    body: "var(--lab-manrope)",
+  },
+] as const;
+
+/** next/font's family names, for the export. */
+const FONT_NAMES: Record<string, { heading: string; body: string }> = {
+  live: { heading: "Inter_Tight", body: "Geist" },
+  barlow: { heading: "Barlow_Condensed", body: "Geist" },
+  grotesk: { heading: "Space_Grotesk", body: "Inter" },
+  fraunces: { heading: "Fraunces", body: "Geist" },
+  manrope: { heading: "Manrope", body: "Manrope" },
+};
+
+/** The theme as it is in once-ui.config.ts: where the lab starts and what Reset goes back to. */
+const CURRENT: StylePanelValue = {
+  theme: "system",
+  brand: style.brand,
+  brandSeed: style.brandSeed,
+  accent: style.accent,
+  accentSeed: style.accentSeed,
+  neutral: style.neutral,
+  neutralSeed: style.neutralSeed,
+  solid: style.solid,
+  solidStyle: style.solidStyle,
+  border: style.border,
+  surface: style.surface,
+  transition: style.transition,
+  scaling: style.scaling,
+  chartMode: dataStyle.mode,
+};
+
+type Preset = { name: string; value: StylePanelValue; fonts: string };
+const PRESETS_KEY = "mytrails:theme-lab:presets";
+
+/** Presets live in this browser's localStorage; read through a tiny external store so SSR sees none. */
+const presetStore = {
+  listeners: new Set<() => void>(),
+  cache: null as { raw: string | null; list: Preset[] } | null,
+  subscribe(fn: () => void) {
+    presetStore.listeners.add(fn);
+    return () => presetStore.listeners.delete(fn);
+  },
+  get(): Preset[] {
+    const raw = localStorage.getItem(PRESETS_KEY);
+    if (presetStore.cache?.raw !== raw) {
+      let list: Preset[] = [];
+      try {
+        list = JSON.parse(raw ?? "[]");
+      } catch {}
+      presetStore.cache = { raw, list };
+    }
+    return presetStore.cache.list;
+  },
+  set(list: Preset[]) {
+    localStorage.setItem(PRESETS_KEY, JSON.stringify(list));
+    presetStore.listeners.forEach((fn) => fn());
+  },
+};
+const NO_PRESETS: Preset[] = [];
+
+/** Settings that only work on <html>, applied there while the lab is open and put back after. */
+const ROOT_ATTRS: [keyof StylePanelValue, string][] = [
+  ["scaling", "data-scaling"],
+  ["density", "data-density"],
+  ["transition", "data-transition"],
+  ["bodySize", "data-body-size"],
+  ["bodyLineHeight", "data-body-line-height"],
+  ["chartMode", "data-viz-style"],
+];
+
+/**
+ * The theme lab: Once UI's StylePanel on the left, our own screens on the right
+ * in light and dark at once, each wrapped in a StyleScope that renders the
+ * panel's value. Nothing is written to the site's theme; the result leaves as
+ * text for once-ui.config.ts.
+ */
+export function ThemeLab({
+  cards,
+  race,
+  profile,
+}: {
+  cards: Race[];
+  race: Race | null;
+  profile: [number, number][] | null;
+}) {
+  const { t } = useI18n();
+  const l = t.themeLab;
+  const [value, setValue] = useState<StylePanelValue>(CURRENT);
+  const [fonts, setFonts] = useState<string>("live");
+  const presets = useSyncExternalStore(
+    presetStore.subscribe,
+    presetStore.get,
+    () => NO_PRESETS,
+  );
+  const [name, setName] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  // Root-only settings go on <html> while the lab is open.
+  useEffect(() => {
+    const html = document.documentElement;
+    const before = ROOT_ATTRS.map(
+      ([, attr]) => [attr, html.getAttribute(attr)] as const,
+    );
+    for (const [key, attr] of ROOT_ATTRS) {
+      const v = value[key];
+      if (v != null) html.setAttribute(attr, String(v));
+    }
+    return () => {
+      for (const [attr, old] of before) {
+        if (old == null) html.removeAttribute(attr);
+        else html.setAttribute(attr, old);
+      }
+    };
+  }, [value]);
+
+  const pair = FONT_PAIRS.find((p) => p.value === fonts) ?? FONT_PAIRS[0];
+  const scope = (theme: "light" | "dark"): StyleScopeConfig => ({
+    theme,
+    brand: value.brand,
+    brandSeed: value.brand === "custom" ? value.brandSeed : undefined,
+    accent: value.accent,
+    accentSeed: value.accent === "custom" ? value.accentSeed : undefined,
+    neutral: value.neutral,
+    neutralSeed: value.neutral === "custom" ? value.neutralSeed : undefined,
+    solid: value.solid,
+    solidStyle: value.solidStyle,
+    border: value.border,
+    surface: value.surface,
+    pageBackground: style.pageBackground,
+  });
+  const exported = useMemo(() => exportConfig(value, fonts), [value, fonts]);
+
+  const savePresets = presetStore.set;
+  const copy = async () => {
+    await navigator.clipboard.writeText(exported);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <Column
+      as="main"
+      id="main"
+      fillWidth
+      paddingX="24"
+      paddingTop="32"
+      paddingBottom="80"
+      gap="32"
+      horizontal="center"
+    >
+      <Column maxWidth="xl" gap="8">
+        <Heading as="h1" textVariant="display-strong-s">
+          {l.title}
+        </Heading>
+        <Text
+          textVariant="body-default-l"
+          onBackground="neutral-medium"
+          wrap="pretty"
+        >
+          {l.lead}
+        </Text>
+        <Text textVariant="body-default-s" onBackground="neutral-weak">
+          {l.onlyYou}
+        </Text>
+      </Column>
+
+      <Row maxWidth="xl" gap="24" vertical="start" m={{ direction: "column" }}>
+        {/* The controls: Once UI's panel, our fonts, presets and the export. */}
+        <Column
+          style={{
+            width: "24rem",
+            flexShrink: 0,
+            position: "sticky",
+            top: "5rem",
+            maxHeight: "calc(100vh - 6rem)",
+            overflowY: "auto",
+          }}
+          m={{
+            style: {
+              width: "100%",
+              position: "static",
+              maxHeight: "none",
+              overflowY: "visible",
+            },
+          }}
+        >
+          <Column gap="16" style={{ flexShrink: 0 }}>
+            <Column border radius="l" background="surface" overflow="hidden">
+              <StylePanel
+                value={value}
+                onValueChange={(next) => setValue(next)}
+                customColors={["brand", "accent", "neutral"]}
+                size="s"
+                stacked
+                tiles
+                swatches="wrap"
+                hints
+                padding="16"
+              />
+            </Column>
+
+            <Column
+              border
+              radius="l"
+              background="surface"
+              padding="16"
+              gap="12"
+            >
+              <StylePanelRoot size="s" stacked>
+                <StylePanelFonts
+                  label={l.fonts}
+                  pairs={FONT_PAIRS.map((p): StylePanelFontPair => ({
+                    value: p.value,
+                    label: p.label,
+                    heading: p.heading,
+                  }))}
+                  value={fonts}
+                  onValueChange={setFonts}
+                />
+              </StylePanelRoot>
+            </Column>
+
+            <Column
+              border
+              radius="l"
+              background="surface"
+              padding="16"
+              gap="12"
+            >
+              <Text textVariant="label-strong-s">{l.presets}</Text>
+              <Row gap="8" vertical="end">
+                <Input
+                  id="preset-name"
+                  label={l.presetName}
+                  value={name}
+                  onValueChange={setName}
+                />
+                <Button
+                  variant="secondary"
+                  disabled={!name.trim()}
+                  onClick={() => {
+                    savePresets([
+                      ...presets.filter((p) => p.name !== name.trim()),
+                      { name: name.trim(), value, fonts },
+                    ]);
+                    setName("");
+                  }}
+                >
+                  {l.save}
+                </Button>
+              </Row>
+              {presets.length === 0 ? (
+                <Text textVariant="body-default-s" onBackground="neutral-weak">
+                  {l.noPresets}
+                </Text>
+              ) : (
+                <Column gap="4">
+                  {presets.map((p) => (
+                    <Row
+                      key={p.name}
+                      gap="8"
+                      vertical="center"
+                      horizontal="between"
+                    >
+                      <Text textVariant="body-default-s">{p.name}</Text>
+                      <Row gap="4">
+                        <Button
+                          size="s"
+                          variant="tertiary"
+                          onClick={() => {
+                            setValue(p.value);
+                            setFonts(p.fonts);
+                          }}
+                        >
+                          {l.load}
+                        </Button>
+                        <Button
+                          size="s"
+                          variant="tertiary"
+                          onClick={() =>
+                            savePresets(
+                              presets.filter((x) => x.name !== p.name),
+                            )
+                          }
+                        >
+                          {l.remove}
+                        </Button>
+                      </Row>
+                    </Row>
+                  ))}
+                </Column>
+              )}
+              <Row>
+                <Button
+                  size="s"
+                  variant="tertiary"
+                  prefixIcon="undo"
+                  onClick={() => {
+                    setValue(CURRENT);
+                    setFonts("live");
+                  }}
+                >
+                  {l.reset}
+                </Button>
+              </Row>
+            </Column>
+
+            <Column
+              border
+              radius="l"
+              background="surface"
+              padding="16"
+              gap="12"
+            >
+              <Row horizontal="between" vertical="center">
+                <Text textVariant="label-strong-s">{l.export}</Text>
+                <Button
+                  size="s"
+                  variant="secondary"
+                  prefixIcon={copied ? "check" : "copy"}
+                  onClick={copy}
+                >
+                  {copied ? l.copied : l.copy}
+                </Button>
+              </Row>
+              <Text
+                textVariant="body-default-xs"
+                onBackground="neutral-weak"
+                wrap="pretty"
+              >
+                {l.exportLead}
+              </Text>
+              <Column
+                as="pre"
+                padding="12"
+                radius="m"
+                background="neutral-alpha-weak"
+                overflowX="auto"
+                margin="0"
+              >
+                <Text
+                  as="code"
+                  textVariant="code-default-xs"
+                  style={{ whiteSpace: "pre" }}
+                >
+                  {exported}
+                </Text>
+              </Column>
+            </Column>
+          </Column>
+        </Column>
+
+        {/* The previews: the same screens, light and dark, in the panel's theme. */}
+        <Column flex={1} minWidth="0" gap="16">
+          <Feedback tone="info" description={l.rootOnly} />
+          {(["light", "dark"] as const).map((theme) => (
+            <StyleScope
+              key={theme}
+              config={scope(theme)}
+              fonts={{
+                heading: pair.heading,
+                body: pair.body,
+                label: pair.body,
+              }}
+              direction="column"
+              gap="24"
+              padding="24"
+              radius="xl"
+              border
+              background="page"
+            >
+              <Tag size="s">{theme === "light" ? l.light : l.dark}</Tag>
+              <RaceCards races={cards} />
+              <Row gap="24" s={{ direction: "column" }} vertical="start">
+                {race && (
+                  <Column
+                    flex={1}
+                    minWidth="0"
+                    background="surface"
+                    border
+                    radius="l"
+                    padding="16"
+                  >
+                    <FuelPlan race={race} titleVariant="heading-strong-s" />
+                  </Column>
+                )}
+                <Column flex={1} minWidth="0" gap="16">
+                  {race?.profile && profile && (
+                    <ElevationProfile points={profile} profile={race.profile} />
+                  )}
+                  <Controls />
+                </Column>
+              </Row>
+            </StyleScope>
+          ))}
+        </Column>
+      </Row>
+    </Column>
+  );
+}
+
+/** A sampler of everyday controls, so solids, borders and surfaces show on more than cards. */
+function Controls() {
+  const { t } = useI18n();
+  const l = t.themeLab;
+  const [on, setOn] = useState(true);
+  const [seg, setSeg] = useState("sr");
+  const inputId = useId();
+  return (
+    <Column gap="12" background="surface" border radius="l" padding="16">
+      <Text textVariant="label-strong-s">{l.previewControls}</Text>
+      <Row gap="8" wrap>
+        <Button size="m" arrowIcon>
+          {l.samplePrimary}
+        </Button>
+        <Button size="m" variant="secondary">
+          {l.sampleSecondary}
+        </Button>
+        <Button size="m" variant="tertiary">
+          {l.sampleTertiary}
+        </Button>
+      </Row>
+      <Input id={inputId} label={l.sampleInput} />
+      <Switch checked={on} onCheckedChange={setOn} label={l.sampleSwitch} />
+      <Row gap="8" vertical="center" wrap>
+        <SegmentedControl
+          aria-label={t.nav.language}
+          fillWidth={false}
+          compact
+          value={seg}
+          onValueChange={setSeg}
+          buttons={[
+            { value: "sr", label: "SR" },
+            { value: "en", label: "EN" },
+          ]}
+        />
+        <Tag tone="brand">{l.sampleTag}</Tag>
+        <Tag tone="accent">ITRA 2</Tag>
+        <Tag>10 km</Tag>
+      </Row>
+      <Feedback tone="warning" description={l.sampleFeedback} />
+    </Column>
+  );
+}
+
+/** The panel's value as the style block of once-ui.config.ts (and the fonts, as a note). */
+function exportConfig(v: StylePanelValue, fonts: string): string {
+  const q = (s: unknown) => JSON.stringify(s);
+  const lines = [
+    "export const style: OnceUIStyleConfig = {",
+    `  theme: "system",`,
+    `  defaultTheme: "system",`,
+    `  neutral: ${q(v.neutral)},`,
+    ...(v.neutral === "custom" && v.neutralSeed
+      ? [`  neutralSeed: ${q(v.neutralSeed)},`]
+      : []),
+    `  brand: ${q(v.brand)},`,
+    ...(v.brand === "custom" && v.brandSeed
+      ? [`  brandSeed: ${q(v.brandSeed)},`]
+      : []),
+    `  accent: ${q(v.accent)},`,
+    ...(v.accent === "custom" && v.accentSeed
+      ? [`  accentSeed: ${q(v.accentSeed)},`]
+      : []),
+    `  pageBackground: ${q(style.pageBackground).replace(/"(light|dark)":/g, "$1: ")},`,
+    `  solid: ${q(v.solid)},`,
+    `  solidStyle: ${q(v.solidStyle)},`,
+    `  border: ${q(v.border)},`,
+    `  surface: ${q(v.surface)},`,
+    `  transition: ${q(v.transition)},`,
+    `  scaling: ${q(v.scaling)},`,
+    ...(v.density ? [`  density: ${q(v.density)},`] : []),
+    ...(v.bodySize ? [`  bodySize: ${q(v.bodySize)},`] : []),
+    ...(v.bodyLineHeight ? [`  bodyLineHeight: ${q(v.bodyLineHeight)},`] : []),
+    "};",
+    "",
+    `// dataStyle.mode: ${q(v.chartMode ?? dataStyle.mode)}`,
+  ];
+  if (fonts !== "live") {
+    const f = FONT_NAMES[fonts];
+    lines.push(
+      `// Fonts (src/app/[lang]/layout.tsx): heading ${f.heading}, body and label ${f.body}`,
+    );
+  }
+  return lines.join("\n");
+}
