@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Column, Heading, Icon, IconButton, Row, SmartLink, Text } from "@once-ui-system/core";
+import { Button, Column, Heading, Icon, IconButton, Row, SmartLink, Tag, Text } from "@once-ui-system/core";
 import { LineChart } from "@once-ui-system/core/data";
 import { Map as TrailMap, MapMarker, MapMarkers, MapPin, MapRoute } from "@once-ui-system/core/map";
 import { useMemo, useRef, useState, type ReactNode } from "react";
@@ -41,11 +41,14 @@ export function RaceMapLayout({
   points,
   route,
   sameMonth,
+  sampleAid = false,
 }: {
   race: Race;
   points: [number, number][] | null;
   route: RoutePoint[] | null;
   sameMonth: Race[];
+  /** The aid stations are made up for the mock; say so on the page. */
+  sampleAid?: boolean;
 }) {
   const { lang, t } = useI18n();
   const r = t.race;
@@ -78,6 +81,31 @@ export function RaceMapLayout({
 
   const distance = race.distances[selected];
 
+  // Aid stations of the distance on the map, placed on the route by share of the course.
+  const courseKm = distance?.distance_km ?? race.profile?.distance_km ?? 0;
+  const aid = useMemo(() => {
+    if (!hasTrack || !route || !points || !courseKm) return [];
+    const routeKm = route[route.length - 1][2];
+    const profileKm = points[points.length - 1][0];
+    return (distance?.aid_stations ?? [])
+      .filter((a) => a.km > 0 && a.km < courseKm)
+      .map((a, i) => {
+        const share = a.km / courseKm;
+        const j = route.findIndex((p) => p[2] >= share * routeKm);
+        const p = route[j < 0 ? route.length - 1 : j];
+        // The chart marks a row's x value, so snap to the nearest profile point.
+        const near = points.reduce((best, q) => (Math.abs(q[0] - share * profileKm) < Math.abs(best[0] - share * profileKm) ? q : best));
+        return { n: i + 1, name: a.name, km: a.km, position: [p[0], p[1]] as [number, number], chartKm: near[0] };
+      });
+  }, [hasTrack, route, points, courseKm, distance]);
+  // From the hovered point to the next station, in course km.
+  const nextAid = useMemo(() => {
+    if (hoverKm == null || !points || !courseKm) return null;
+    const here = (hoverKm / points[points.length - 1][0]) * courseKm;
+    const next = aid.find((a) => a.km > here);
+    return { label: next ? fill(t.raceMap.aidShort, { n: next.n }) : t.raceMap.toFinish, km: (next?.km ?? courseKm) - here };
+  }, [hoverKm, points, courseKm, aid, t]);
+
   return (
     <Column fillWidth position="relative" height={BELOW_HEADER} s={{ height: "fit" }}>
       {/* The course, full-bleed. */}
@@ -103,6 +131,25 @@ export function RaceMapLayout({
               </MapPin>
             )}
           />
+          {aid.map((a) => (
+            <MapMarker key={a.n} position={a.position} anchor="center">
+              <Row
+                width="24"
+                height="24"
+                radius="full"
+                center
+                solid="brand-strong"
+                border="surface"
+                title={fill(t.raceMap.aid, { n: a.n, name: a.name })}
+                aria-label={fill(t.raceMap.aid, { n: a.n, name: a.name })}
+                style={{ borderWidth: 2, boxShadow: "var(--shadow-m)" }}
+              >
+                <Text textVariant="label-strong-xs" onSolid="brand-strong">
+                  {a.n}
+                </Text>
+              </Row>
+            </MapMarker>
+          ))}
           {hasTrack && hoverAt && (
             <MapMarker position={hoverAt} anchor="center">
               <Row
@@ -138,9 +185,10 @@ export function RaceMapLayout({
               <Text textVariant="label-strong-s">{t.raceMap.profile}</Text>
               <Stat label={t.profile.track} value={formatKm(race.profile.distance_km, lang)} />
               <Stat label={t.profile.climb} value={`+${formatNumber(race.profile.elevation_gain_m, lang)} m`} />
-              <Stat label={t.profile.descent} value={`−${formatNumber(race.profile.elevation_loss_m, lang)} m`} />
-              <Stat label={t.profile.highest} value={`${formatNumber(race.profile.max_m, lang)} m`} />
+              {hoverKm == null && <Stat label={t.profile.descent} value={`−${formatNumber(race.profile.elevation_loss_m, lang)} m`} />}
+              {hoverKm == null && <Stat label={t.profile.highest} value={`${formatNumber(race.profile.max_m, lang)} m`} />}
               {hoverKm != null && <Stat label="km" value={formatNumber(hoverKm, lang, 1)} />}
+              {nextAid && aid.length > 0 && <Stat label={nextAid.label} value={formatKm(nextAid.km, lang)} />}
             </Row>
             <IconButton
               size="s"
@@ -152,7 +200,12 @@ export function RaceMapLayout({
               onClick={() => setProfileOpen((o) => !o)}
             />
           </Row>
-          {profileOpen && <Profile points={points} profile={race.profile} onHover={setHoverKm} />}
+          {profileOpen && <Profile
+              points={points}
+              profile={race.profile}
+              onHover={setHoverKm}
+              aid={aid.map((a) => ({ x: a.chartKm, label: String(a.n) }))}
+            />}
         </Column>
       )}
 
@@ -250,9 +303,19 @@ export function RaceMapLayout({
             </Row>
           )}
           {distance?.aid_stations && distance.aid_stations.length > 0 && (
-            <Text textVariant="body-default-s" onBackground="neutral-weak">
-              {fill(r.aid, { list: distance.aid_stations.map((a) => `${a.name} (km ${formatNumber(a.km, lang, 1)})`).join(", ") })}
-            </Text>
+            <Column gap="8">
+              <Text textVariant="body-default-s" onBackground="neutral-weak">
+                {fill(r.aid, { list: distance.aid_stations.map((a) => `${a.name} (km ${formatNumber(a.km, lang, 1)})`).join(", ") })}
+              </Text>
+              {sampleAid && (
+                <Row gap="8" vertical="center">
+                  <Tag size="s" tone="warning" label={t.raceMap.sample} />
+                  <Text textVariant="body-default-xs" onBackground="neutral-weak" wrap="pretty">
+                    {t.raceMap.sampleText}
+                  </Text>
+                </Row>
+              )}
+            </Column>
           )}
         </Column>
 
@@ -402,10 +465,12 @@ function Profile({
   points,
   profile,
   onHover,
+  aid,
 }: {
   points: [number, number][];
   profile: NonNullable<Race["profile"]>;
   onHover: (km: number | null) => void;
+  aid: { x: number; label: string }[];
 }) {
   const { lang, t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
@@ -436,6 +501,7 @@ function Profile({
         xDomain={[0, total]}
         series={{ key: "elevation", label: t.profile.elevation, color: "brand", format: (v) => `${formatNumber(Math.round(v), lang)} m` }}
         curve="monotone"
+        annotations={aid}
         variant="gradient"
         legend={{ display: false }}
         grid="y"
