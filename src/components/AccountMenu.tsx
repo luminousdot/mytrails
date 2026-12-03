@@ -39,10 +39,14 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
   }
 
   const superadmin = session.user.role === "superadmin";
+  // Strava runners have a placeholder address (Strava shares none), so show their name instead.
+  const placeholder = session.user.email.endsWith(".invalid");
   const onSelect = async (value: string) => {
     if (value === "sign-out") {
       await authClient.signOut();
       router.refresh();
+    } else if (value === "me") {
+      router.push(localePath(lang, "/me"));
     } else if (value === "review") {
       router.push(localePath(lang, "/review"));
     } else if (value === "runner" || value === "organizer") {
@@ -68,9 +72,11 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
             {t.auth.signedInAs}
           </Text>
           <Text textVariant="label-strong-s" truncate>
-            {session.user.email}
+            {placeholder ? session.user.name : session.user.email}
           </Text>
         </Column>
+        <Line marginY="4" />
+        <Option value="me" label={t.me.menu} prefix={<Icon name="person" size="s" />} />
         {superadmin && (
           <>
             <Line marginY="4" />

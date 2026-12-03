@@ -8,8 +8,10 @@ import { isSuperadminEmail } from "./roles";
 
 /** The signed-in user, or null. Reads the request's cookies, so call it inside a Suspense boundary. */
 export async function getSession() {
+  // Read the request first, so nothing time-dependent in setup runs during prerender.
+  const h = await headers();
   const auth = await getAuth();
-  return auth.api.getSession({ headers: await headers() });
+  return auth.api.getSession({ headers: h });
 }
 
 export async function isSuperadmin(): Promise<boolean> {
