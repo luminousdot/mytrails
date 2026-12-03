@@ -1,19 +1,27 @@
-import { Card, Column, Grid, Heading, Icon, type IconName, Row, Text } from "@once-ui-system/core";
+import { Card, Column, Grid, Heading, Icon, type IconName, Meta, Row, Text } from "@once-ui-system/core";
 import type { Metadata } from "next";
 import { PostCard, PostMeta } from "../../../components/blog/PostCard";
 import { PageIntro } from "../../../components/organizer/PageIntro";
 import { RaceCover } from "../../../components/RaceCover";
 import { TopBar } from "../../../components/TopBar";
-import { localePath } from "../../../i18n";
+import { localePath, locales } from "../../../i18n";
+import { app } from "../../../resources/app";
 import { pageLang } from "../../../i18n/server";
-import { sortedPosts } from "../../../lib/blog";
+import { getPosts } from "../../../lib/blog";
 import { getRace } from "../../../lib/races";
 
 type Props = { params: Promise<{ lang: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { t } = await pageLang(params);
-  return { title: t.blog.title, description: t.blog.lead };
+  const { lang, t } = await pageLang(params);
+  return Meta.generate({
+    title: t.blog.title,
+    description: t.blog.lead,
+    baseURL: app.baseURL,
+    path: localePath(lang, "/blog"),
+    image: `${app.baseURL}/brand/mark-light.svg`,
+    alternates: locales.map((l) => ({ hrefLang: l, href: `${app.baseURL}${localePath(l, "/blog")}` })),
+  });
 }
 
 /** The blog, after the Once UI "Blog 4" block: a featured post, two ways into the calendar, then the rest. */
@@ -21,7 +29,7 @@ export default async function BlogIndex({ params }: Props) {
   const { lang, t } = await pageLang(params);
   const b = t.blog;
   const all = await Promise.all(
-    sortedPosts().map(async (post) => ({ post, race: await getRace(post.coverRace) })),
+    (await getPosts(lang)).map(async (post) => ({ post, race: await getRace(post.coverRace) })),
   );
   const posts = all.filter((x): x is typeof x & { race: NonNullable<typeof x.race> } => x.race != null);
   const featured = posts.find((x) => x.post.featured) ?? posts[0];
@@ -72,10 +80,10 @@ export default async function BlogIndex({ params }: Props) {
                 <PostMeta lang={lang} post={featured.post} />
                 <Column maxWidth="40rem" gap="8">
                   <Heading as="h2" textVariant="display-strong-xs" wrap="balance">
-                    {featured.post[lang].title}
+                    {featured.post.title}
                   </Heading>
                   <Text textVariant="body-default-m" onBackground="neutral-medium" wrap="pretty">
-                    {featured.post[lang].excerpt}
+                    {featured.post.excerpt}
                   </Text>
                 </Column>
               </Column>

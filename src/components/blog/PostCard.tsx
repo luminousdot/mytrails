@@ -1,7 +1,7 @@
 import { Card, Column, Heading, Row, Tag, Text } from "@once-ui-system/core";
 import { localePath, type Locale } from "../../i18n";
 import { formatDate, toDate } from "../../lib/race-utils";
-import type { Post } from "../../lib/blog";
+import type { PostMeta as Post } from "../../lib/blog";
 import type { Race } from "../../lib/types";
 import { RaceCover } from "../RaceCover";
 
@@ -14,7 +14,7 @@ export function PostMeta({ lang, post }: { lang: Locale; post: Post }) {
   return (
     <Row gap="12" vertical="center" wrap>
       <Tag size="s" tone="brand">
-        {post[lang].tag}
+        {post.tag}
       </Tag>
       <Text as="time" dateTime={post.date} textVariant="label-default-s" onBackground="neutral-weak">
         {postDate(lang, post)}
@@ -25,7 +25,7 @@ export function PostMeta({ lang, post }: { lang: Locale; post: Post }) {
 
 /** A post in a grid: its race's photo (or drawn map), then the tag, title and excerpt. */
 export function PostCard({ lang, post, race }: { lang: Locale; post: Post; race: Race }) {
-  const p = post[lang];
+  const p = post;
   return (
     <Card
       href={localePath(lang, `/blog/${post.slug}`)}

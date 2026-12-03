@@ -1,62 +1,84 @@
-import { Breadcrumbs, Button, Column, Grid, Heading, HeadingLink, List, ListItem, Row, Text } from "@once-ui-system/core";
+import { Breadcrumbs, Button, Column, Grid, Heading, Meta, Row, Schema, Text } from "@once-ui-system/core";
+import { createMdxComponents } from "@once-ui-system/core/mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { compileMDX } from "next-mdx-remote/rsc";
 import { PostCard, PostMeta } from "../../../../components/blog/PostCard";
 import { RaceCover } from "../../../../components/RaceCover";
 import { TopBar } from "../../../../components/TopBar";
-import { localePath, locales } from "../../../../i18n";
+import { localePath, locales, type Locale } from "../../../../i18n";
+import { getDictionary } from "../../../../i18n";
 import { pageLang } from "../../../../i18n/server";
-import { getPost, posts, sortedPosts, type Block } from "../../../../lib/blog";
+import { getPost, getPostSlugs, getPosts, type Post } from "../../../../lib/blog";
 import { getRace } from "../../../../lib/races";
+import { app } from "../../../../resources/app";
 
 type Params = Promise<{ lang: string; slug: string }>;
 
 export async function generateStaticParams() {
-  return locales.flatMap((lang) => posts.map((p) => ({ lang, slug: p.slug })));
+  const slugs = await getPostSlugs();
+  return locales.flatMap((lang) => slugs.map((slug) => ({ lang, slug })));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { lang } = await pageLang(params);
-  const post = getPost((await params).slug);
+  const { slug } = await params;
+  const post = await getPost(lang, slug);
   if (!post) return {};
-  return { title: post[lang].title, description: post[lang].excerpt };
+  const race = await getRace(post.coverRace);
+  return Meta.generate({
+    title: post.title,
+    description: post.excerpt,
+    baseURL: app.baseURL,
+    path: localePath(lang, `/blog/${slug}`),
+    type: "article",
+    publishedTime: post.date,
+    image: race?.cover?.url ?? `${app.baseURL}/brand/mark-light.svg`,
+    author: { name: getDictionary(lang).blog.by },
+    alternates: locales.map((l) => ({ hrefLang: l, href: `${app.baseURL}${localePath(l, `/blog/${slug}`)}` })),
+  });
 }
 
-/** A post, after the Once UI "Post 1" block: title, cover, a narrow body, then more posts. */
+/** A post, after the Once UI "Post 1" block: title, cover, a narrow MDX body, then more posts. */
 export default async function BlogPost({ params }: { params: Params }) {
   const { lang, t } = await pageLang(params);
-  const post = getPost((await params).slug);
+  const { slug } = await params;
+  const post = await getPost(lang, slug);
   if (!post) notFound();
-  const race = await getRace(post.coverRace);
-  const p = post[lang];
   const b = t.blog;
-  const related = (
-    await Promise.all(
-      sortedPosts()
-        .filter((x) => x.slug !== post.slug)
-        .slice(0, 2)
-        .map(async (x) => ({ post: x, race: await getRace(x.coverRace) })),
-    )
-  ).filter((x): x is typeof x & { race: NonNullable<typeof x.race> } => x.race != null);
+  const race = await getRace(post.coverRace);
+  const { content } = await compileMDX({ source: post.body, components: components(lang) });
+  const related = await withRaces((await getPosts(lang)).filter((x) => x.slug !== slug).slice(0, 2));
 
   return (
     <>
       <TopBar />
+      {/* What search engines read about the post: a BlogPosting with its date, author and image. */}
+      <Schema
+        as="blogPosting"
+        title={post.title}
+        description={post.excerpt}
+        baseURL={app.baseURL}
+        path={localePath(lang, `/blog/${slug}`)}
+        datePublished={post.date}
+        image={race?.cover?.url}
+        author={{ name: b.by }}
+      />
       <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80" gap="48">
         <Column maxWidth="s" gap="20">
           <Breadcrumbs
             items={[
               { label: t.common.allRaces, href: localePath(lang, "/") },
               { label: b.title, href: localePath(lang, "/blog") },
-              { label: p.tag },
+              { label: post.tag },
             ]}
           />
           <PostMeta lang={lang} post={post} />
           <Heading as="h1" textVariant="display-strong-s" wrap="balance">
-            {p.title}
+            {post.title}
           </Heading>
           <Text textVariant="body-default-l" onBackground="neutral-medium" wrap="pretty">
-            {p.excerpt}
+            {post.excerpt}
           </Text>
           <Text textVariant="label-default-s" onBackground="neutral-weak">
             {b.by}
@@ -69,10 +91,8 @@ export default async function BlogPost({ params }: { params: Params }) {
           </Column>
         )}
 
-        <Column as="article" maxWidth="xs" gap="24">
-          {p.body.map((block, i) => (
-            <PostBlock key={i} block={block} lang={lang} />
-          ))}
+        <Column as="article" maxWidth="xs">
+          {content}
         </Column>
 
         {related.length > 0 && (
@@ -92,39 +112,23 @@ export default async function BlogPost({ params }: { params: Params }) {
   );
 }
 
-function PostBlock({ block, lang }: { block: Block; lang: (typeof locales)[number] }) {
-  switch (block.type) {
-    case "p":
-      return (
-        <Text as="p" textVariant="body-default-l" onBackground="neutral-medium" wrap="pretty">
-          {block.text}
-        </Text>
-      );
-    case "h2":
-      return (
-        <HeadingLink id={block.id} as="h2" paddingTop="16">
-          <Heading as="span" textVariant="heading-strong-l">
-            {block.text}
-          </Heading>
-        </HeadingLink>
-      );
-    case "list":
-      return (
-        <List gap="12">
-          {block.items.map((item) => (
-            <ListItem key={item} textVariant="body-default-l" onBackground="neutral-medium">
-              {item}
-            </ListItem>
-          ))}
-        </List>
-      );
-    case "cta":
-      return (
-        <Row paddingTop="8">
-          <Button href={localePath(lang, block.href)} suffixIcon="arrowRight">
-            {block.label}
-          </Button>
-        </Row>
-      );
-  }
+async function withRaces(posts: Post[]) {
+  const all = await Promise.all(posts.map(async (post) => ({ post, race: await getRace(post.coverRace) })));
+  return all.filter((x): x is typeof x & { race: NonNullable<typeof x.race> } => x.race != null);
+}
+
+/**
+ * Once UI's MDX elements, plus what posts can use by name. `<Cta href="/…">`
+ * is a button to a page of ours, in the reader's language.
+ */
+function components(lang: Locale) {
+  return createMdxComponents({
+    Cta: ({ href, children }: { href: string; children: React.ReactNode }) => (
+      <Row paddingTop="16">
+        <Button href={localePath(lang, href)} suffixIcon="arrowRight">
+          {children}
+        </Button>
+      </Row>
+    ),
+  });
 }

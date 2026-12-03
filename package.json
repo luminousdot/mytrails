@@ -14,6 +14,8 @@
     "compressorjs": "^1.4.0",
     "maplibre-gl": "^6.19.0",
     "next": "16.4.6",
+    "next-mdx-remote": "^6.0.0",
+    "prismjs": "^1.30.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1"
