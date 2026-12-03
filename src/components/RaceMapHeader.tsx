@@ -3,6 +3,9 @@
 import {
   Avatar,
   Breadcrumbs,
+  Dropdown,
+  Icon,
+  Option,
   Button,
   Column,
   IconButton,
@@ -111,9 +114,45 @@ export function RaceMapHeader({ race }: { race: Race }) {
           collapsed
           labels={{ system: t.nav.themeSystem, light: t.nav.themeLight, dark: t.nav.themeDark }}
         />
-        <Avatar size="m" empty aria-label={h.account} />
+        <AccountMenu viewer={viewer} />
       </Row>
     </Row>
+  );
+}
+
+/**
+ * The account menu. There are no accounts yet; for now it only holds the
+ * superadmin's switch between the runner's and the organiser's view.
+ */
+function AccountMenu({ viewer }: { viewer: Viewer }) {
+  const { t } = useI18n();
+  const h = t.raceHeader;
+  const pathname = usePathname();
+  const router = useRouter();
+  const view = (next: string) => router.replace(next === "organizer" ? `${pathname}?as=organizer` : pathname, { scroll: false });
+  return (
+    <Dropdown
+      placement="bottom-end"
+      minWidth={224}
+      selectedOption={viewer}
+      onSelect={view}
+      trigger={
+        <IconButton variant="ghost" size="l" aria-label={h.account} tooltip={h.account} tooltipPosition="bottom">
+          <Avatar size="m" empty aria-hidden />
+        </IconButton>
+      }
+    >
+      <Column padding="4" gap="2">
+        <Column paddingX="12" paddingTop="8" paddingBottom="4" gap="2">
+          <Text textVariant="label-strong-s">{h.superadmin}</Text>
+          <Text textVariant="body-default-xs" onBackground="neutral-weak">
+            {h.viewAs}
+          </Text>
+        </Column>
+        <Option value="runner" label={h.asRunner} prefix={<Icon name="person" size="s" />} selected={viewer === "runner"} />
+        <Option value="organizer" label={h.asOrganizer} prefix={<Icon name="flag" size="s" />} selected={viewer === "organizer"} />
+      </Column>
+    </Dropdown>
   );
 }
 
