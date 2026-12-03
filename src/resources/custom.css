@@ -15,3 +15,10 @@ table,
 .font-display {
   letter-spacing: -0.015em;
 }
+
+/* Footer links line up with their column titles; hover brings them forward. */
+.footer-link:hover > * {
+  color: var(--neutral-on-background-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

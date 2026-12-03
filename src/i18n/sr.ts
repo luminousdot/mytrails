@@ -563,6 +563,14 @@ export const sr: Dictionary = {
     seriesTitle: "Serije trka",
     seriesText: "Trke koje se boduju zajedno kroz sezonu, i gde si ti.",
   },
+  footer: {
+    races: "Trke",
+    organizers: "Organizatori",
+    data: "Podaci o trkama",
+    addRace: "Dodaj svoju trku",
+    rights: "Sva prava zadržana.",
+    madeIn: "Napravljeno u Nišu",
+  },
   mascot: {
     /** The mascot's name: Summi in English, Sami in Serbian (from summit). */
     name: "Sami",

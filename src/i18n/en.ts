@@ -566,6 +566,14 @@ export const en = {
     seriesTitle: "Race series",
     seriesText: "Races scored together across a season, and how you stand.",
   },
+  footer: {
+    races: "Races",
+    organizers: "Organisers",
+    data: "Race data",
+    addRace: "Add your race",
+    rights: "All rights reserved.",
+    madeIn: "Made in Niš",
+  },
   mascot: {
     /** The mascot's name: Summi in English, Sami in Serbian (from summit). */
     name: "Summi",
