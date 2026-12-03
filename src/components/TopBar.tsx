@@ -27,7 +27,13 @@ export function TopBar() {
         {t.nav.skip}
       </VisuallyHidden>
       <Row maxWidth="l" vertical="center" horizontal="between" gap="16" s={{ gap: "8" }}>
-        <Logo text={app.name} monogram="MT" href={localePath(lang, "/")} />
+        <Logo
+          icon={{ light: "/brand/mark-compact-light.svg", dark: "/brand/mark-compact-dark.svg" }}
+          text={app.name}
+          href={localePath(lang, "/")}
+          // The wordmark is Barlow Condensed ExtraBold, heavier than the headings.
+          style={{ "--font-weight-heading-strong": 800 } as React.CSSProperties}
+        />
         <Row gap="8" vertical="center">
           <Row s={{ hide: true }} gap="4">
             <Button variant="tertiary" size="s" href={localePath(lang, "/series")}>
