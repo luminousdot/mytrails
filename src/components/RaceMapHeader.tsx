@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Avatar,
   Breadcrumbs,
   Button,
   Column,
@@ -15,15 +16,13 @@ import {
   VisuallyHidden,
 } from "@once-ui-system/core";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { fill, localePath, locales, switchLocale, type Locale } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { seriesName } from "../lib/race-utils";
 import type { Race } from "../lib/types";
 import { app } from "../resources/app";
-import { openAskSummi } from "./AskSummi";
 import { HeaderSearch } from "./HeaderSearch";
-import { Summi } from "./Summi";
 
 /** Who is looking. There are no accounts yet, so the mock reads ?as=organizer. */
 type Viewer = "runner" | "organizer";
@@ -33,9 +32,9 @@ export const PANEL_WIDTH = "22rem";
 export const ISLAND_HEIGHT = "3.5rem";
 
 /**
- * The race map's header: three floating islands instead of a bar. The left one
- * sits over the race panel, the right one over the planning panel, and its
- * actions depend on who is looking.
+ * The race map's header: one bar floating over the map. The brand sits over the
+ * race panel, the breadcrumbs start over the map, and the actions on the right
+ * depend on who is looking.
  */
 export function RaceMapHeader({ race, sampleAid }: { race: Race; sampleAid: boolean }) {
   const { lang, t } = useI18n();
@@ -47,53 +46,52 @@ export function RaceMapHeader({ race, sampleAid }: { race: Race; sampleAid: bool
   const series = race.series?.[0];
 
   return (
-    <>
+    <Row
+      as="header"
+      position="absolute"
+      top="16"
+      left="16"
+      right="16"
+      zIndex={3}
+      height={ISLAND_HEIGHT}
+      vertical="center"
+      background="surface"
+      border
+      radius="l"
+      shadow="l"
+    >
       <VisuallyHidden as="a" href="#main" focusable>
         {t.nav.skip}
       </VisuallyHidden>
 
-      {/* Left: the brand, the width of the race panel. */}
-      <Island side="left">
+      {/* Over the race panel: the brand and the language. Its width puts the breadcrumbs over the map's left edge. */}
+      <Row
+        vertical="center"
+        horizontal="between"
+        paddingLeft="20"
+        paddingRight="16"
+        style={{ width: `calc(${PANEL_WIDTH} + 1rem)`, flexShrink: 0 }}
+      >
         <Logo
           icon={{ light: "/brand/mark-compact-light.svg", dark: "/brand/mark-compact-dark.svg" }}
           text={app.name}
           href={localePath(lang, "/")}
           style={{ "--font-weight-heading-strong": 700, letterSpacing: "-0.03em" } as React.CSSProperties}
         />
-        <Row gap="4" vertical="center">
-          <SegmentedControl
-            fillWidth={false}
-            compact
-            sliding={false}
-            semantics="radio"
-            aria-label={t.nav.language}
-            value={lang}
-            onValueChange={(v) => router.push(switchLocale(pathname, v as Locale) + (viewer === "organizer" ? "?as=organizer" : ""))}
-            buttons={locales.map((l) => ({ value: l, label: l.toUpperCase(), tone: "brand" as const }))}
-          />
-          <ThemeSwitcher
-            collapsed
-            labels={{ system: t.nav.themeSystem, light: t.nav.themeLight, dark: t.nav.themeDark }}
-          />
-        </Row>
-      </Island>
+        <SegmentedControl
+          fillWidth={false}
+          compact
+          sliding={false}
+          semantics="radio"
+          aria-label={t.nav.language}
+          value={lang}
+          onValueChange={(v) => router.push(switchLocale(pathname, v as Locale) + (viewer === "organizer" ? "?as=organizer" : ""))}
+          buttons={locales.map((l) => ({ value: l, label: l.toUpperCase(), tone: "brand" as const }))}
+        />
+      </Row>
 
-      {/* Middle: where this page sits, the same for everyone. */}
-      <Row
-        position="absolute"
-        top="16"
-        zIndex={3}
-        height={ISLAND_HEIGHT}
-        paddingX="16"
-        gap="12"
-        vertical="center"
-        background="surface"
-        border
-        radius="l"
-        shadow="l"
-        style={{ left: `calc(${PANEL_WIDTH} + 2rem)`, right: `calc(${PANEL_WIDTH} + 2rem)` }}
-        m={{ hide: true }}
-      >
+      {/* Where this page sits, the same for everyone. */}
+      <Row flex={1} minWidth="0" gap="8" vertical="center" paddingRight="8">
         <Row flex={1} minWidth="0">
           <Breadcrumbs
             aria-label={h.breadcrumbs}
@@ -107,50 +105,48 @@ export function RaceMapHeader({ race, sampleAid }: { race: Race; sampleAid: bool
         <HeaderSearch />
       </Row>
 
-      {/* Right: what this viewer can do here, the width of the planning panel. */}
-      <Island side="right">
-        {viewer === "organizer" ? (
-          <OrganizerActions race={race} sampleAid={sampleAid} />
-        ) : (
-          <RunnerActions race={race} />
-        )}
-      </Island>
-    </>
-  );
-}
-
-function Island({ side, children }: { side: "left" | "right"; children: ReactNode }) {
-  return (
-    <Row
-      position="absolute"
-      top="16"
-      left={side === "left" ? "16" : undefined}
-      right={side === "right" ? "16" : undefined}
-      zIndex={3}
-      width={PANEL_WIDTH}
-      height={ISLAND_HEIGHT}
-      paddingLeft={side === "left" ? "20" : "8"}
-      paddingRight="8"
-      gap="8"
-      vertical="center"
-      horizontal="between"
-      background="surface"
-      border
-      radius="l"
-      shadow="l"
-    >
-      {children}
+      {/* What this viewer can do here, then the theme and their account. */}
+      <Row gap="8" vertical="center" paddingRight="8" style={{ flexShrink: 0 }}>
+        {viewer === "organizer" ? <OrganizerActions race={race} sampleAid={sampleAid} /> : <RunnerActions race={race} />}
+        <ThemeSwitcher
+          collapsed
+          labels={{ system: t.nav.themeSystem, light: t.nav.themeLight, dark: t.nav.themeDark }}
+        />
+        <Avatar size="m" empty aria-label={h.account} />
+      </Row>
     </Row>
   );
 }
 
-/** Runner: sign up first; save, share and Sami next to it. */
+/** Runner: sign up, and a quiet way in for the organiser while the page is unclaimed. */
 function RunnerActions({ race }: { race: Race }) {
   const { lang, t } = useI18n();
   const h = t.raceHeader;
+  const signUp = race.registration_url ?? race.website;
+  return (
+    <>
+      {!race.organizer && (
+        <SmartLink href={localePath(lang, `/organizers/claim/${race.slug}`)} style={{ whiteSpace: "nowrap" }}>
+          <Text textVariant="label-default-s" onBackground="neutral-weak">
+            {h.claim}
+          </Text>
+        </SmartLink>
+      )}
+      {signUp && (
+        <Button size="m" suffixIcon="arrowUpRight" href={signUp}>
+          {h.signUp}
+        </Button>
+      )}
+    </>
+  );
+}
+
+/** Save and share, for the race panel. Saving only lasts the visit until there are accounts. */
+export function SaveShare({ race }: { race: Race }) {
+  const { t } = useI18n();
+  const h = t.raceHeader;
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
-  const signUp = race.registration_url ?? race.website;
 
   const share = async () => {
     const url = window.location.href.split("?")[0];
@@ -166,54 +162,25 @@ function RunnerActions({ race }: { race: Race }) {
   };
 
   return (
-    <>
-      <Row gap="4" vertical="center">
-        <IconButton
-          variant={saved ? "primary" : "tertiary"}
-          size="m"
-          icon="bookmark"
-          tooltip={saved ? h.saved : h.save}
-          tooltipPosition="bottom"
-          aria-label={saved ? h.saved : h.save}
-          aria-pressed={saved}
-          onClick={() => setSaved((v) => !v)}
-        />
-        <IconButton
-          variant="tertiary"
-          size="m"
-          icon="link"
-          tooltip={copied ? h.copied : h.share}
-          tooltipPosition="bottom"
-          aria-label={h.share}
-          onClick={share}
-        />
-        <IconButton
-          variant="tertiary"
-          size="m"
-          tooltip={t.summi.ask}
-          tooltipPosition="bottom"
-          aria-label={t.summi.ask}
-          aria-haspopup="dialog"
-          onClick={openAskSummi}
-        >
-          <Summi size={24} mood="happy" shadow={false} aria-label="" />
-        </IconButton>
-      </Row>
-      <Row gap="8" vertical="center">
-        {!race.organizer && (
-          <SmartLink href={localePath(lang, `/organizers/claim/${race.slug}`)} style={{ whiteSpace: "nowrap" }}>
-            <Text textVariant="label-default-s" onBackground="neutral-weak">
-              {h.claim}
-            </Text>
-          </SmartLink>
-        )}
-        {signUp && (
-          <Button size="m" suffixIcon="arrowUpRight" href={signUp}>
-            {h.signUp}
-          </Button>
-        )}
-      </Row>
-    </>
+    <Row gap="4" vertical="center">
+      <IconButton
+        variant={saved ? "primary" : "secondary"}
+        size="m"
+        icon="bookmark"
+        tooltip={saved ? h.saved : h.save}
+        aria-label={saved ? h.saved : h.save}
+        aria-pressed={saved}
+        onClick={() => setSaved((v) => !v)}
+      />
+      <IconButton
+        variant="secondary"
+        size="m"
+        icon="link"
+        tooltip={copied ? h.copied : h.share}
+        aria-label={h.share}
+        onClick={share}
+      />
+    </Row>
   );
 }
 

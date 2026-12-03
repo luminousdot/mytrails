@@ -471,6 +471,7 @@ export const sr: Dictionary = {
     points: "{n} ITRA b.",
   },
   raceHeader: {
+    account: "Tvoj nalog",
     breadcrumbs: "Putanja",
     signUp: "Prijavi se",
     save: "Sačuvaj trku",

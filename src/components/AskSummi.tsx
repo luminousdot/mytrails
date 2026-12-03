@@ -54,11 +54,11 @@ export function AskSummi({ races }: { races: SummiRace[] }) {
     window.addEventListener(OPEN_EVENT, show);
     return () => window.removeEventListener(OPEN_EVENT, show);
   }, []);
-  // On a race map the right panel holds the button, so the floating one stays phone-only.
-  const inPanel = pathname.endsWith("/map") && !phone;
 
   // The dev pose sheet shows Summi on its own.
   if (pathname.endsWith("/mascot")) return null;
+  // Not on the race map for now.
+  if (pathname.endsWith("/map")) return null;
 
   const thinking = turns.some((turn) => !turn.answer);
   const ask = (question: SummiQuestion) => {
@@ -83,7 +83,7 @@ export function AskSummi({ races }: { races: SummiRace[] }) {
 
   return (
     <>
-      {!open && !inPanel && (
+      {!open && (
         <Row position="fixed" bottom="24" right="24" zIndex={9} s={{ bottom: "16", right: "16" }}>
           <Button
             variant="secondary"

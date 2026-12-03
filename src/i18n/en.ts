@@ -474,6 +474,7 @@ export const en = {
     points: "{n} ITRA pts",
   },
   raceHeader: {
+    account: "Your account",
     breadcrumbs: "Breadcrumbs",
     signUp: "Sign up",
     save: "Save race",

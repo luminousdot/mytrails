@@ -23,7 +23,7 @@ import { FuelPlan } from "./FuelPlan";
 import { BucketTag, ItraTag } from "./RaceTags";
 import { ReportError } from "./ReportError";
 import { StartsIn } from "./StartsIn";
-import { ISLAND_HEIGHT, PANEL_WIDTH, RaceMapHeader } from "./RaceMapHeader";
+import { ISLAND_HEIGHT, PANEL_WIDTH, RaceMapHeader, SaveShare } from "./RaceMapHeader";
 
 
 // The map takes the whole screen; the header floats over it as islands.
@@ -441,6 +441,9 @@ export function RaceMapLayout({
                 ITRA
               </Button>
             )}
+            <Row flex={1} horizontal="end">
+              <SaveShare race={race} />
+            </Row>
           </Row>
         </Column>
 
