@@ -6,7 +6,7 @@ import path from "node:path";
 import dataset from "../../data/races.json";
 import { cacheTag } from "next/cache";
 import { getPublished, ORGANIZER_PROFILES, PUBLISHED_TAG } from "./organizer";
-import type { Race, RaceDataset } from "./types";
+import type { AidStation, Race, RaceDataset } from "./types";
 
 // The one place the app reads race data: the crawled demo dataset with races
 // organisers published on top (theirs win, by race id). Swapping in a
@@ -43,4 +43,27 @@ export async function getProfile(raceId: string): Promise<[number, number][] | n
     } catch {}
   }
   return null;
+}
+
+/** [lng, lat, km] points along the race's route for the map, or null when it has none. */
+/**
+ * Made-up aid stations for the race map mock (data/samples/aid-stations.json),
+ * by distance name. Real ones come from organisers.
+ */
+export async function getSampleAidStations(raceId: string): Promise<Record<string, AidStation[]> | null> {
+  try {
+    const all = JSON.parse(await readFile(path.join(process.cwd(), "data", "samples", "aid-stations.json"), "utf8"));
+    return all[raceId] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getRoute(raceId: string): Promise<[number, number, number][] | null> {
+  "use cache";
+  try {
+    return JSON.parse(await readFile(path.join(process.cwd(), "data", "routes", `${raceId}.json`), "utf8"));
+  } catch {
+    return null;
+  }
 }

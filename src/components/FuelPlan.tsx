@@ -7,6 +7,7 @@ import {
   Feedback,
   Grid,
   Heading,
+  Icon,
   IconButton,
   Input,
   NumberInput,
@@ -59,7 +60,14 @@ const GUTS = [
  * from an estimated time on feet. Race data fills it in; the runner adjusts it,
  * and what they change is kept in this browser.
  */
-export function FuelPlan({ race }: { race: Race }) {
+export function FuelPlan({
+  race,
+  titleVariant = "display-strong-xs",
+}: {
+  race: Race;
+  /** Smaller where the plan sits under a page title, such as the race map's side panel. */
+  titleVariant?: "display-strong-xs" | "heading-strong-s";
+}) {
   const { lang, t } = useI18n();
   const f = t.fuel;
   const id = useId();
@@ -97,6 +105,25 @@ export function FuelPlan({ race }: { race: Race }) {
   const stepDur = (dir: number) =>
     setOverride(race.slug, pick.i, "dur", clamp(dur + dir * 0.25, DUR_MIN, DUR_MAX));
 
+  // Legs between aid stations, timed by share of the distance: what to carry out of each stop.
+  const stations = (pick.aid_stations ?? []).filter((a) => a.km > 0 && a.km < pick.distance_km!);
+  const stops = [{ name: f.startRow, km: 0, n: undefined as number | undefined }, ...stations.map((a, i) => ({ name: a.name, km: a.km, n: i + 1 }))];
+  const legs = stations.length
+    ? stops.map((stop, i) => {
+        const next = stops[i + 1]?.km ?? pick.distance_km!;
+        const hours = (dur * (next - stop.km)) / pick.distance_km!;
+        return {
+          key: `${stop.km}`,
+          n: stop.n,
+          label: stop.name,
+          km: stop.km,
+          at: (dur * stop.km) / pick.distance_km!,
+          fluid: Math.round((rates.fluidHr * hours) / 50) * 50,
+          carb: Math.round((rates.carbHr * hours) / 5) * 5,
+        };
+      })
+    : [];
+
   const metrics = [
     { label: f.carbs, value: `${rates.carbHr} g`, note: fill(f.gels, { n: n(Math.round((rates.carbHr / GEL_G) * 2) / 2, 1) }) },
     { label: f.fluid, value: `${n(rates.fluidHr)} ml`, note: fill(f.flasks, { n: n(rates.fluidHr / BOTTLE_ML, 1) }) },
@@ -106,7 +133,7 @@ export function FuelPlan({ race }: { race: Race }) {
   return (
     <Column as="section" aria-labelledby={`${id}-title`} background="surface" border radius="l" padding="20" gap="20">
       <Column gap="4">
-        <Heading as="h2" id={`${id}-title`} textVariant="display-strong-xs">
+        <Heading as="h2" id={`${id}-title`} textVariant={titleVariant}>
           {f.title}
         </Heading>
         <Text textVariant="body-default-s" onBackground="neutral-weak" wrap="pretty">
@@ -172,6 +199,43 @@ export function FuelPlan({ race }: { race: Race }) {
           </Text>
         )}
       </Column>
+
+      {legs.length > 0 && (
+        <Column gap="8" borderTop paddingTop="16">
+          <Column gap="2">
+            <Text textVariant="label-strong-s">{f.atAid}</Text>
+            <Text textVariant="body-default-xs" onBackground="neutral-weak" wrap="pretty">
+              {f.atAidLead}
+            </Text>
+          </Column>
+          <Column as="ol" gap="2" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+            {legs.map((leg) => (
+              <Row as="li" key={leg.key} gap="12" vertical="center" paddingY="4">
+                <Row
+                  width="24"
+                  height="24"
+                  radius="full"
+                  center
+                  background={leg.n ? "brand-alpha-weak" : "neutral-alpha-weak"}
+                  style={{ flexShrink: 0 }}
+                >
+                  <Text textVariant="label-strong-xs" onBackground={leg.n ? "brand-strong" : "neutral-medium"}>
+                    {leg.n ?? <Icon name="flag" size="xs" />}
+                  </Text>
+                </Row>
+                <Column flex={1} minWidth="0" gap="2">
+                  <Text textVariant="label-strong-s" truncate>
+                    {leg.label} <Text onBackground="neutral-weak">· {formatKm(leg.km, lang)}</Text>
+                  </Text>
+                  <Text textVariant="body-default-xs" onBackground="neutral-medium" data-tabular>
+                    {fill(f.aidRow, { time: fmtTime(leg.at), fluid: n(leg.fluid), carb: n(leg.carb) })}
+                  </Text>
+                </Column>
+              </Row>
+            ))}
+          </Column>
+        </Column>
+      )}
 
       <Column gap="4" borderTop paddingTop="16">
         <Text textVariant="label-default-s" onBackground="neutral-weak">

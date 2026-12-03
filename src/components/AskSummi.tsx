@@ -32,6 +32,13 @@ const THINK_MS = 600;
  * Each question is a saved filter (lib/ask-summi.ts), so every answer is real
  * races from the calendar. Right panel on wider screens, bottom sheet on phones.
  */
+const OPEN_EVENT = "mytrails:ask-summi";
+
+/** Opens the Ask Summi panel from anywhere on the page. */
+export function openAskSummi() {
+  window.dispatchEvent(new Event(OPEN_EVENT));
+}
+
 export function AskSummi({ races }: { races: SummiRace[] }) {
   const { t } = useI18n();
   const pathname = usePathname();
@@ -42,9 +49,16 @@ export function AskSummi({ races }: { races: SummiRace[] }) {
   const nextId = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_EVENT, show);
+    return () => window.removeEventListener(OPEN_EVENT, show);
+  }, []);
 
   // The dev pose sheet shows Summi on its own.
   if (pathname.endsWith("/mascot")) return null;
+  // Not on the race map for now.
+  if (pathname.endsWith("/map")) return null;
 
   const thinking = turns.some((turn) => !turn.answer);
   const ask = (question: SummiQuestion) => {

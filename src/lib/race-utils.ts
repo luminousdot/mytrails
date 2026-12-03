@@ -75,9 +75,11 @@ const SR_WEEKDAYS = {
 export function formatDate(lang: Locale, date: Date, opts: Intl.DateTimeFormatOptions): string {
   const fmt = new Intl.DateTimeFormat(intlLocale[lang], opts);
   if (lang !== "sr") return fmt.format(date);
-  return fmt
-    .formatToParts(date)
-    .map((part) => {
+  const parts = fmt.formatToParts(date);
+  return parts
+    .map((part, i) => {
+      // Node prints "sub 5." and Chrome "sub, 5.": fix the gap after the weekday too.
+      if (part.type === "literal" && parts[i - 1]?.type === "weekday") return ", ";
       if (part.type === "month" && (opts.month === "long" || opts.month === "short")) {
         return SR_MONTHS[opts.month][date.getMonth()];
       }
