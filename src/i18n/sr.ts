@@ -7,6 +7,8 @@ export const sr: Dictionary = {
     description: "Trail i planinske trke u Srbiji i jugoistočnoj Evropi, u jednom kalendaru.",
   },
   nav: {
+    races: "Trke",
+    main: "Glavna navigacija",
     organizers: "Za organizatore",
     skip: "Preskoči na trke",
     language: "Jezik",
@@ -776,6 +778,18 @@ export const sr: Dictionary = {
     ctaPrimary: "Pogledaj kalendar",
     ctaSecondary: "Pitaj Samija",
     ctaNote: "Besplatno, bez naloga.",
+  },
+  myRaces: {
+    title: "Moje trke",
+    nav: "Moje trke",
+    lead: "Trke koje si sačuvao/la. Dodaj trku oznakom na njenoj stranici.",
+    upcoming: "Predstoje",
+    past: "Već istrčane",
+    emptyTitle: "Još nema sačuvanih trka",
+    emptyText: "Sačuvaj trku oznakom na njenoj stranici i pojaviće se ovde.",
+    browse: "Pregledaj trke",
+    signInNote: "Sačuvano samo u ovom pregledaču.",
+    signIn: "Prijavi se da ih imaš na svakom uređaju.",
   },
   mascot: {
     /** The mascot's name: Summi in English, Sami in Serbian (from summit). */

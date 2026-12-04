@@ -16,6 +16,7 @@ import { useState } from "react";
 import { fill, localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { seriesName } from "../lib/race-utils";
+import { useSavedRaces } from "../lib/saved-races";
 import type { Race } from "../lib/types";
 import { app } from "../resources/app";
 import { AccountMenu, type Viewer } from "./AccountMenu";
@@ -113,11 +114,12 @@ function RunnerActions({ race }: { race: Race }) {
   );
 }
 
-/** Save and share, for the race panel. Saving only lasts the visit until there are accounts. */
+/** Save (to My races) and share, for the race panel. */
 export function SaveShare({ race }: { race: Race }) {
   const { t } = useI18n();
   const h = t.raceHeader;
-  const [saved, setSaved] = useState(false);
+  const { isSaved, toggle } = useSavedRaces();
+  const saved = isSaved(race.id);
   const [copied, setCopied] = useState(false);
 
   const share = async () => {
@@ -142,7 +144,7 @@ export function SaveShare({ race }: { race: Race }) {
         tooltip={saved ? h.saved : h.save}
         aria-label={saved ? h.saved : h.save}
         aria-pressed={saved}
-        onClick={() => setSaved((v) => !v)}
+        onClick={() => toggle(race.id)}
       />
       <IconButton
         variant="secondary"

@@ -12,6 +12,7 @@ import { Suspense } from "react";
 import { RaceIndexLoader } from "../../components/RaceIndexLoader";
 import { PageBackground } from "../../components/PageBackground";
 import { SiteFooter } from "../../components/SiteFooter";
+import { TabBar } from "../../components/TabBar";
 import { Providers } from "../../components/Providers";
 import { defaultLocale, getDictionary, hasLocale, intlLocale, locales } from "../../i18n";
 import { I18nProvider } from "../../i18n/I18nProvider";
@@ -69,6 +70,7 @@ export default async function RootLayout({
             <PageBackground effects={effects} fixed />
             {children}
             <SiteFooter />
+            <TabBar />
             {/* The calendar for the header search (and Ask Summi, when app.askSummi is on). */}
             <Suspense fallback={null}>
               <RaceIndexLoader />

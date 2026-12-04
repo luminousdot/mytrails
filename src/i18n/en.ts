@@ -10,6 +10,8 @@ export const en = {
     description: "Trail and mountain races across Southeast Europe, in one calendar.",
   },
   nav: {
+    races: "Races",
+    main: "Main",
     organizers: "For organisers",
     skip: "Skip to races",
     language: "Language",
@@ -779,6 +781,18 @@ export const en = {
     ctaPrimary: "Browse the calendar",
     ctaSecondary: "Ask Summi",
     ctaNote: "Free, no account needed.",
+  },
+  myRaces: {
+    title: "My races",
+    nav: "My races",
+    lead: "The races you saved. Tap the bookmark on any race page to add one.",
+    upcoming: "Coming up",
+    past: "Already run",
+    emptyTitle: "No saved races yet",
+    emptyText: "Save a race with the bookmark on its page and it shows up here.",
+    browse: "Browse races",
+    signInNote: "Saved in this browser only.",
+    signIn: "Sign in to keep them on every device.",
   },
   mascot: {
     /** The mascot's name: Summi in English, Sami in Serbian (from summit). */
