@@ -14,13 +14,35 @@ import type { AidStation, Race, RaceDataset } from "./types";
 // database means changing this function, not the screens.
 export async function getRaces(): Promise<RaceDataset> {
   const data = dataset as RaceDataset;
-  const published = await getPublished();
+  const [published, tracks] = await Promise.all([getPublished(), getTracks()]);
   const byId = new Map<string, Race>(data.races.map((r) => [r.id, r]));
   for (const race of published) byId.set(race.id, race);
   return {
     ...data,
-    races: [...byId.values()].sort((a, b) => a.date_start.localeCompare(b.date_start)),
+    races: [...byId.values()]
+      .map((r) => (tracks.has(r.id) ? { ...r, track: tracks.get(r.id) } : r))
+      .sort((a, b) => a.date_start.localeCompare(b.date_start)),
   };
+}
+
+const ROUTES = path.join(process.cwd(), "data", "routes");
+const TRACK_POINTS = 80;
+let tracksOnce: Promise<Map<string, [number, number][]>> | null = null;
+
+/** Every route thinned to ~80 [lng, lat] points, read once: enough to draw on a card's map. */
+function getTracks() {
+  tracksOnce ??= (async () => {
+    const tracks = new Map<string, [number, number][]>();
+    const files = await readdir(ROUTES).catch(() => [] as string[]);
+    for (const file of files.filter((f) => f.endsWith(".json"))) {
+      const route: [number, number, number][] = JSON.parse(await readFile(path.join(ROUTES, file), "utf8"));
+      const step = Math.max(1, Math.floor(route.length / TRACK_POINTS));
+      const thin = route.filter((_, i) => i % step === 0 || i === route.length - 1);
+      tracks.set(file.slice(0, -5), thin.map(([lng, lat]) => [Math.round(lng * 1e4) / 1e4, Math.round(lat * 1e4) / 1e4]));
+    }
+    return tracks;
+  })();
+  return tracksOnce;
 }
 
 /** A race as crawled, before any organiser edits; claims start from it. */

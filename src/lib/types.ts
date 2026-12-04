@@ -28,6 +28,8 @@ export type Race = {
   date_end?: string;
   lat: number;
   lng: number;
+  /** A light copy of the course, [lng, lat] points, when we have its route: drawn on map covers. */
+  track?: [number, number][];
   registration_url?: string;
   itra_url?: string;
   itra_points?: number;
