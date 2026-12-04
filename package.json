@@ -10,7 +10,8 @@
     "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/*.test.mjs"
   },
   "dependencies": {
-    "@once-ui-system/core": "^3.2.0",
+    "@once-ui-system/blocks": "^3.3.0",
+    "@once-ui-system/core": "^3.3.1",
     "better-auth": "^1.7.29",
     "compressorjs": "^1.4.0",
     "maplibre-gl": "^6.19.0",
