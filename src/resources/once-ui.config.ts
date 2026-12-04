@@ -1,20 +1,21 @@
 import type { OnceUIDataStyleConfig, OnceUIStyleConfig } from "@once-ui-system/core";
 
-// The My Trails brand (Figma "BetaBlok" file, Logo page): night navy ink, chalk
-// paper and an amber shade on the mountain's sunlit side. Amber carries the
-// solids because it reads on chalk and on dusk alike; navy stays the ink.
+// The My Trails palette (4 Dec 2026): black ink on chalk paper, olive for the
+// solids and links, sage as the one soft accent, and greys warmed by sand.
+// No blue, red or orange anywhere.
 export const style: OnceUIStyleConfig = {
   // Keep "system" so the theme switch works; defaultTheme picks the first visit.
   theme: "system",
   defaultTheme: "system",
   neutral: "custom",
-  // The mark's slate shade, so greys lean the same cool way as the ink.
-  neutralSeed: "#8C97A8",
+  // Warm stone (sand with less colour), so greys lean warm without turning brown at night.
+  neutralSeed: "#9D9B95",
   brand: "custom",
-  brandSeed: "#EDA321",
-  accent: "blue",
-  // Chalk by day, dusk by night: the logo page's two backgrounds.
-  pageBackground: { light: "#F4F1EA", dark: "#12161D" },
+  brandSeed: "#6F7046",
+  accent: "custom",
+  accentSeed: "#9BAA8E",
+  // Chalk by day, warm black by night.
+  pageBackground: { light: "#F4F1EA", dark: "#141413" },
   solid: "color",
   solidStyle: "flat",
   border: "conservative",

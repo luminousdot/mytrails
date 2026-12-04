@@ -14,6 +14,7 @@ export const sr: Dictionary = {
     themeSystem: "Kao na uređaju",
     themeLight: "Svetla tema",
     themeDark: "Tamna tema",
+    themeLab: "Laboratorija tema",
   },
   common: {
     allRaces: "Sve trke",

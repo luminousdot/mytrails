@@ -17,6 +17,7 @@ export const en = {
     themeSystem: "Match your device",
     themeLight: "Light theme",
     themeDark: "Dark theme",
+    themeLab: "Theme lab",
   },
   common: {
     allRaces: "All races",
