@@ -86,7 +86,7 @@ export function RaceHeader({
         )}
       </Column>
 
-    <Column as="section" fillWidth horizontal="center" gap="64" paddingTop="l" paddingX="l" borderBottom overflow="hidden" s={{ hide: true }}>
+    <Column as="section" fillWidth horizontal="center" gap="40" paddingTop="l" paddingX="l" borderBottom overflow="hidden" s={{ hide: true }}>
       <Background
         themeSolid="inverse"
         position="absolute"
@@ -97,7 +97,8 @@ export function RaceHeader({
       />
       <Column maxWidth="xl" horizontal="center">
         <Column maxWidth="l" gap="24" paddingX="s" paddingBottom="l" paddingTop="m" s={{ paddingX: "0", paddingBottom: "8" }}>
-          {next && (
+          {/* The map below already names the next course; the pill stands in when there is none. */}
+          {next && !course && (
             <Tag
               variant="announce"
               background="overlay"
@@ -111,7 +112,7 @@ export function RaceHeader({
                 <Tag themeBorder="rounded" size="s" tone="brand">
                   {t.home.nextBadge}
                 </Tag>
-                <Row textVariant="code-default-s" gap="8" vertical="center">
+                <Row textVariant="label-default-s" gap="8" vertical="center">
                   {next.name} · {formatDate(lang, new Date(next.date_start), { day: "numeric", month: "short" })}
                 </Row>
               </Row>

@@ -226,6 +226,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
       // The saved view is only known after hydration; remount so the indicator follows it.
       key={`view-${view}-${iconsOnly}`}
       sliding={false}
+      fillWidth={false}
       compact={iconsOnly}
       aria-label={t.filters.view}
       value={view}

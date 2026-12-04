@@ -41,7 +41,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           {/* Races with a course map, promoted above the full list. */}
           {/* Wide screens only: phones go straight from the next start to the list. */}
           <Column fillWidth s={{ hide: true }}>
-            <CourseRaces races={courseRaces} />
+            <CourseRaces races={courseRaces} skip={course?.race.id} />
           </Column>
           {/* Search and filters come first; the season's slices follow. */}
           <Column as="section" id={ALL_RACES_ID} gap="24" fillWidth style={{ scrollMarginTop: "var(--static-space-80)" }}>
