@@ -35,11 +35,14 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         crawledAt={crawled_at}
         course={course}
       />
-      <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80">
+      <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80" s={{ paddingTop: "24" }}>
         {/* Kept short on purpose: the next course, then every race. The list's view switch covers cards, map and calendar. */}
-        <Column maxWidth="l" gap="80" fillWidth>
+        <Column maxWidth="l" gap="80" fillWidth s={{ gap: "32" }}>
           {/* Races with a course map, promoted above the full list. */}
-          <CourseRaces races={courseRaces} />
+          {/* Wide screens only: phones go straight from the next start to the list. */}
+          <Column fillWidth s={{ hide: true }}>
+            <CourseRaces races={courseRaces} />
+          </Column>
           {/* Search and filters come first; the season's slices follow. */}
           <Column as="section" id={ALL_RACES_ID} gap="24" fillWidth style={{ scrollMarginTop: "var(--static-space-80)" }}>
             <Heading as="h2" textVariant="heading-strong-xl">
