@@ -4,8 +4,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import dataset from "../../data/races.json";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { getPublished, ORGANIZER_PROFILES, PUBLISHED_TAG } from "./organizer";
+import { daysUntil } from "./race-utils";
 import type { AidStation, Race, RaceDataset } from "./types";
 
 // The one place the app reads race data: the crawled demo dataset with races
@@ -66,4 +67,24 @@ export async function getRoute(raceId: string): Promise<[number, number, number]
   } catch {
     return null;
   }
+}
+
+/**
+ * The home hero's map: the soonest upcoming race whose course and profile we
+ * have. Cached for an hour, since "upcoming" depends on today's date.
+ */
+export async function getHeroCourse(): Promise<{
+  race: Race;
+  route: [number, number, number][];
+  points: [number, number][];
+} | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PUBLISHED_TAG);
+  const { races } = await getRaces();
+  for (const race of races.filter((r) => r.profile && daysUntil(r.date_start) >= 0).slice(0, 12)) {
+    const [route, points] = await Promise.all([getRoute(race.id), getProfile(race.id)]);
+    if (route && points) return { race, route, points };
+  }
+  return null;
 }

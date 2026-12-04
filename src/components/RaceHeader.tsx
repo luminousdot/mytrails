@@ -6,21 +6,27 @@ import { useI18n } from "../i18n/I18nProvider";
 import { daysUntil, formatDate, formatNumber } from "../lib/race-utils";
 import type { Race } from "../lib/types";
 import { ALL_RACES_ID } from "./HomeSections";
+import type { RoutePoint } from "../lib/climbs";
+import { HeroCourseMap } from "./HeroCourseMap";
 import { RaceCover } from "./RaceCover";
 
 /**
  * The home hero, after Once UI's Hero8 block: an announcement pill for the
- * next start, the title and lead, two actions, and a framed photo of the next
- * race that has one, over an inverse gradient.
+ * next start, the title and lead, two actions, and a framed map of the next
+ * race we have a course for (a photo when there is none), over an inverse
+ * gradient.
  */
 export function RaceHeader({
   races,
   countries,
   crawledAt,
+  course,
 }: {
   races: Race[];
   countries: number;
   crawledAt: string;
+  /** A race with its course, shown as a map in place of the photo. */
+  course?: { race: Race; route: RoutePoint[]; points: [number, number][] } | null;
 }) {
   const { lang, t } = useI18n();
   const upcoming = races.filter((r) => daysUntil(r.date_start) >= 0);
@@ -92,26 +98,45 @@ export function RaceHeader({
         <Row hide s={{ hide: false }} height="4rem" />
       </Column>
 
-      {pictured && (
+      {course ? (
+        // The course of the next race we have a track for, with its climbs.
         <Column fillWidth horizontal="center">
           <Row
-            as="a"
-            href={localePath(lang, `/races/${pictured.slug}`)}
-            aria-label={pictured.name}
             maxWidth="xl"
             fillWidth
             topRadius="l"
             borderTop
             borderX
-            themeSolid="inverse"
             overflow="hidden"
             background="page"
             aspectRatio="21 / 9"
-            s={{ height: "16rem" }}
+            s={{ height: "28rem" }}
           >
-            <RaceCover race={pictured} />
+            <HeroCourseMap race={course.race} route={course.route} points={course.points} />
           </Row>
         </Column>
+      ) : (
+        pictured && (
+          <Column fillWidth horizontal="center">
+            <Row
+              as="a"
+              href={localePath(lang, `/races/${pictured.slug}`)}
+              aria-label={pictured.name}
+              maxWidth="xl"
+              fillWidth
+              topRadius="l"
+              borderTop
+              borderX
+              themeSolid="inverse"
+              overflow="hidden"
+              background="page"
+              aspectRatio="21 / 9"
+              s={{ height: "16rem" }}
+            >
+              <RaceCover race={pictured} />
+            </Row>
+          </Column>
+        )
       )}
     </Column>
   );

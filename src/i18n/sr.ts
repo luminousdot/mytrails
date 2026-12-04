@@ -59,6 +59,8 @@ export const sr: Dictionary = {
     noNext: "nema predstojećih trka",
     nextBadge: "Sledeće",
     browse: "Pregledaj trke",
+    mapHint: "Pređi preko obojenog dela staze {name} da vidiš uspon.",
+    mapOpen: "Otvori mapu staze",
   },
   sections: {
     nextTitle: "Sledeće na redu",

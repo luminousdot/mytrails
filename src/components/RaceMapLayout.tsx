@@ -649,7 +649,7 @@ function plotArea(box: HTMLElement): DOMRect | null {
 }
 
 /** The steep stretch nearest the pointer, within a few pixels of the line. */
-function sectionUnder(map: MapLibreMap, point: { x: number; y: number }, sections: Section[], route: RoutePoint[] | null) {
+export function sectionUnder(map: MapLibreMap, point: { x: number; y: number }, sections: Section[], route: RoutePoint[] | null) {
   if (!route) return null;
   const REACH = 8;
   let best: { sec: Section; d: number } | null = null;
@@ -673,7 +673,7 @@ function distanceToSegment(p: { x: number; y: number }, a: { x: number; y: numbe
   return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
 }
 
-function SectionSummary({ section }: { section: Section }) {
+export function SectionSummary({ section }: { section: Section }) {
   const { lang, t } = useI18n();
   return (
     <Row gap="8" vertical="center">
@@ -690,7 +690,7 @@ function SectionSummary({ section }: { section: Section }) {
   );
 }
 
-function Legend({ solid, label }: { solid: "brand-strong" | "danger-strong"; label: string }) {
+export function Legend({ solid, label }: { solid: "brand-strong" | "danger-strong"; label: string }) {
   return (
     <Row gap="4" vertical="center">
       <Row width="12" height="4" radius="full" solid={solid} />

@@ -3,7 +3,7 @@ import { RaceHeader } from "../../components/RaceHeader";
 import { RaceExplorer } from "../../components/RaceExplorer";
 import { ALL_RACES_ID, HomeSections } from "../../components/HomeSections";
 import { TopBar } from "../../components/TopBar";
-import { getRaces } from "../../lib/races";
+import { getHeroCourse, getRaces } from "../../lib/races";
 import { Suspense } from "react";
 import Loading from "./loading";
 import type { Metadata } from "next";
@@ -21,6 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { t } = await pageLang(params);
   const { races, series, crawled_at } = await getRaces();
+  // The hero map: the soonest race whose course we have (Velenje trail for now).
+  const course = await getHeroCourse();
 
   return (
     <>
@@ -29,6 +31,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         races={races}
         countries={new Set(races.map((r) => r.country)).size}
         crawledAt={crawled_at}
+        course={course}
       />
       <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80">
         <Column maxWidth="l" gap="80" fillWidth>
