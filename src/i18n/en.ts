@@ -60,6 +60,8 @@ export const en = {
     nextToday: "{name} is today",
     nextIn: p({ one: "next start in {n} day", other: "next start in {n} days" }),
     noNext: "no upcoming starts",
+    nextBadge: "Next",
+    browse: "Browse races",
   },
   sections: {
     nextTitle: "Next up",

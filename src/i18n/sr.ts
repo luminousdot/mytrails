@@ -57,6 +57,8 @@ export const sr: Dictionary = {
     nextToday: "{name} je danas",
     nextIn: { one: "sledeći start za {n} dan", few: "sledeći start za {n} dana", other: "sledeći start za {n} dana" },
     noNext: "nema predstojećih trka",
+    nextBadge: "Sledeće",
+    browse: "Pregledaj trke",
   },
   sections: {
     nextTitle: "Sledeće na redu",

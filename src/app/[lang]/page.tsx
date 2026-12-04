@@ -21,10 +21,6 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { t } = await pageLang(params);
   const { races, series, crawled_at } = await getRaces();
-  // mountain-race.rs serves resized copies; 1600px is plenty for a faded backdrop.
-  const photo = races
-    .find((r) => r.cover?.source === "mountain-race")
-    ?.cover?.url.replace("/storage/races/", "/img/1600/races/");
 
   return (
     <>
@@ -33,7 +29,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         races={races}
         countries={new Set(races.map((r) => r.country)).size}
         crawledAt={crawled_at}
-        photo={photo}
       />
       <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80">
         <Column maxWidth="l" gap="80" fillWidth>

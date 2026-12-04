@@ -21,3 +21,13 @@ table,
 [data-theme="light"] .strava-dark {
   display: none;
 }
+
+/* The home hero's photo: a wide strip on desktop, taller on phones. */
+.hero-photo {
+  aspect-ratio: 21 / 9;
+}
+@media (max-width: 768px) {
+  .hero-photo {
+    aspect-ratio: 4 / 3;
+  }
+}
