@@ -56,7 +56,8 @@ export function TabBar() {
               style={{ flex: 1, textDecoration: "none" }}
             >
               <Column fillWidth horizontal="center" gap="4" paddingY="8">
-                <Icon name={tab.icon} size="s" onBackground={on ? "brand-strong" : "neutral-weak"} />
+                {/* The current section's icon is filled. */}
+                <Icon name={tab.icon} size="s" variant={on ? "solid" : "line"} onBackground={on ? "brand-strong" : "neutral-weak"} />
                 <Text textVariant="label-default-xs" onBackground={on ? "neutral-strong" : "neutral-weak"}>
                   {tab.label}
                 </Text>

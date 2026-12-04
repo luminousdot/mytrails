@@ -7,6 +7,7 @@ import {
   ToastProvider,
 } from "@once-ui-system/core";
 import { LayoutProvider } from "@once-ui-system/core/next";
+import { solidIconLibrary } from "@once-ui-system/core/icons/solid";
 import { customIcons } from "../resources/icons";
 import { dataStyle, style } from "../resources/once-ui.config";
 
@@ -18,7 +19,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <ThemeProvider {...style}>
         <DataThemeProvider {...dataStyle}>
           <ToastProvider>
-            <IconProvider icons={customIcons}>{children}</IconProvider>
+            <IconProvider icons={customIcons} solidIcons={solidIconLibrary}>{children}</IconProvider>
           </ToastProvider>
         </DataThemeProvider>
       </ThemeProvider>
