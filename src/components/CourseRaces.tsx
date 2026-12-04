@@ -13,7 +13,8 @@ import { RaceCards } from "./RaceCards";
  */
 export function CourseRaces({ races }: { races: Race[] }) {
   const { t } = useI18n();
-  const upcoming = useMemo(() => races.filter((r) => daysUntil(r.date_end ?? r.date_start) >= 0), [races]);
+  // Three is enough to make the point; the list marks the rest with their drawn course.
+  const upcoming = useMemo(() => races.filter((r) => daysUntil(r.date_end ?? r.date_start) >= 0).slice(0, 3), [races]);
   if (upcoming.length === 0) return null;
   return (
     <Column as="section" fillWidth gap="20" aria-label={t.sections.courseTitle}>
