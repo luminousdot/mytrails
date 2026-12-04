@@ -63,6 +63,8 @@ export const sr: Dictionary = {
     mapOpen: "Otvori mapu staze",
   },
   sections: {
+    courseTitle: "Staze na mapi",
+    courseLead: "Trke sa celom stazom: otvori jednu da vidiš uspone, visinski profil i plan ishrane.",
     nextTitle: "Sledeće na redu",
     nextLead: "Najbliži startovi u kalendaru.",
     featuredTitle: "Uskoro",

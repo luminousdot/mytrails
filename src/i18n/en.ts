@@ -66,6 +66,8 @@ export const en = {
     mapOpen: "Open the course map",
   },
   sections: {
+    courseTitle: "Courses on the map",
+    courseLead: "Races with their full course: open one to see the climbs, the elevation and a fuel plan.",
     nextTitle: "Next up",
     nextLead: "The next starts on the calendar.",
     featuredTitle: "Coming up",

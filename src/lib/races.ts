@@ -1,6 +1,6 @@
 import "server-only";
 
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 import dataset from "../../data/races.json";
@@ -87,4 +87,17 @@ export async function getHeroCourse(): Promise<{
     if (route && points) return { race, route, points };
   }
   return null;
+}
+
+/** Races whose course we have as a route, so their pages open on the map. */
+export async function getCourseRaces(): Promise<Race[]> {
+  "use cache";
+  cacheTag(PUBLISHED_TAG);
+  const ids = new Set(
+    (await readdir(path.join(process.cwd(), "data", "routes")).catch(() => [] as string[]))
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => f.slice(0, -5)),
+  );
+  const { races } = await getRaces();
+  return races.filter((r) => r.profile && ids.has(r.id));
 }

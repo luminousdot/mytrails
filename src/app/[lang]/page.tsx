@@ -3,7 +3,8 @@ import { RaceHeader } from "../../components/RaceHeader";
 import { RaceExplorer } from "../../components/RaceExplorer";
 import { ALL_RACES_ID, HomeSections } from "../../components/HomeSections";
 import { TopBar } from "../../components/TopBar";
-import { getHeroCourse, getRaces } from "../../lib/races";
+import { getCourseRaces, getHeroCourse, getRaces } from "../../lib/races";
+import { CourseRaces } from "../../components/CourseRaces";
 import { Suspense } from "react";
 import Loading from "./loading";
 import type { Metadata } from "next";
@@ -23,6 +24,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const { races, series, crawled_at } = await getRaces();
   // The hero map: the soonest race whose course we have (Velenje trail for now).
   const course = await getHeroCourse();
+  const courseRaces = await getCourseRaces();
 
   return (
     <>
@@ -35,6 +37,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       />
       <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80">
         <Column maxWidth="l" gap="80" fillWidth>
+          {/* Races with a course map, promoted above the full list. */}
+          <CourseRaces races={courseRaces} />
           {/* Search and filters come first; the season's slices follow. */}
           <Column as="section" id={ALL_RACES_ID} gap="24" fillWidth style={{ scrollMarginTop: "var(--static-space-80)" }}>
             <Heading as="h2" textVariant="heading-strong-xl">
