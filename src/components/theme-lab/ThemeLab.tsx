@@ -109,8 +109,24 @@ type Preset = {
   value: StylePanelValue;
   fonts: string;
   effects?: PageEffects;
+  /** Page colours by day and night; the site's own when left out. */
+  page?: { light: string; dark: string };
 };
 const PRESETS_KEY = "mytrails:theme-lab:presets";
+
+/**
+ * Built in, always listed: black ink on chalk with one quiet accent each
+ * (Vlada's picks, 4 Dec 2026). Greys are a warm stone, kept low in colour so
+ * dark surfaces don't turn brown.
+ */
+const CHALK = { light: "#F4F1EA", dark: "#141413" };
+const quiet = (name: string, seed: string): Preset => ({
+  name,
+  value: { ...CURRENT, brand: "custom", brandSeed: seed, accent: "custom", accentSeed: seed, neutral: "custom", neutralSeed: "#9D9B95" },
+  fonts: "live",
+  page: CHALK,
+});
+const BUILT_IN: Preset[] = [quiet("Olive", "#6F7046"), quiet("Sage", "#9BAA8E"), quiet("Sand", "#CDBF9F")];
 
 /** Presets live in this browser's localStorage; read through a tiny external store so SSR sees none. */
 const presetStore = {
@@ -168,6 +184,7 @@ export function ThemeLab({
   const [value, setValue] = useState<StylePanelValue>(CURRENT);
   const [fonts, setFonts] = useState<string>("live");
   const [fx, setFx] = useState<PageEffects>(EFFECTS_NOW);
+  const [page, setPage] = useState<{ light: string; dark: string }>(style.pageBackground as { light: string; dark: string });
   const presets = useSyncExternalStore(
     presetStore.subscribe,
     presetStore.get,
@@ -207,14 +224,20 @@ export function ThemeLab({
     solidStyle: value.solidStyle,
     border: value.border,
     surface: value.surface,
-    pageBackground: style.pageBackground,
+    pageBackground: page,
   });
   const exported = useMemo(
-    () => exportConfig(value, fonts, fx),
-    [value, fonts, fx],
+    () => exportConfig(value, fonts, fx, page),
+    [value, fonts, fx, page],
   );
 
   const savePresets = presetStore.set;
+  const load = (p: Preset) => {
+    setValue(p.value);
+    setFonts(p.fonts);
+    setFx(p.effects ?? EFFECTS_NOW);
+    setPage(p.page ?? (style.pageBackground as { light: string; dark: string }));
+  };
   const copy = async () => {
     await navigator.clipboard.writeText(exported);
     setCopied(true);
@@ -351,6 +374,16 @@ export function ThemeLab({
               gap="12"
             >
               <Text textVariant="label-strong-s">{l.presets}</Text>
+              <Row gap="8" wrap>
+                {BUILT_IN.map((p) => (
+                  <Button key={p.name} size="s" variant="secondary" onClick={() => load(p)}>
+                    <Row gap="8" vertical="center">
+                      <Row width="12" height="12" radius="full" border style={{ background: p.value.brandSeed }} />
+                      {p.name}
+                    </Row>
+                  </Button>
+                ))}
+              </Row>
               <Row gap="8" vertical="end">
                 <Input
                   id="preset-name"
@@ -364,7 +397,7 @@ export function ThemeLab({
                   onClick={() => {
                     savePresets([
                       ...presets.filter((p) => p.name !== name.trim()),
-                      { name: name.trim(), value, fonts, effects: fx },
+                      { name: name.trim(), value, fonts, effects: fx, page },
                     ]);
                     setName("");
                   }}
@@ -391,9 +424,7 @@ export function ThemeLab({
                           size="s"
                           variant="tertiary"
                           onClick={() => {
-                            setValue(p.value);
-                            setFonts(p.fonts);
-                            setFx(p.effects ?? EFFECTS_NOW);
+                            load(p);
                           }}
                         >
                           {l.load}
@@ -423,6 +454,7 @@ export function ThemeLab({
                     setValue(CURRENT);
                     setFonts("live");
                     setFx(EFFECTS_NOW);
+                    setPage(style.pageBackground as { light: string; dark: string });
                   }}
                 >
                   {l.reset}
@@ -577,6 +609,7 @@ function exportConfig(
   v: StylePanelValue,
   fonts: string,
   fx: PageEffects,
+  page: { light: string; dark: string },
 ): string {
   const q = (s: unknown) => JSON.stringify(s);
   const lines = [
@@ -595,7 +628,7 @@ function exportConfig(
     ...(v.accent === "custom" && v.accentSeed
       ? [`  accentSeed: ${q(v.accentSeed)},`]
       : []),
-    `  pageBackground: ${q(style.pageBackground).replace(/"(light|dark)":/g, "$1: ")},`,
+    `  pageBackground: ${q(page).replace(/"(light|dark)":/g, "$1: ")},`,
     `  solid: ${q(v.solid)},`,
     `  solidStyle: ${q(v.solidStyle)},`,
     `  border: ${q(v.border)},`,
