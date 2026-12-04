@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { app } from "../resources/app";
+import { useFullMap } from "../lib/full-map";
 
 /**
  * The site footer, after the Once UI "Footer 5" block without its signup strip
@@ -15,7 +16,8 @@ import { app } from "../resources/app";
 export function SiteFooter() {
   const { lang, t } = useI18n();
   const pathname = usePathname();
-  if (pathname.endsWith("/map") || pathname.endsWith("/mascot")) return null;
+  const fullMap = useFullMap();
+  if (fullMap || pathname.endsWith("/map") || pathname.endsWith("/mascot")) return null;
   const f = t.footer;
   const columns = [
     {
