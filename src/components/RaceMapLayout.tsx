@@ -164,6 +164,50 @@ export function RaceMapLayout({
     return { label: next ? fill(t.raceMap.aidShort, { n: next.n }) : t.raceMap.toFinish, km: (next?.km ?? courseKm) - here };
   }, [hoverKm, points, courseKm, aid, t]);
 
+  // The race at a glance: in the left panel on wide screens, above the map on phones.
+  const summary = (
+    <Column gap="16" padding="20" borderBottom>
+      <Column gap="8">
+        <Heading as="h1" textVariant="display-strong-s" wrap="balance">
+          {race.name}
+        </Heading>
+        <Text textVariant="body-default-m" onBackground="neutral-medium">
+          {formatDates(race, lang, true)}
+        </Text>
+        <Text textVariant="body-default-m" onBackground="neutral-medium">
+          {place(race, lang)}
+        </Text>
+      </Column>
+      <Row gap="8" wrap vertical="center">
+        <StartsIn date={race.date_start} />
+        {race.itra_points ? <ItraTag points={race.itra_points} /> : null}
+      </Row>
+      <Row gap="8" wrap>
+        {race.registration_url && (
+          <Button size="s" suffixIcon="arrowUpRight" href={race.registration_url}>
+            {r.register}
+          </Button>
+        )}
+        {race.website && (
+          <Button size="s" variant="secondary" suffixIcon="arrowUpRight" href={race.website}>
+            {r.website}
+          </Button>
+        )}
+        {race.itra_url && (
+          <Button size="s" variant="tertiary" suffixIcon="arrowUpRight" href={race.itra_url}>
+            ITRA
+          </Button>
+        )}
+        <Row flex={1} horizontal="end">
+          <SaveShare race={race} />
+        </Row>
+      </Row>
+      <Suspense>
+        <PageCompleteness race={race} sampleAid={sampleAid} />
+      </Suspense>
+    </Column>
+  );
+
   return (
     <Column fillWidth position="relative" height={FULL_HEIGHT} s={{ height: "fit" }}>
       {/* Wide screens: the header floats over the map, lined up with the panels. Phones keep the bar. */}
@@ -172,14 +216,19 @@ export function RaceMapLayout({
           <RaceMapHeader race={race} />
         </Suspense>
       </Row>
+      <Column hide s={{ hide: false }}>
+        {summary}
+      </Column>
       {/* The course, full-bleed. */}
-      <Column position="absolute" top="0" left="0" fill s={{ position: "relative", height: "60dvh" }}>
+      <Column position="absolute" top="0" left="0" fill s={{ position: "relative", height: "50dvh" }}>
         <TrailMap
           fill
           controls={false}
           onMapLoad={(map) => {
             mapRef.current = map;
             frame(map, hasTrack ? path : null);
+            // On phones the map's box settles after load; fit the course again once it has.
+            map.once("idle", () => frame(map, hasTrack ? path : null));
             bindSections(map);
           }}
           defaultViewport={{ center: start, zoom: hasTrack ? 12 : 11 }}
@@ -409,46 +458,8 @@ export function RaceMapLayout({
 
       {/* Left: the race. */}
       <Panel side="left">
-        <Column gap="16" padding="20" borderBottom>
-          <Column gap="8">
-            <Heading as="h1" textVariant="display-strong-s" wrap="balance">
-              {race.name}
-            </Heading>
-            <Text textVariant="body-default-m" onBackground="neutral-medium">
-              {formatDates(race, lang, true)}
-            </Text>
-            <Text textVariant="body-default-m" onBackground="neutral-medium">
-              {place(race, lang)}
-            </Text>
-          </Column>
-          <Row gap="8" wrap vertical="center">
-            <StartsIn date={race.date_start} />
-            {race.itra_points ? <ItraTag points={race.itra_points} /> : null}
-          </Row>
-          <Row gap="8" wrap>
-            {race.registration_url && (
-              <Button size="s" suffixIcon="arrowUpRight" href={race.registration_url}>
-                {r.register}
-              </Button>
-            )}
-            {race.website && (
-              <Button size="s" variant="secondary" suffixIcon="arrowUpRight" href={race.website}>
-                {r.website}
-              </Button>
-            )}
-            {race.itra_url && (
-              <Button size="s" variant="tertiary" suffixIcon="arrowUpRight" href={race.itra_url}>
-                ITRA
-              </Button>
-            )}
-            <Row flex={1} horizontal="end">
-              <SaveShare race={race} />
-            </Row>
-          </Row>
-          <Suspense>
-            <PageCompleteness race={race} sampleAid={sampleAid} />
-          </Suspense>
-        </Column>
+        {/* Phones show this above the map instead. */}
+        <Column s={{ hide: true }}>{summary}</Column>
 
         {/* Distances double as the route picker. */}
         <Column gap="8" padding="20" borderBottom>

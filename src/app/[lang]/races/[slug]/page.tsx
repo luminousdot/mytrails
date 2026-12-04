@@ -82,7 +82,7 @@ export default async function RacePage({ params }: { params: Params }) {
             <Row gap="8" wrap>
               {race.itra_url && (
                 <Button variant="secondary" suffixIcon="arrowUpRight" href={race.itra_url}>
-                  {r.viewOnItra}
+                  ITRA
                 </Button>
               )}
               {race.website && race.website !== race.registration_url && (

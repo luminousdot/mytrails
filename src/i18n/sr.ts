@@ -138,7 +138,6 @@ export const sr: Dictionary = {
     starts: "Start",
     longestDistance: "Najduža staza",
     itraPoints: "ITRA bodovi",
-    viewOnItra: "Pogledaj na ITRA",
     website: "Sajt trke",
     register: "Prijava",
     partOfSeries: "Deo serije trka",

@@ -141,7 +141,6 @@ export const en = {
     starts: "Starts",
     longestDistance: "Longest distance",
     itraPoints: "ITRA points",
-    viewOnItra: "View on ITRA",
     website: "Race website",
     register: "Register",
     partOfSeries: "Part of a race series",
