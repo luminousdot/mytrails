@@ -69,8 +69,12 @@ export default async function RootLayout({
           <Column as="body" background="page" fillWidth margin="0" padding="0" minHeight="100vh">
             <PageBackground effects={effects} fixed />
             {children}
-            <SiteFooter />
-            <TabBar />
+            {/* The footer and tab bar read the address (to hide on full-screen pages, to mark the
+                current tab), so they stream in after the prerender. */}
+            <Suspense fallback={null}>
+              <SiteFooter />
+              <TabBar />
+            </Suspense>
             {/* The calendar for the header search (and Ask Summi, when app.askSummi is on). */}
             <Suspense fallback={null}>
               <RaceIndexLoader />
