@@ -11,7 +11,7 @@ import { MapCover } from "./MapCover";
  * the map holds the space until the photo has actually loaded. It fills
  * its parent, which sets the size.
  */
-export function RaceCover({ race }: { race: Race }) {
+export function RaceCover({ race, wide = false }: { race: Race; wide?: boolean }) {
   const url = race.cover?.url;
   const [loaded, setLoaded] = useState<string | null>(null);
 
@@ -25,7 +25,7 @@ export function RaceCover({ race }: { race: Race }) {
     };
   }, [url]);
 
-  if (!url || loaded !== url) return <MapCover race={race} />;
+  if (!url || loaded !== url) return <MapCover race={race} wide={wide} />;
 
   return (
     <Column fill overflow="hidden">

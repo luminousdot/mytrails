@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RaceIndexLoader } from "../../components/RaceIndexLoader";
 import { PageBackground } from "../../components/PageBackground";
+import { SiteFooter } from "../../components/SiteFooter";
 import { Providers } from "../../components/Providers";
 import { defaultLocale, getDictionary, hasLocale, intlLocale, locales } from "../../i18n";
 import { I18nProvider } from "../../i18n/I18nProvider";
@@ -67,6 +68,7 @@ export default async function RootLayout({
           <Column as="body" background="page" fillWidth margin="0" padding="0" minHeight="100vh">
             <PageBackground effects={effects} fixed />
             {children}
+            <SiteFooter />
             {/* The calendar for the header search (and Ask Summi, when app.askSummi is on). */}
             <Suspense fallback={null}>
               <RaceIndexLoader />

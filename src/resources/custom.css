@@ -35,3 +35,10 @@ table,
   --surface-border: var(--neutral-border-medium);
   --backdrop-filter: none;
 }
+
+/* Footer links line up with their column titles; hover brings them forward. */
+.footer-link:hover > * {
+  color: var(--neutral-on-background-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

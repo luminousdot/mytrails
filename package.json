@@ -18,6 +18,8 @@
     "maplibre-gl": "^6.19.0",
     "next": "16.4.6",
     "pg": "^8.23.1",
+    "next-mdx-remote": "^6.0.0",
+    "prismjs": "^1.30.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "resend": "^6.41.0",
