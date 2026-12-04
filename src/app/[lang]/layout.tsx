@@ -67,7 +67,7 @@ export default async function RootLayout({
           <Column as="body" background="page" fillWidth margin="0" padding="0" minHeight="100vh">
             <PageBackground effects={effects} fixed />
             {children}
-            {/* The calendar for Ask Summi and the header search; Summi appears once it is read. */}
+            {/* The calendar for the header search (and Ask Summi, when app.askSummi is on). */}
             <Suspense fallback={null}>
               <RaceIndexLoader />
             </Suspense>
