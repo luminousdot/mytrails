@@ -213,7 +213,7 @@ export function RaceMapLayout({
                     </Text>
                   </Column>
                   <Row gap="4" vertical="center">
-                    {withTrack && <Icon name="map" size="s" onBackground="brand-medium" aria-label={t.raceMap.track} />}
+                    {withTrack && <Icon name="map" size="s" onBackground="brand-medium" decorative={false} aria-label={t.raceMap.track} />}
                     <BucketTag bucket={bucketOf(d.distance_km)} />
                   </Row>
                 </Row>
@@ -611,7 +611,9 @@ export function RaceMapLayout({
             <IconButton
               size="s"
               variant="tertiary"
-              icon={profileOpen ? "chevronDown" : "chevronUp"}
+              icon="chevronUp"
+              // The chevron turns over as the profile opens.
+              iconActive={profileOpen}
               tooltip={profileOpen ? t.raceMap.hideProfile : t.raceMap.showProfile}
               aria-label={profileOpen ? t.raceMap.hideProfile : t.raceMap.showProfile}
               aria-expanded={profileOpen}
