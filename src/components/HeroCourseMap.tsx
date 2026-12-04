@@ -116,14 +116,12 @@ export function HeroCourseMap({
         maxWidth="24rem"
         s={{ top: "8", left: "8" }}
       >
-        <Text textVariant="label-default-s" onBackground="brand-medium">
-          {t.home.mapEyebrow}
-        </Text>
         <Heading as="h2" textVariant="heading-strong-l">
           {race.name}
         </Heading>
+        {/* "Next course" leads the meta line rather than sitting above the name. */}
         <Text textVariant="body-default-s" onBackground="neutral-medium">
-          {[formatDates(race, lang), race.profile && formatKm(race.profile.distance_km, lang), race.profile && formatGain(race.profile.elevation_gain_m, lang)]
+          {[t.home.mapEyebrow, formatDates(race, lang), race.profile && formatKm(race.profile.distance_km, lang), race.profile && formatGain(race.profile.elevation_gain_m, lang)]
             .filter(Boolean)
             .join(" · ")}
         </Text>
