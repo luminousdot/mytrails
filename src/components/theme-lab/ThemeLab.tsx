@@ -13,6 +13,7 @@ import {
   Switch,
   Tag,
   Text,
+  useTheme,
 } from "@once-ui-system/core";
 import {
   StylePanel,
@@ -195,6 +196,8 @@ export function ThemeLab({
   const [value, setValue] = useState<StylePanelValue>(CURRENT);
   const [fonts, setFonts] = useState<string>("live");
   const [fx, setFx] = useState<PageEffects>(EFFECTS_NOW);
+  // The page's own light/dark, so the lab around the previews re-derives its colours too.
+  const { resolvedTheme } = useTheme();
   const [page, setPage] = useState<{ light: string; dark: string }>(style.pageBackground as { light: string; dark: string });
   const presets = useSyncExternalStore(
     presetStore.subscribe,
@@ -256,6 +259,15 @@ export function ThemeLab({
   };
 
   return (
+    // The whole lab, controls included, takes the palette being tried, so no
+    // button or switch keeps the site's current colour.
+    <StyleScope
+      config={scope(resolvedTheme === "dark" ? "dark" : "light")}
+      fonts={{ heading: pair.heading, body: pair.body, label: pair.body }}
+      fillWidth
+      direction="column"
+      style={solidVars(value) as React.CSSProperties}
+    >
     <Column
       as="main"
       id="main"
@@ -535,7 +547,7 @@ export function ThemeLab({
               border
               background="page"
               // StyleScope doesn't scope the page colour, so set it here for the preset's paper and night.
-              style={{ "--page-background": page[theme] } as React.CSSProperties}
+              style={{ "--page-background": page[theme], ...solidVars(value) } as React.CSSProperties}
             >
               <PageBackground effects={fx} />
               <Column gap="24" padding="24" style={{ zIndex: 1 }}>
@@ -570,6 +582,7 @@ export function ThemeLab({
         </Column>
       </Row>
     </Column>
+    </StyleScope>
   );
 }
 
@@ -618,6 +631,38 @@ function Controls() {
 }
 
 /** The panel's value as the style block of once-ui.config.ts (and the fonts, as a note). */
+/**
+ * The site's custom brand pins its solids on <html> as fixed colours, and
+ * StyleScope only reads those names, so inside a scope buttons, switches,
+ * sliders and tinted fills would keep the site's colour. Point them back at the scope's own scale.
+ */
+function solidVars(v: StylePanelValue): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [kind, on, seed] of [
+    ["brand", v.brand === "custom", v.brandSeed],
+    ["accent", v.accent === "custom", v.accentSeed],
+  ] as const) {
+    out[`--scheme-${kind}-solid-medium`] = `var(--scheme-${kind}-500)`;
+    out[`--scheme-${kind}-solid-strong`] = `var(--scheme-${kind}-${on ? 500 : 600})`;
+    const ink = on && seed && isLight(seed) ? "var(--static-black)" : "var(--static-white)";
+    out[`--scheme-${kind}-on-solid-strong`] = ink;
+    out[`--scheme-${kind}-on-solid-medium`] = ink;
+    for (const a of [15, 30, 50])
+      out[`--scheme-${kind}-600-${a}`] = `color-mix(in oklch, var(--scheme-${kind}-600) ${a}%, transparent)`;
+  }
+  return out;
+}
+
+/** Whether black text reads better than white on this hex colour. */
+function isLight(hex: string): boolean {
+  const n = parseInt(hex.replace("#", "").slice(0, 6), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
+    const x = c / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4;
+}
+
 function exportConfig(
   v: StylePanelValue,
   fonts: string,
