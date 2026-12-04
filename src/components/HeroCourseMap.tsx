@@ -123,7 +123,7 @@ export function HeroCourseMap({
         <Row gap="12" vertical="center" wrap>
           <Legend solid="brand-strong" label={t.raceMap.legendClimb} />
           <Legend solid="danger-strong" label={t.raceMap.legendSteep} />
-          <Button size="s" variant="secondary" rounded href={localePath(lang, `/races/${race.slug}/map`)} suffixIcon="arrowRight">
+          <Button size="s" variant="secondary" rounded href={localePath(lang, `/races/${race.slug}`)} suffixIcon="arrowRight">
             {t.home.mapOpen}
           </Button>
         </Row>

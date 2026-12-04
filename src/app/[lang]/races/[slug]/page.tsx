@@ -13,7 +13,8 @@ import { ReportError } from "../../../../components/ReportError";
 import { TopBar } from "../../../../components/TopBar";
 import {
   bucketOf, directionsUrl, firstStart, formatDates, formatGain, countryName, formatKm, formatNumber, longest, place, seriesName, toDate } from "../../../../lib/race-utils";
-import { getProfile, getRace, getRaces } from "../../../../lib/races";
+import { getProfile, getRace, getRaces, getRoute } from "../../../../lib/races";
+import { RaceMapView } from "../../../../components/RaceMapView";
 import { fill, getDictionary, hasLocale, localePath, locales, plural, type Locale } from "../../../../i18n";
 
 type Params = Promise<{ lang: string; slug: string }>;
@@ -38,8 +39,12 @@ export default async function RacePage({ params }: { params: Params }) {
   const t = getDictionary(lang);
   const r = t.race;
 
-  const { races, series } = await getRaces();
   const points = race.profile ? await getProfile(race.id) : null;
+  // A race with a GPX course gets the map-first page; the rest keep this one.
+  const route = points ? await getRoute(race.id) : null;
+  if (points && route) return <RaceMapView race={race} points={points} route={route} />;
+
+  const { races, series } = await getRaces();
   const raceSeries = (race.series ?? []).map((rs) => series.find((s) => s.slug === rs.slug) ?? { ...rs, url: "" });
   const top = longest(race);
   const start = toDate(race.date_start);

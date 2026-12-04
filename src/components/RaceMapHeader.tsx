@@ -170,7 +170,7 @@ function OrganizerActions({ race }: { race: Race }) {
         tooltip={h.viewAsRunner}
         tooltipPosition="bottom"
         aria-label={h.viewAsRunner}
-        href={localePath(lang, `/races/${race.slug}/map`)}
+        href={localePath(lang, `/races/${race.slug}`)}
       />
       {race.organizer ? (
         <Button size="m" prefixIcon="edit" href={edit}>

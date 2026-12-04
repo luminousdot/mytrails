@@ -32,7 +32,7 @@ const FULL_HEIGHT = "100dvh";
 const PANEL_TOP = `calc(${ISLAND_HEIGHT} + 1.75rem)`;
 
 /**
- * Map-first race page (mock): the race on the left, the course full-bleed in
+ * Map-first race page, for races with a GPX course: the race on the left, the course full-bleed in
  * the middle, the elevation along the bottom, planning on the right. Hovering
  * the profile moves a dot along the route.
  */
