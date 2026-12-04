@@ -223,6 +223,8 @@ export function RaceMapLayout({
       <Column position="absolute" top="0" left="0" fill s={{ position: "relative", height: "50dvh" }}>
         <TrailMap
           fill
+          radius="none"
+          border={undefined}
           controls={false}
           onMapLoad={(map) => {
             mapRef.current = map;
