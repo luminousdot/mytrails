@@ -148,7 +148,6 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
   const search = (where: Place) => (
     <Input
       id={`race-search-${where}`}
-      size="xxs"
       label={t.filters.search}
       prefix={<Icon name="search" size="s" onBackground="neutral-weak" />}
       value={filters.search}
@@ -158,7 +157,6 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
   const countrySelect = (where: Place) => (
     <Select
       id={`race-country-${where}`}
-      size={where === "sheet" ? "s" : "xxs"}
       label={t.filters.country}
       searchable
       value={filters.country}
@@ -169,7 +167,6 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
   const seriesSelect = (where: Place) => (
     <Select
       id={`race-series-${where}`}
-      size={where === "sheet" ? "s" : "xxs"}
       label={t.filters.series}
       value={filters.series}
       onValueChange={(v) => set({ series: v as string })}
@@ -204,7 +201,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
       value={filters.distance}
       onValueChange={(v) => set({ distance: v as RaceFilters["distance"] })}
       buttons={[
-        { value: "all", label: wide ? t.filters.any : t.filters.anyDistance, tone: "brand" as const },
+        { value: "all", label: t.filters.any, tone: "brand" as const },
         ...bucketKeys.map((b) => ({
           tone: "brand" as const,
           value: b,
@@ -278,7 +275,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
             {search("phone")}
           </Row>
           <Button
-            size="s"
+            size="l"
             variant={activeFilters ? "primary" : "secondary"}
             prefixIcon="filter"
             onClick={() => setSheetOpen(true)}
@@ -322,9 +319,18 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
             {series.length > 0 && <Row minWidth="12rem">{seriesSelect("bar")}</Row>}
             {itraCheckbox("bar")}
           </Row>
-          <Row gap="12" vertical="center" horizontal="between" wrap>
-            {distanceControl(false)}
-            {viewControl(false)}
+          {/* One row: the distance switch scrolls before it ever pushes the views onto a line of their own. */}
+          <Row gap="12" vertical="center" horizontal="between">
+            <Row flex={1} minWidth="0">
+              {distanceControl(false)}
+            </Row>
+            {/* Tablets: the view switch drops its labels so both switches keep one row. */}
+            <Row style={{ flexShrink: 0 }} m={{ hide: true }}>
+              {viewControl(false)}
+            </Row>
+            <Row style={{ flexShrink: 0 }} hide m={{ hide: false }}>
+              {viewControl(true)}
+            </Row>
           </Row>
         </Column>
 
