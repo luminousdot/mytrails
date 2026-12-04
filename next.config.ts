@@ -5,8 +5,9 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   experimental: { optimizePackageImports: ["@once-ui-system/core"] },
   images: {
-    // Strava profile photos (signed-in runners' avatars).
+    // Profile photos of signed-in people: Strava and Google.
     remotePatterns: [
+      { protocol: "https", hostname: "lh3.googleusercontent.com" },
       { protocol: "https", hostname: "dgalywyr863hv.cloudfront.net" },
       { protocol: "https", hostname: "*.cloudfront.net", pathname: "/pictures/athletes/**" },
     ],
