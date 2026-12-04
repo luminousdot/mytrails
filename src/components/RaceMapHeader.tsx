@@ -8,21 +8,18 @@ import {
   Logo,
   ProgressBar,
   Row,
-  SegmentedControl,
   Text,
-  ThemeSwitcher,
   VisuallyHidden,
 } from "@once-ui-system/core";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { fill, localePath, locales, switchLocale, type Locale } from "../i18n";
+import { fill, localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { seriesName } from "../lib/race-utils";
 import type { Race } from "../lib/types";
 import { app } from "../resources/app";
 import { AccountMenu, type Viewer } from "./AccountMenu";
 import { HeaderSearch } from "./HeaderSearch";
-
 
 // Shared with RaceMapLayout so the panels start under the islands and line up with them.
 export const PANEL_WIDTH = "22rem";
@@ -36,8 +33,6 @@ export const ISLAND_HEIGHT = "3.5rem";
 export function RaceMapHeader({ race }: { race: Race }) {
   const { lang, t } = useI18n();
   const h = t.raceHeader;
-  const pathname = usePathname();
-  const router = useRouter();
   const params = useSearchParams();
   // The superadmin previews the organiser's view with ?as=organizer (switch in the account menu).
   const viewer: Viewer = params.get("as") === "organizer" ? "organizer" : "runner";
@@ -93,23 +88,9 @@ export function RaceMapHeader({ race }: { race: Race }) {
         <HeaderSearch />
       </Row>
 
-      {/* What this viewer can do here, then language, theme and their account, as on other pages. */}
+      {/* What this viewer can do here, then the account menu (with language and theme), as on other pages. */}
       <Row gap="8" vertical="center" paddingRight="8" style={{ flexShrink: 0 }}>
         {viewer === "organizer" ? <OrganizerActions race={race} /> : <RunnerActions race={race} />}
-        <SegmentedControl
-          fillWidth={false}
-          compact
-          sliding={false}
-          semantics="radio"
-          aria-label={t.nav.language}
-          value={lang}
-          onValueChange={(v) => router.push(switchLocale(pathname, v as Locale) + (viewer === "organizer" ? "?as=organizer" : ""))}
-          buttons={locales.map((l) => ({ value: l, label: l.toUpperCase(), tone: "brand" as const }))}
-        />
-        <ThemeSwitcher
-          collapsed
-          labels={{ system: t.nav.themeSystem, light: t.nav.themeLight, dark: t.nav.themeDark }}
-        />
         <AccountMenu viewer={viewer} />
       </Row>
     </Row>
@@ -189,7 +170,7 @@ function OrganizerActions({ race }: { race: Race }) {
         tooltip={h.viewAsRunner}
         tooltipPosition="bottom"
         aria-label={h.viewAsRunner}
-        href={localePath(lang, `/races/${race.slug}/map`)}
+        href={localePath(lang, `/races/${race.slug}`)}
       />
       {race.organizer ? (
         <Button size="m" prefixIcon="edit" href={edit}>
