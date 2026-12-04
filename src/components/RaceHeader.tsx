@@ -11,7 +11,7 @@ import { RaceCover } from "./RaceCover";
 /**
  * The home hero, after Once UI's Hero8 block: an announcement pill for the
  * next start, the title and lead, two actions, and a framed photo of the next
- * race with a label pointing at it, over an inverse gradient.
+ * race that has one, over an inverse gradient.
  */
 export function RaceHeader({
   races,
@@ -94,34 +94,6 @@ export function RaceHeader({
 
       {pictured && (
         <Column fillWidth horizontal="center">
-          {/* The label pointing down at the photo (wide screens only). The line
-              uses the darker sand, since the solid sand barely shows on chalk. */}
-          <Row
-            maxWidth="xl"
-            position="absolute"
-            top="-6rem"
-            horizontal="end"
-            paddingRight="48"
-            gap="24"
-            zIndex={1}
-            themeSolid="inverse"
-            pointerEvents="none"
-            s={{ hide: true }}
-          >
-            <Row width="3rem" height="12rem" borderLeft="brand-strong" borderTop="brand-strong" style={{ borderColor: "var(--brand-on-background-strong)" }}>
-              <Row
-                position="absolute"
-                width="8"
-                height="8"
-                bottom="0"
-                left="0"
-                style={{ background: "var(--brand-on-background-strong)", transform: "translateX(-50%) rotate(45deg)" }}
-              />
-            </Row>
-            <Row fit onBackground="brand-strong" textVariant="code-default-l" translateY="-50%">
-              {pictured.name}
-            </Row>
-          </Row>
           <Row
             as="a"
             href={localePath(lang, `/races/${pictured.slug}`)}
