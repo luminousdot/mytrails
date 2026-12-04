@@ -7,6 +7,7 @@ import {
   Feedback,
   Heading,
   Input,
+  Line,
   Logo,
   OTPInput,
   Row,
@@ -27,7 +28,7 @@ type Step = "email" | "code" | "done";
  * Sign in with an email code (Once UI's Login5 block, in our styling): email,
  * then a 6-digit code. The passkey button waits for real accounts.
  */
-export function LoginForm({ dev }: { dev: boolean }) {
+export function LoginForm({ dev, strava }: { dev: boolean; strava: boolean }) {
   const { t, lang } = useI18n();
   const a = t.auth;
   const router = useRouter();
@@ -106,9 +107,40 @@ export function LoginForm({ dev }: { dev: boolean }) {
           )}
         </Column>
 
-        {step !== "done" && <Steps step={step} labels={[a.stepEmail, a.stepCode]} />}
-
         {error && <Feedback tone="danger" description={error} />}
+
+        {step === "email" && strava && (
+          <Column fillWidth gap="8">
+            <Button
+              type="button"
+              fillWidth
+              size="l"
+              variant="secondary"
+              prefixIcon="shoe"
+              loading={pending}
+              onClick={() =>
+                start(async () => {
+                  const { error: err } = await authClient.signIn.social({ provider: "strava", callbackURL: next });
+                  if (err) setError(a.failed);
+                })
+              }
+            >
+              {a.strava}
+            </Button>
+            <Text textVariant="label-default-xs" onBackground="neutral-weak" align="center" wrap="balance">
+              {a.stravaLead}
+            </Text>
+            <Row fillWidth vertical="center" gap="12" paddingTop="8">
+              <Line flex={1} />
+              <Text textVariant="label-default-xs" onBackground="neutral-weak">
+                {a.orEmail}
+              </Text>
+              <Line flex={1} />
+            </Row>
+          </Column>
+        )}
+
+        {step !== "done" && <Steps step={step} labels={[a.stepEmail, a.stepCode]} />}
 
         {step === "email" && (
           <form onSubmit={send} noValidate>

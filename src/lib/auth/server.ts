@@ -7,7 +7,8 @@ import { DatabaseSync } from "node:sqlite";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
 import { nextCookies } from "better-auth/next-js";
-import { emailOTP } from "better-auth/plugins";
+import { emailOTP, genericOAuth } from "better-auth/plugins";
+import { stravaProvider } from "./strava-provider";
 import { app } from "../../resources/app";
 import { sendSignInCode } from "./mail";
 import { isSuperadminEmail } from "./roles";
@@ -50,6 +51,10 @@ function createAuth() {
           if (type === "sign-in") await sendSignInCode(email, otp);
         },
       }),
+      // Runners: Strava (only when its keys are set).
+      ...(process.env.STRAVA_CLIENT_ID && process.env.STRAVA_CLIENT_SECRET
+        ? [genericOAuth({ config: [stravaProvider(process.env.STRAVA_CLIENT_ID, process.env.STRAVA_CLIENT_SECRET)] })]
+        : []),
       // Lets server actions set the session cookie; keep it last.
       nextCookies(),
     ],
