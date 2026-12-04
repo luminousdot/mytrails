@@ -134,7 +134,8 @@ export function RaceHeader({
             themeSolid="inverse"
             overflow="hidden"
             background="page"
-            className="hero-photo"
+            aspectRatio="21 / 9"
+            s={{ height: "16rem" }}
           >
             <RaceCover race={pictured} />
           </Row>
