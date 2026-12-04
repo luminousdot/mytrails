@@ -62,8 +62,9 @@ export const en = {
     noNext: "no upcoming starts",
     nextBadge: "Next",
     browse: "Browse races",
-    mapHint: "Point at a coloured stretch of {name} to see the climb.",
+    mapHint: "Point at a coloured stretch to see the climb.",
     mapOpen: "Open the course map",
+    mapEyebrow: "Next course",
   },
   sections: {
     courseTitle: "Courses on the map",

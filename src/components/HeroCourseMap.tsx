@@ -1,12 +1,13 @@
 "use client";
 
-import { Button, Column, Row, Text } from "@once-ui-system/core";
+import { Button, Column, Heading, Row, Text } from "@once-ui-system/core";
 import { Map as TrailMap, MapRoute } from "@once-ui-system/core/map";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { fill, localePath } from "../i18n";
+import { localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { steepSections, type RoutePoint } from "../lib/climbs";
+import { formatDates, formatGain, formatKm } from "../lib/race-utils";
 import type { Race } from "../lib/types";
 import { Legend, SectionSummary, sectionUnder } from "./RaceMapLayout";
 
@@ -55,7 +56,7 @@ export function HeroCourseMap({
         [Math.max(...lngs), Math.max(...lats)],
       ],
       // Leave room for the key card: on the left when wide, along the bottom on phones.
-      { padding: wide ? { top: 40, right: 40, bottom: 40, left: 360 } : { top: 24, right: 24, bottom: 160, left: 24 }, duration: 0 },
+      { padding: wide ? { top: 40, right: 40, bottom: 40, left: 360 } : { top: 110, right: 24, bottom: 160, left: 24 }, duration: 0 },
     );
     const hit = (point: { x: number; y: number }) => sectionUnder(map, point, live.current.sections, live.current.route);
     map.on("mousemove", (e) => {
@@ -98,6 +99,35 @@ export function HeroCourseMap({
         </Column>
       )}
 
+      {/* The title: which race this is. */}
+      <Column
+        position="absolute"
+        top="16"
+        left="16"
+        zIndex={1}
+        gap="4"
+        paddingX="16"
+        paddingY="12"
+        background="surface"
+        border
+        radius="l"
+        shadow="m"
+        maxWidth="24rem"
+        s={{ top: "8", left: "8" }}
+      >
+        <Text textVariant="label-default-s" onBackground="brand-medium">
+          {t.home.mapEyebrow}
+        </Text>
+        <Heading as="h2" textVariant="heading-strong-l">
+          {race.name}
+        </Heading>
+        <Text textVariant="body-default-s" onBackground="neutral-medium">
+          {[formatDates(race, lang), race.profile && formatKm(race.profile.distance_km, lang), race.profile && formatGain(race.profile.elevation_gain_m, lang)]
+            .filter(Boolean)
+            .join(" · ")}
+        </Text>
+      </Column>
+
       {/* The key, the kept stretch and the way to the full map, in one card. */}
       <Column
         position="absolute"
@@ -117,7 +147,7 @@ export function HeroCourseMap({
           <SectionSummary section={kept} />
         ) : (
           <Text textVariant="body-default-s" onBackground="neutral-medium" wrap="pretty">
-            {fill(t.home.mapHint, { name: race.name })}
+            {t.home.mapHint}
           </Text>
         )}
         <Row gap="12" vertical="center" wrap>
