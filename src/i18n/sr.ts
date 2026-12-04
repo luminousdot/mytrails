@@ -643,6 +643,8 @@ export const sr: Dictionary = {
     next: "Uskoro: tvoje istrčane trke, procene vremena i spremnost za sačuvane trke.",
   },
   auth: {
+    mailSubject: "Tvoj My Trails kod: {code}",
+    mailBody: "Tvoj kod za prijavu je {code}. Važi 10 minuta. Ako ga nisi tražio/la, zanemari ovaj mejl.",
     google: "Nastavi preko Google naloga",
     strava: "Nastavi preko Strave",
     stravaLead: "Trkači: tvoja stranica, trke koje si istrčao i procena cilja iz tvojih treninga.",

@@ -646,6 +646,8 @@ export const en = {
     next: "Coming next: the races you ran, your own finish estimates and readiness for saved races.",
   },
   auth: {
+    mailSubject: "Your My Trails code: {code}",
+    mailBody: "Your sign-in code is {code}. It works for 10 minutes. If you didn't ask for it, ignore this email.",
     google: "Continue with Google",
     strava: "Continue with Strava",
     stravaLead: "Runners: your page, the races you ran and finish estimates from your own training.",
