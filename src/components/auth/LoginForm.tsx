@@ -14,6 +14,7 @@ import {
   SmartLink,
   Text,
 } from "@once-ui-system/core";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { fill, localePath } from "../../i18n";
@@ -126,9 +127,22 @@ export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boole
             )}
             {strava && (
               <Column fillWidth gap="8">
-                <Button type="button" fillWidth size="l" variant="secondary" prefixIcon="shoe" loading={pending} onClick={() => social("strava")}>
-                  {a.strava}
-                </Button>
+                {/* Strava's own "Connect with Strava" artwork, unchanged, as their brand rules ask. */}
+                <Row
+                  as="button"
+                  type="button"
+                  fillWidth
+                  center
+                  paddingY="4"
+                  radius="m"
+                  cursor="interactive"
+                  disabled={pending}
+                  aria-label={a.strava}
+                  onClick={() => social("strava")}
+                  style={{ opacity: pending ? 0.6 : 1 }}
+                >
+                  <Image src="/brand/strava/connect-orange.svg" alt="" width={237} height={48} unoptimized priority />
+                </Row>
                 <Text textVariant="label-default-xs" onBackground="neutral-weak" align="center" wrap="balance">
                   {a.stravaLead}
                 </Text>
