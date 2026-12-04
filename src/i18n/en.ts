@@ -513,6 +513,12 @@ export const en = {
     },
   },
   raceMap: {
+    sheet: "Race details",
+    sheetOpen: "Show more",
+    sheetClose: "Show the map",
+    tabCourse: "Course",
+    tabFuel: "Fuel",
+    tabInfo: "Info",
     distances: "Distances",
     track: "Route on the map",
     noTrack: "No route yet",

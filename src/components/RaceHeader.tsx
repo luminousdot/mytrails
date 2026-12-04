@@ -1,9 +1,9 @@
 "use client";
 
-import { Background, Button, Column, Heading, Row, Tag, Text } from "@once-ui-system/core";
+import { Background, Button, Card, Column, Heading, Row, Tag, Text } from "@once-ui-system/core";
 import { fill, localePath, plural } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
-import { daysUntil, formatDate, formatNumber } from "../lib/race-utils";
+import { daysUntil, formatDate, formatNumber, place } from "../lib/race-utils";
 import type { Race } from "../lib/types";
 import { ALL_RACES_ID } from "./HomeSections";
 import type { RoutePoint } from "../lib/climbs";
@@ -42,7 +42,51 @@ export function RaceHeader({
         : plural(lang, days, t.home.nextIn);
 
   return (
-    <Column as="section" fillWidth horizontal="center" gap="64" paddingTop="l" paddingX="l" borderBottom overflow="hidden" s={{ paddingX: "16", gap: "40" }}>
+    <>
+      {/* Phones: a short title and the next start as one card. The big hero and its map are for wide screens. */}
+      <Column as="section" fillWidth hide s={{ hide: false }} paddingX="16" paddingTop="20" gap="16">
+        <Column gap="4">
+          <Heading as="h1" textVariant="heading-strong-l" wrap="balance">
+            {t.home.title}
+          </Heading>
+          <Text textVariant="body-default-s" onBackground="neutral-weak" wrap="pretty">
+            {fill(t.home.lead, {
+              races: formatNumber(races.length, lang),
+              countries: plural(lang, countries, t.home.countries),
+            })}
+          </Text>
+        </Column>
+        {next && (
+          <Card href={localePath(lang, `/races/${next.slug}`)} radius="l" padding="12" gap="16" vertical="center" fillWidth>
+            <Column width="56px" paddingY="8" radius="m" background="brand-alpha-weak" horizontal="center" gap="2" style={{ flexShrink: 0 }} aria-hidden>
+              <Text textVariant="heading-strong-l" onBackground="brand-strong">
+                {formatDate(lang, new Date(next.date_start), { day: "numeric" })}
+              </Text>
+              <Text textVariant="label-default-s" onBackground="brand-medium">
+                {formatDate(lang, new Date(next.date_start), { month: "short" })}
+              </Text>
+            </Column>
+            <Column flex={1} minWidth="0" gap="4">
+              <Row gap="8" vertical="center">
+                <Tag size="s" tone="brand">
+                  {t.home.nextBadge}
+                </Tag>
+                <Text textVariant="label-default-s" onBackground="brand-weak">
+                  {days === 0 ? t.common.today : days === 1 ? t.common.tomorrow : plural(lang, days ?? 0, t.common.inDays)}
+                </Text>
+              </Row>
+              <Text textVariant="heading-strong-s" wrap="balance">
+                {next.name}
+              </Text>
+              <Text textVariant="body-default-xs" onBackground="neutral-weak" truncate>
+                {place(next, lang)}
+              </Text>
+            </Column>
+          </Card>
+        )}
+      </Column>
+
+    <Column as="section" fillWidth horizontal="center" gap="64" paddingTop="l" paddingX="l" borderBottom overflow="hidden" s={{ hide: true }}>
       <Background
         themeSolid="inverse"
         position="absolute"
@@ -139,5 +183,6 @@ export function RaceHeader({
         )
       )}
     </Column>
+    </>
   );
 }

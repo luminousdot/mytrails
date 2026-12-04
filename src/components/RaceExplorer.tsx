@@ -214,21 +214,28 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
       ]}
     />
   );
-  const viewControl = (wide: boolean) => (
+  const views = [
+    { value: "list", label: t.filters.list, icon: "list" },
+    { value: "cards", label: t.filters.cards, icon: "grid" },
+    { value: "map", label: t.filters.map, icon: "map" },
+    { value: "calendar", label: t.filters.calendar, icon: "calendar" },
+  ] as const;
+  /** The view switch: labelled on wide screens, icons only on phones. */
+  const viewControl = (iconsOnly: boolean) => (
     <SegmentedControl
       // The saved view is only known after hydration; remount so the indicator follows it.
-      key={`view-${view}`}
-      fillWidth={wide}
+      key={`view-${view}-${iconsOnly}`}
       sliding={false}
+      compact={iconsOnly}
       aria-label={t.filters.view}
       value={view}
       onValueChange={(v) => saveView(v as View)}
-      buttons={[
-        { tone: "brand" as const, value: "list", label: t.filters.list, prefixIcon: "list" },
-        { tone: "brand" as const, value: "cards", label: t.filters.cards, prefixIcon: "grid" },
-        { tone: "brand" as const, value: "map", label: t.filters.map, prefixIcon: "map" },
-        { tone: "brand" as const, value: "calendar", label: t.filters.calendar, prefixIcon: "calendar" },
-      ]}
+      buttons={views.map((v) => ({
+        tone: "brand" as const,
+        value: v.value,
+        prefixIcon: v.icon,
+        ...(iconsOnly ? { "aria-label": v.label, size: "s" as const } : { label: v.label }),
+      }))}
     />
   );
   // Filters in the sheet, counted on its button (search stays outside it).
@@ -238,7 +245,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
 
 
   return (
-    <Column maxWidth="l" gap="32">
+    <Column maxWidth="l" gap="32" s={{ gap: "16" }}>
 
       {SHOW_SEASON_STRIP && (
         <SeasonStrip
@@ -251,6 +258,57 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
           }}
         />
       )}
+
+      {/* Phones: search, the filter sheet and the distance chips stay pinned under the top bar while the list scrolls. */}
+      <Column
+        hide
+        s={{ hide: false }}
+        position="sticky"
+        zIndex={1}
+        background="page"
+        borderBottom
+        gap="8"
+        paddingY="8"
+        paddingX="24"
+        style={{ top: "67px" /* the top bar's height */, marginInline: "calc(-1 * var(--static-space-24))" }}
+      >
+        <Row gap="8" vertical="center">
+          <Row flex={1} minWidth="0">
+            {search("phone")}
+          </Row>
+          <Button
+            size="s"
+            variant={activeFilters ? "primary" : "secondary"}
+            prefixIcon="filter"
+            onClick={() => setSheetOpen(true)}
+            aria-haspopup="dialog"
+          >
+            {activeFilters ? fill(t.filters.filtersCount, { n: activeFilters }) : t.filters.filters}
+          </Button>
+        </Row>
+        <Row
+          gap="8"
+          overflowX="auto"
+          role="radiogroup"
+          aria-label={t.filters.distance}
+          style={{ scrollbarWidth: "none", marginInline: "calc(-1 * var(--static-space-24))", paddingInline: "var(--static-space-24)" }}
+        >
+          {(["all", ...bucketKeys] as RaceFilters["distance"][]).map((b) => (
+            <Button
+              key={b}
+              size="s"
+              rounded
+              role="radio"
+              aria-checked={filters.distance === b}
+              variant={filters.distance === b ? "primary" : "secondary"}
+              onClick={() => set({ distance: b })}
+              style={{ flexShrink: 0 }}
+            >
+              {b === "all" ? t.filters.anyDistance : t.buckets[b as (typeof bucketKeys)[number]].label}
+            </Button>
+          ))}
+        </Row>
+      </Column>
 
       <Column gap="16" id={FILTERS_ID}>
         {/* Desktop and tablet: every filter in view. */}
@@ -269,24 +327,6 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
           </Row>
         </Column>
 
-        {/* Phones: search and the view stay; the other filters open in a sheet. */}
-        <Column gap="12" hide s={{ hide: false }}>
-          <Row gap="8" vertical="center">
-            <Row flex={1} minWidth="0">
-              {search("phone")}
-            </Row>
-            <Button
-              size="s"
-              variant={activeFilters ? "primary" : "secondary"}
-              prefixIcon="filter"
-              onClick={() => setSheetOpen(true)}
-              aria-haspopup="dialog"
-            >
-              {activeFilters ? fill(t.filters.filtersCount, { n: activeFilters }) : t.filters.filters}
-            </Button>
-          </Row>
-          {viewControl(true)}
-        </Column>
 
         <Drawer
           open={sheetOpen}
@@ -317,8 +357,8 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
           </Column>
         </Drawer>
 
-        <Row gap="8" vertical="center" horizontal="between" wrap>
-          <Text textVariant="body-default-s" onBackground="neutral-weak" aria-live="polite">
+        <Row gap="8" vertical="center" horizontal="between">
+          <Text textVariant="body-default-s" onBackground="neutral-weak" aria-live="polite" style={{ minWidth: 0 }}>
             {shown.length === races.length
               ? fill(t.filters.showingAll, { n: races.length })
               : fill(t.filters.showing, { shown: shown.length, total: races.length })}
@@ -326,11 +366,17 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
               ? fill(t.filters.inMonth, { month: formatDate(lang, month, { month: "long", year: "numeric" }) })
               : ""}
           </Text>
-          {filtered && (
-            <Button size="s" variant="tertiary" prefixIcon="close" onClick={clearAll}>
-              {t.filters.clear}
-            </Button>
-          )}
+          <Row gap="8" vertical="center">
+            {filtered && (
+              <Button size="s" variant="tertiary" prefixIcon="close" onClick={clearAll}>
+                {t.filters.clear}
+              </Button>
+            )}
+            {/* Phones: the view switch sits beside the count, as icons. */}
+            <Row hide s={{ hide: false }}>
+              {viewControl(true)}
+            </Row>
+          </Row>
         </Row>
       </Column>
 

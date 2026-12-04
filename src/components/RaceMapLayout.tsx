@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Column, Heading, Icon, IconButton, Row, SmartLink, Tag, Text } from "@once-ui-system/core";
+import { Button, Column, Heading, Icon, IconButton, Row, SmartLink, Tag, Text, useLayout } from "@once-ui-system/core";
 import { LineChart } from "@once-ui-system/core/data";
 import { Map as TrailMap, MapMarker, MapMarkers, MapPin, MapRoute } from "@once-ui-system/core/map";
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -23,11 +23,15 @@ import { FuelPlan } from "./FuelPlan";
 import { BucketTag, ItraTag } from "./RaceTags";
 import { ReportError } from "./ReportError";
 import { StartsIn } from "./StartsIn";
+import { RaceSheet, SHEET_PEEK } from "./RaceSheet";
+import { showFullMap } from "../lib/full-map";
 import { ISLAND_HEIGHT, PANEL_WIDTH, PageCompleteness, RaceMapHeader, SaveShare } from "./RaceMapHeader";
 
 
 // The map takes the whole screen; the header floats over it as islands.
 const FULL_HEIGHT = "100dvh";
+// Phones: what the top bar and the tab bar's space leave.
+const PHONE_HEIGHT = "calc(100dvh - 149px)";
 // Panels start under the header islands: 16px gap, the island, 12px gap.
 const PANEL_TOP = `calc(${ISLAND_HEIGHT} + 1.75rem)`;
 
@@ -52,6 +56,11 @@ export function RaceMapLayout({
 }) {
   const { lang, t } = useI18n();
   const r = t.race;
+  // Phones get the pull-up sheet in place of the side panels. Before the width is known, render for wide screens.
+  const { width, maxWidth } = useLayout();
+  const phone = width > 0 && maxWidth("s");
+  // On phones the map fills the screen, so the footer steps aside.
+  useEffect(() => (phone ? showFullMap() : undefined), [phone]);
   const trackIndex = Math.max(
     0,
     race.distances.findIndex((d) => d.name && d.name === race.profile?.distance_name),
@@ -164,6 +173,179 @@ export function RaceMapLayout({
     return { label: next ? fill(t.raceMap.aidShort, { n: next.n }) : t.raceMap.toFinish, km: (next?.km ?? courseKm) - here };
   }, [hoverKm, points, courseKm, aid, t]);
 
+  // The race's parts, placed in the side panels on wide screens and in the pull-up sheet on phones.
+  // Distances double as the route picker.
+  const distancesBlock = (
+        <Column gap="8" padding="20" borderBottom>
+          <Text textVariant="label-default-s" onBackground="neutral-weak">
+            {t.raceMap.distances}
+          </Text>
+          <Column gap="8" role="radiogroup" aria-label={t.raceMap.distances}>
+            {race.distances.map((d, i) => {
+              const active = i === selected;
+              const withTrack = i === trackIndex && Boolean(route);
+              return (
+                <Row
+                  key={`${d.name}-${i}`}
+                  as="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => {
+                    setSelected(i);
+                    if (mapRef.current) frame(mapRef.current, i === trackIndex && route ? path : null, start);
+                  }}
+                  paddingX="12"
+                  paddingY="12"
+                  radius="m"
+                  gap="12"
+                  vertical="center"
+                  horizontal="between"
+                  border={active ? "brand-medium" : "neutral-alpha-weak"}
+                  background={active ? "brand-alpha-weak" : "transparent"}
+                  cursor="interactive"
+                  style={{ textAlign: "left", font: "inherit", color: "inherit" }}
+                >
+                  <Column gap="2">
+                    <Text textVariant="label-strong-m">{d.name ?? formatKm(d.distance_km, lang)}</Text>
+                    <Text textVariant="body-default-s" onBackground="neutral-weak">
+                      {formatKm(d.distance_km, lang)} · {formatGain(d.elevation_gain_m, lang)}
+                      {d.time_limit_hours ? ` · ${fill(r.cutoff, { n: formatNumber(d.time_limit_hours, lang, 1) })}` : ""}
+                    </Text>
+                  </Column>
+                  <Row gap="4" vertical="center">
+                    {withTrack && <Icon name="map" size="s" onBackground="brand-medium" aria-label={t.raceMap.track} />}
+                    <BucketTag bucket={bucketOf(d.distance_km)} />
+                  </Row>
+                </Row>
+              );
+            })}
+          </Column>
+          {!hasTrack && (
+            <Row gap="8" paddingTop="4">
+              <Icon name="info" size="s" onBackground="neutral-weak" />
+              <Text textVariant="body-default-s" onBackground="neutral-weak" wrap="pretty">
+                {t.raceMap.noTrackText}
+              </Text>
+            </Row>
+          )}
+          {distance?.aid_stations && distance.aid_stations.length > 0 && (
+            <Column gap="8">
+              <Text textVariant="body-default-s" onBackground="neutral-weak">
+                {fill(r.aid, { list: distance.aid_stations.map((a) => `${a.name} (km ${formatNumber(a.km, lang, 1)})`).join(", ") })}
+              </Text>
+              {sampleAid && (
+                <Row gap="8" vertical="center">
+                  <Tag size="s" tone="warning" label={t.raceMap.sample} />
+                  <Text textVariant="body-default-xs" onBackground="neutral-weak" wrap="pretty">
+                    {t.raceMap.sampleText}
+                  </Text>
+                </Row>
+              )}
+            </Column>
+          )}
+        </Column>
+  );
+  const seriesBlock = (race.series ?? []).length > 0 && (
+          <Column gap="8" padding="20" borderBottom>
+            <Text textVariant="label-default-s" onBackground="neutral-weak">
+              {r.partOfSeries}
+            </Text>
+            {(race.series ?? []).map((s) => (
+              <SmartLink key={s.slug} href={localePath(lang, `/series/${s.slug}`)} suffixIcon="chevronRight">
+                {seriesName(s.title).short}
+              </SmartLink>
+            ))}
+          </Column>
+        );
+  const descriptionBlock = race.description && (
+          <Column padding="20" borderBottom>
+            <Text textVariant="body-default-s" onBackground="neutral-medium" wrap="pretty">
+              {race.description}
+            </Text>
+          </Column>
+        );
+  const actionsBlock = (
+        <Row padding="20" gap="8" wrap>
+          <Button variant="secondary" size="s" prefixIcon="map" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
+            {r.directions}
+          </Button>
+          <Button variant="secondary" size="s" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
+            {r.addToCalendar}
+          </Button>
+          <ReportError slug={race.slug} raceName={race.name} />
+        </Row>
+  );
+  const sameMonthBlock = sameMonth.length > 0 && (
+            <Column gap="12" background="surface" border radius="l" padding="16">
+              <Text textVariant="label-default-s" onBackground="neutral-weak">
+                {t.raceMap.alsoThisMonth}
+              </Text>
+              <Column gap="4">
+                {sameMonth.slice(0, 4).map((other) => (
+                  <SmartLink
+                    key={other.id}
+                    href={localePath(lang, `/races/${other.slug}`)}
+                    unstyled
+                    fillWidth
+                    style={{ textDecoration: "none" }}
+                  >
+                    <Row fillWidth gap="12" vertical="center" paddingY="8">
+                      <Text textVariant="label-strong-s" onBackground="brand-weak" style={{ width: "6.5rem", flexShrink: 0 }}>
+                        {formatDates(other, lang)}
+                      </Text>
+                      <Column flex={1} minWidth="0" gap="2">
+                        <Text textVariant="label-strong-s" onBackground="neutral-strong" truncate>
+                          {other.name}
+                        </Text>
+                        <Text textVariant="body-default-xs" onBackground="neutral-weak" truncate>
+                          {[place(other, lang), formatKm(other.distances[0]?.distance_km, lang)].filter(Boolean).join(" · ")}
+                        </Text>
+                      </Column>
+                      <Icon name="chevronRight" size="xs" onBackground="neutral-weak" />
+                    </Row>
+                  </SmartLink>
+                ))}
+              </Column>
+            </Column>
+          );
+
+  const profileChart = hasTrack && points && race.profile ? (
+    <Profile
+              points={points}
+              profile={race.profile}
+              onHover={setHoverKm}
+              band={(pinned ?? (hoverSection ? sectionShown : undefined)) ?? (climbShown ? { from: climbShown.from, to: climbShown.to } : undefined)}
+              marks={
+                climbShown
+                  ? [
+                      { x: climbShown.startKm, label: fill(t.raceMap.climbShort, { n: climbShown.n }), tone: "info" as const },
+                      { x: climbShown.endKm, label: t.raceMap.climbTop, tone: "info" as const },
+                    ]
+                  : aid.map((a) => ({ x: a.chartKm, label: String(a.n) }))
+              }
+            />
+  ) : null;
+
+  const linkButtons = (
+    <>
+        {race.registration_url && (
+          <Button size="s" suffixIcon="arrowUpRight" href={race.registration_url}>
+            {r.register}
+          </Button>
+        )}
+        {race.website && (
+          <Button size="s" variant="secondary" suffixIcon="arrowUpRight" href={race.website}>
+            {r.website}
+          </Button>
+        )}
+        {race.itra_url && (
+          <Button size="s" variant="tertiary" suffixIcon="arrowUpRight" href={race.itra_url}>
+            ITRA
+          </Button>
+        )}
+    </>
+  );
+
   // The race at a glance: in the left panel on wide screens, above the map on phones.
   const summary = (
     <Column gap="16" padding="20" borderBottom>
@@ -183,21 +365,7 @@ export function RaceMapLayout({
         {race.itra_points ? <ItraTag points={race.itra_points} /> : null}
       </Row>
       <Row gap="8" wrap>
-        {race.registration_url && (
-          <Button size="s" suffixIcon="arrowUpRight" href={race.registration_url}>
-            {r.register}
-          </Button>
-        )}
-        {race.website && (
-          <Button size="s" variant="secondary" suffixIcon="arrowUpRight" href={race.website}>
-            {r.website}
-          </Button>
-        )}
-        {race.itra_url && (
-          <Button size="s" variant="tertiary" suffixIcon="arrowUpRight" href={race.itra_url}>
-            ITRA
-          </Button>
-        )}
+        {linkButtons}
         <Row flex={1} horizontal="end">
           <SaveShare race={race} />
         </Row>
@@ -209,18 +377,16 @@ export function RaceMapLayout({
   );
 
   return (
-    <Column fillWidth position="relative" height={FULL_HEIGHT} s={{ height: "fit" }}>
+    // Phones: the map fills the screen between the top bar and the tab bar, under the pull-up sheet.
+    <Column fillWidth position="relative" height={FULL_HEIGHT} s={{ height: PHONE_HEIGHT }}>
       {/* Wide screens: the header floats over the map, lined up with the panels. Phones keep the bar. */}
       <Row hide={false} s={{ hide: true }}>
         <Suspense>
           <RaceMapHeader race={race} />
         </Suspense>
       </Row>
-      <Column hide s={{ hide: false }}>
-        {summary}
-      </Column>
       {/* The course, full-bleed. */}
-      <Column position="absolute" top="0" left="0" fill s={{ position: "relative", height: "50dvh" }}>
+      <Column position="absolute" top="0" left="0" fill>
         <TrailMap
           fill
           radius="none"
@@ -414,7 +580,7 @@ export function RaceMapLayout({
           shadow="l"
           style={{ marginLeft: `calc(${PANEL_WIDTH} + 1rem)`, marginRight: `calc(${PANEL_WIDTH} + 1rem)` }}
           m={{ style: { marginLeft: `calc(${PANEL_WIDTH} + 1rem)`, marginRight: 0 } }}
-          s={{ position: "relative", style: { margin: 0 } }}
+          s={{ hide: true }}
         >
           <Row paddingX="16" paddingY="8" gap="20" vertical="center" horizontal="between" wrap>
             <Row gap="20" vertical="center" wrap>
@@ -452,167 +618,107 @@ export function RaceMapLayout({
               onClick={() => setProfileOpen((o) => !o)}
             />
           </Row>
-          {profileOpen && <Profile
-              points={points}
-              profile={race.profile}
-              onHover={setHoverKm}
-              band={(pinned ?? (hoverSection ? sectionShown : undefined)) ?? (climbShown ? { from: climbShown.from, to: climbShown.to } : undefined)}
-              marks={
-                climbShown
-                  ? [
-                      { x: climbShown.startKm, label: fill(t.raceMap.climbShort, { n: climbShown.n }), tone: "info" as const },
-                      { x: climbShown.endKm, label: t.raceMap.climbTop, tone: "info" as const },
-                    ]
-                  : aid.map((a) => ({ x: a.chartKm, label: String(a.n) }))
-              }
-            />}
+          {profileOpen && profileChart}
         </Column>
+      )}
+
+      {phone && (
+        <RaceSheet
+          header={
+            <Column paddingX="16" paddingBottom="12" gap="4">
+              <Heading as="h1" textVariant="heading-strong-l" wrap="balance">
+                {race.name}
+              </Heading>
+              <Row gap="8" vertical="center" horizontal="between">
+                <Text textVariant="body-default-s" onBackground="neutral-weak" truncate>
+                  {formatDates(race, lang)} · {place(race, lang)}
+                </Text>
+                <SaveShare race={race} />
+              </Row>
+            </Column>
+          }
+          tabs={[
+            {
+              value: "course",
+              label: t.raceMap.tabCourse,
+              content: (
+                <Column>
+                  {profileChart && race.profile && (
+                    <Column gap="8" paddingTop="12" paddingX="8" borderBottom>
+                      <Row paddingX="8" gap="20" wrap>
+                        <Stat label={t.profile.track} value={formatKm(race.profile.distance_km, lang)} />
+                        <Stat label={t.profile.climb} value={`+${formatNumber(race.profile.elevation_gain_m, lang)} m`} />
+                        {hoverKm == null ? (
+                          <Stat label={t.profile.highest} value={`${formatNumber(race.profile.max_m, lang)} m`} />
+                        ) : (
+                          <Stat label="km" value={formatNumber(hoverKm, lang, 1)} />
+                        )}
+                      </Row>
+                      <Row paddingX="8" gap="12">
+                        <Legend solid="brand-strong" label={t.raceMap.legendClimb} />
+                        <Legend solid="danger-strong" label={t.raceMap.legendSteep} />
+                      </Row>
+                      {profileChart}
+                    </Column>
+                  )}
+                  {distancesBlock}
+                </Column>
+              ),
+            },
+            {
+              value: "fuel",
+              label: t.raceMap.tabFuel,
+              content: (
+                <Column padding="16">
+                  <FuelPlan race={race} titleVariant="heading-strong-s" />
+                </Column>
+              ),
+            },
+            {
+              value: "info",
+              label: t.raceMap.tabInfo,
+              content: (
+                <Column>
+                  <Column gap="12" padding="20" borderBottom>
+                    <Row gap="8" wrap vertical="center">
+                      <StartsIn date={race.date_start} />
+                      {race.itra_points ? <ItraTag points={race.itra_points} /> : null}
+                    </Row>
+                    <Row gap="8" wrap>
+                      {linkButtons}
+                    </Row>
+                  </Column>
+                  {seriesBlock}
+                  {descriptionBlock}
+                  {actionsBlock}
+                  {sameMonthBlock && <Column paddingX="16" paddingBottom="16">{sameMonthBlock}</Column>}
+                  <Suspense>
+                    <Column paddingX="16" paddingBottom="16">
+                      <PageCompleteness race={race} sampleAid={sampleAid} />
+                    </Column>
+                  </Suspense>
+                </Column>
+              ),
+            },
+          ]}
+        />
       )}
 
       {/* Left: the race. */}
       <Panel side="left">
-        {/* Phones show this above the map instead. */}
-        <Column s={{ hide: true }}>{summary}</Column>
+        {summary}
 
-        {/* Distances double as the route picker. */}
-        <Column gap="8" padding="20" borderBottom>
-          <Text textVariant="label-default-s" onBackground="neutral-weak">
-            {t.raceMap.distances}
-          </Text>
-          <Column gap="8" role="radiogroup" aria-label={t.raceMap.distances}>
-            {race.distances.map((d, i) => {
-              const active = i === selected;
-              const withTrack = i === trackIndex && Boolean(route);
-              return (
-                <Row
-                  key={`${d.name}-${i}`}
-                  as="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => {
-                    setSelected(i);
-                    if (mapRef.current) frame(mapRef.current, i === trackIndex && route ? path : null, start);
-                  }}
-                  paddingX="12"
-                  paddingY="12"
-                  radius="m"
-                  gap="12"
-                  vertical="center"
-                  horizontal="between"
-                  border={active ? "brand-medium" : "neutral-alpha-weak"}
-                  background={active ? "brand-alpha-weak" : "transparent"}
-                  cursor="interactive"
-                  style={{ textAlign: "left", font: "inherit", color: "inherit" }}
-                >
-                  <Column gap="2">
-                    <Text textVariant="label-strong-m">{d.name ?? formatKm(d.distance_km, lang)}</Text>
-                    <Text textVariant="body-default-s" onBackground="neutral-weak">
-                      {formatKm(d.distance_km, lang)} · {formatGain(d.elevation_gain_m, lang)}
-                      {d.time_limit_hours ? ` · ${fill(r.cutoff, { n: formatNumber(d.time_limit_hours, lang, 1) })}` : ""}
-                    </Text>
-                  </Column>
-                  <Row gap="4" vertical="center">
-                    {withTrack && <Icon name="map" size="s" onBackground="brand-medium" aria-label={t.raceMap.track} />}
-                    <BucketTag bucket={bucketOf(d.distance_km)} />
-                  </Row>
-                </Row>
-              );
-            })}
-          </Column>
-          {!hasTrack && (
-            <Row gap="8" paddingTop="4">
-              <Icon name="info" size="s" onBackground="neutral-weak" />
-              <Text textVariant="body-default-s" onBackground="neutral-weak" wrap="pretty">
-                {t.raceMap.noTrackText}
-              </Text>
-            </Row>
-          )}
-          {distance?.aid_stations && distance.aid_stations.length > 0 && (
-            <Column gap="8">
-              <Text textVariant="body-default-s" onBackground="neutral-weak">
-                {fill(r.aid, { list: distance.aid_stations.map((a) => `${a.name} (km ${formatNumber(a.km, lang, 1)})`).join(", ") })}
-              </Text>
-              {sampleAid && (
-                <Row gap="8" vertical="center">
-                  <Tag size="s" tone="warning" label={t.raceMap.sample} />
-                  <Text textVariant="body-default-xs" onBackground="neutral-weak" wrap="pretty">
-                    {t.raceMap.sampleText}
-                  </Text>
-                </Row>
-              )}
-            </Column>
-          )}
-        </Column>
-
-        {(race.series ?? []).length > 0 && (
-          <Column gap="8" padding="20" borderBottom>
-            <Text textVariant="label-default-s" onBackground="neutral-weak">
-              {r.partOfSeries}
-            </Text>
-            {(race.series ?? []).map((s) => (
-              <SmartLink key={s.slug} href={localePath(lang, `/series/${s.slug}`)} suffixIcon="chevronRight">
-                {seriesName(s.title).short}
-              </SmartLink>
-            ))}
-          </Column>
-        )}
-
-        {race.description && (
-          <Column padding="20" borderBottom>
-            <Text textVariant="body-default-s" onBackground="neutral-medium" wrap="pretty">
-              {race.description}
-            </Text>
-          </Column>
-        )}
-
-        <Row padding="20" gap="8" wrap>
-          <Button variant="secondary" size="s" prefixIcon="map" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
-            {r.directions}
-          </Button>
-          <Button variant="secondary" size="s" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
-            {r.addToCalendar}
-          </Button>
-          <ReportError slug={race.slug} raceName={race.name} />
-        </Row>
+        {distancesBlock}
+        {seriesBlock}
+        {descriptionBlock}
+        {actionsBlock}
       </Panel>
 
       {/* Right: planning. */}
       <Panel side="right" bare>
         <Column gap="16">
-          <FuelPlan race={race} titleVariant="heading-strong-s" />
-          {sameMonth.length > 0 && (
-            <Column gap="12" background="surface" border radius="l" padding="16">
-              <Text textVariant="label-default-s" onBackground="neutral-weak">
-                {t.raceMap.alsoThisMonth}
-              </Text>
-              <Column gap="4">
-                {sameMonth.slice(0, 4).map((other) => (
-                  <SmartLink
-                    key={other.id}
-                    href={localePath(lang, `/races/${other.slug}`)}
-                    unstyled
-                    fillWidth
-                    style={{ textDecoration: "none" }}
-                  >
-                    <Row fillWidth gap="12" vertical="center" paddingY="8">
-                      <Text textVariant="label-strong-s" onBackground="brand-weak" style={{ width: "6.5rem", flexShrink: 0 }}>
-                        {formatDates(other, lang)}
-                      </Text>
-                      <Column flex={1} minWidth="0" gap="2">
-                        <Text textVariant="label-strong-s" onBackground="neutral-strong" truncate>
-                          {other.name}
-                        </Text>
-                        <Text textVariant="body-default-xs" onBackground="neutral-weak" truncate>
-                          {[place(other, lang), formatKm(other.distances[0]?.distance_km, lang)].filter(Boolean).join(" · ")}
-                        </Text>
-                      </Column>
-                      <Icon name="chevronRight" size="xs" onBackground="neutral-weak" />
-                    </Row>
-                  </SmartLink>
-                ))}
-              </Column>
-            </Column>
-          )}
+          {!phone && <FuelPlan race={race} titleVariant="heading-strong-s" />}
+          {sameMonthBlock}
         </Column>
       </Panel>
 
@@ -636,7 +742,11 @@ function frame(map: MapLibreMap, path: [number, number][] | null, start?: [numbe
     ],
     {
       // Room for the panels (22rem plus gaps) and the elevation strip.
-      padding: wide ? { left: 400, right: 400, top: 110, bottom: 260 } : { top: 48, bottom: 48, left: 64, right: 64 },
+      padding: wide
+        ? { left: 400, right: 400, top: 110, bottom: 260 }
+        : window.innerWidth <= 768
+          ? { top: 48, bottom: SHEET_PEEK + 24, left: 48, right: 48 }
+          : { top: 48, bottom: 48, left: 64, right: 64 },
       duration: 0,
     },
   );
@@ -658,7 +768,8 @@ function Panel({ side, bare, children }: { side: "left" | "right"; bare?: boolea
       style={{ top: PANEL_TOP }}
       scrollbar="minimal"
       m={side === "right" ? { hide: true } : undefined}
-      s={{ position: "relative", top: undefined, bottom: undefined, left: undefined, right: undefined, width: "100%", radius: undefined, shadow: undefined, hide: false, padding: bare ? "16" : undefined, style: { top: "auto" } }}
+      // Phones get the sheet instead.
+      s={{ hide: true }}
     >
       {children}
     </Column>

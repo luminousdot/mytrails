@@ -510,6 +510,12 @@ export const sr: Dictionary = {
     },
   },
   raceMap: {
+    sheet: "Detalji trke",
+    sheetOpen: "Prikaži više",
+    sheetClose: "Prikaži mapu",
+    tabCourse: "Staza",
+    tabFuel: "Ishrana",
+    tabInfo: "Info",
     distances: "Staze",
     track: "Staza na mapi",
     noTrack: "Još nema staze",
