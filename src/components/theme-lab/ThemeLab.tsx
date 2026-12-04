@@ -126,7 +126,18 @@ const quiet = (name: string, seed: string): Preset => ({
   fonts: "live",
   page: CHALK,
 });
-const BUILT_IN: Preset[] = [quiet("Olive", "#6F7046"), quiet("Sage", "#9BAA8E"), quiet("Sand", "#CDBF9F")];
+const BUILT_IN: Preset[] = [
+  quiet("Olive", "#6F7046"),
+  quiet("Sage", "#9BAA8E"),
+  quiet("Sand", "#CDBF9F"),
+  // Pure ink on paper, like a race map: no accent at all, colour comes from photos and routes.
+  {
+    name: "Black & chalk",
+    value: { ...CURRENT, brand: "custom", brandSeed: "#1A1917", accent: "custom", accentSeed: "#1A1917", neutral: "custom", neutralSeed: "#8A8780" },
+    fonts: "live",
+    page: { light: "#F4F1EA", dark: "#111111" },
+  },
+];
 
 /** Presets live in this browser's localStorage; read through a tiny external store so SSR sees none. */
 const presetStore = {
@@ -523,6 +534,8 @@ export function ThemeLab({
               radius="xl"
               border
               background="page"
+              // StyleScope doesn't scope the page colour, so set it here for the preset's paper and night.
+              style={{ "--page-background": page[theme] } as React.CSSProperties}
             >
               <PageBackground effects={fx} />
               <Column gap="24" padding="24" style={{ zIndex: 1 }}>
