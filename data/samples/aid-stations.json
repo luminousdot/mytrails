@@ -1,0 +1,23 @@
+{
+  "_note": "Made-up aid stations for the race map mock. Not real race data; the page labels them as a sample.",
+  "itra-126695": {
+    "Mastodont trail": [
+      {
+        "name": "Vinska Gora",
+        "km": 8.5
+      },
+      {
+        "name": "Lopatnik",
+        "km": 17
+      },
+      {
+        "name": "Globoko",
+        "km": 24.5
+      },
+      {
+        "name": "Paka",
+        "km": 31
+      }
+    ]
+  }
+}

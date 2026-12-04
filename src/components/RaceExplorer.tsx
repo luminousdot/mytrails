@@ -12,18 +12,23 @@ import {
   SegmentedControl,
   Select,
   Text,
+  Tooltip,
 } from "@once-ui-system/core";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { buckets, matches, seriesName, toDate } from "../lib/race-utils";
-import type { DistanceBucket, Race, RaceFilters, RaceSeries } from "../lib/types";
+import { fill, plural } from "../i18n";
+import { useI18n } from "../i18n/I18nProvider";
+import { bucketKeys, countryName, formatDate, matches, seriesName, toDate } from "../lib/race-utils";
+import type { Race, RaceFilters, RaceSeries } from "../lib/types";
 import { RaceAgenda } from "./RaceAgenda";
 import { RaceCards } from "./RaceCards";
 import { RaceList } from "./RaceList";
 import { RaceMap } from "./RaceMap";
 import { SeasonStrip } from "./SeasonStrip";
+import { FILTERS_ID } from "./HeaderSearch";
+import { Summi } from "./Summi";
 
-type View = "list" | "cards" | "map" | "calendar";
+export type View = "list" | "cards" | "map" | "calendar";
 
 // Races-per-month strip, hidden for now; flip to bring it back.
 const SHOW_SEASON_STRIP = false;
@@ -48,7 +53,7 @@ function subscribeView(onChange: () => void) {
   return () => window.removeEventListener(VIEW_KEY, onChange);
 }
 
-function saveView(view: View) {
+export function saveView(view: View) {
   memoryView = view;
   try {
     sessionStorage.setItem(VIEW_KEY, view);
@@ -58,36 +63,51 @@ function saveView(view: View) {
 
 const defaultFilters: RaceFilters = { country: "all", series: "all", distance: "all", itraOnly: false, search: "" };
 
-const monthName = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
+type ExplorerProps = { races: Race[]; series: RaceSeries[] };
 
-export function RaceExplorer({
-  races,
-  series,
-}: {
-  races: Race[];
-  series: RaceSeries[];
-}) {
-  const view = useSyncExternalStore(subscribeView, readView, () => "list" as View);
-  // A race page links here with ?series=wst to show that series.
-  const seriesParam = useSearchParams().get("series");
-  const [filters, setFilters] = useState<RaceFilters>(() => ({
+/**
+ * Filters can arrive in the address: a race page links with ?series=wst, and
+ * Ask Summi with ?country=, ?distance=, ?itra=1 and ?month=2027-04. A new address
+ * starts the explorer over from it.
+ */
+export function RaceExplorer(props: ExplorerProps) {
+  const params = useSearchParams();
+  return <Explorer key={params.toString()} params={params} {...props} />;
+}
+
+function filtersFrom(params: URLSearchParams, races: Race[], series: RaceSeries[]): RaceFilters {
+  const get = (k: string) => params.get(k) ?? "";
+  const distance = get("distance") as RaceFilters["distance"];
+  return {
     ...defaultFilters,
-    series: series.some((s) => s.slug === seriesParam) ? (seriesParam as string) : "all",
-  }));
+    series: series.some((s) => s.slug === get("series")) ? get("series") : "all",
+    country: races.some((r) => r.country === get("country")) ? get("country") : "all",
+    distance: (bucketKeys as string[]).includes(distance) ? distance : "all",
+    itraOnly: get("itra") === "1",
+  };
+}
+
+function Explorer({ races, series, params }: ExplorerProps & { params: URLSearchParams }) {
+  const { lang, t } = useI18n();
+  const view = useSyncExternalStore(subscribeView, readView, () => "list" as View);
+  const [filters, setFilters] = useState<RaceFilters>(() => filtersFrom(params, races, series));
+  // ?month=2027-04 narrows to that month.
+  const monthParam = /^(\d{4})-(\d{2})$/.exec(params.get("month") ?? "");
   const [month, setMonth] = useState<Date>(() => {
+    if (monthParam) return new Date(Number(monthParam[1]), Number(monthParam[2]) - 1, 1);
     const first = races[0] ? toDate(races[0].date_start) : new Date();
     return new Date(first.getFullYear(), first.getMonth(), 1);
   });
   // A month picked in the season strip narrows the list, cards and map; the calendar just shows it.
-  const [monthOnly, setMonthOnly] = useState(false);
+  const [monthOnly, setMonthOnly] = useState(Boolean(monthParam));
 
 
   const countries = useMemo(
     () =>
       [...new Set(races.map((r) => r.country))]
-        .sort()
-        .map((c) => ({ value: c, label: `${c} (${races.filter((r) => r.country === c).length})` })),
-    [races],
+        .map((c) => ({ value: c, label: `${countryName(c, lang)} (${races.filter((r) => r.country === c).length})` }))
+        .sort((a, b) => a.label.localeCompare(b.label, lang)),
+    [races, lang],
   );
   const matching = useMemo(() => races.filter((r) => matches(r, filters)), [races, filters]);
   const shown = useMemo(() => {
@@ -113,7 +133,7 @@ export function RaceExplorer({
     <Input
       id={`race-search-${where}`}
       size="xxs"
-      label="Search races, towns, countries"
+      label={t.filters.search}
       prefix={<Icon name="search" size="s" onBackground="neutral-weak" />}
       value={filters.search}
       onValueChange={(v) => set({ search: v })}
@@ -123,22 +143,22 @@ export function RaceExplorer({
     <Select
       id={`race-country-${where}`}
       size={where === "sheet" ? "s" : "xxs"}
-      label="Country"
+      label={t.filters.country}
       searchable
       value={filters.country}
       onValueChange={(v) => set({ country: v as string })}
-      options={[{ value: "all", label: "All countries" }, ...countries]}
+      options={[{ value: "all", label: t.filters.allCountries }, ...countries]}
     />
   );
   const seriesSelect = (where: Place) => (
     <Select
       id={`race-series-${where}`}
       size={where === "sheet" ? "s" : "xxs"}
-      label="Series"
+      label={t.filters.series}
       value={filters.series}
       onValueChange={(v) => set({ series: v as string })}
       options={[
-        { value: "all", label: "All series" },
+        { value: "all", label: t.filters.allSeries },
         ...series.map((s) => ({
           value: s.slug,
           label: seriesName(s.title).short,
@@ -148,43 +168,50 @@ export function RaceExplorer({
     />
   );
   const itraCheckbox = (where: Place) => (
-    <Checkbox
-      id={`race-itra-${where}`}
-      label="ITRA points only"
-      checked={filters.itraOnly}
-      onCheckedChange={(checked) => set({ itraOnly: checked })}
-    />
+    <Row gap="4" vertical="center">
+      <Checkbox
+        id={`race-itra-${where}`}
+        label={t.filters.itraOnly}
+        checked={filters.itraOnly}
+        onCheckedChange={(checked) => set({ itraOnly: checked })}
+      />
+      <Tooltip content={t.hints.itra} size="xs" />
+    </Row>
   );
-  const distanceControl = (fill: boolean) => (
+  const distanceControl = (wide: boolean) => (
     <SegmentedControl
-      fillWidth={fill}
+      fillWidth={wide}
+      // Without the sliding indicator, the selected option shows its own brand tone.
+      sliding={false}
       semantics="radio"
-      aria-label="Distance"
+      aria-label={t.filters.distance}
       value={filters.distance}
       onValueChange={(v) => set({ distance: v as RaceFilters["distance"] })}
       buttons={[
-        { value: "all", label: fill ? "Any" : "Any distance" },
-        ...(Object.keys(buckets) as DistanceBucket[]).map((b) => ({
+        { value: "all", label: wide ? t.filters.any : t.filters.anyDistance, tone: "brand" as const },
+        ...bucketKeys.map((b) => ({
+          tone: "brand" as const,
           value: b,
-          label: buckets[b].label,
-          tooltip: buckets[b].range,
+          label: t.buckets[b].label,
+          tooltip: t.buckets[b].range,
         })),
       ]}
     />
   );
-  const viewControl = (fill: boolean) => (
+  const viewControl = (wide: boolean) => (
     <SegmentedControl
       // The saved view is only known after hydration; remount so the indicator follows it.
       key={`view-${view}`}
-      fillWidth={fill}
-      aria-label="View"
+      fillWidth={wide}
+      sliding={false}
+      aria-label={t.filters.view}
       value={view}
       onValueChange={(v) => saveView(v as View)}
       buttons={[
-        { value: "list", label: "List", prefixIcon: "list" },
-        { value: "cards", label: "Cards", prefixIcon: "grid" },
-        { value: "map", label: "Map", prefixIcon: "map" },
-        { value: "calendar", label: "Calendar", prefixIcon: "calendar" },
+        { tone: "brand" as const, value: "list", label: t.filters.list, prefixIcon: "list" },
+        { tone: "brand" as const, value: "cards", label: t.filters.cards, prefixIcon: "grid" },
+        { tone: "brand" as const, value: "map", label: t.filters.map, prefixIcon: "map" },
+        { tone: "brand" as const, value: "calendar", label: t.filters.calendar, prefixIcon: "calendar" },
       ]}
     />
   );
@@ -209,7 +236,7 @@ export function RaceExplorer({
         />
       )}
 
-      <Column gap="16">
+      <Column gap="16" id={FILTERS_ID}>
         {/* Desktop and tablet: every filter in view. */}
         <Column gap="16" s={{ hide: true }}>
           <Row gap="12" vertical="center" wrap>
@@ -239,7 +266,7 @@ export function RaceExplorer({
               onClick={() => setSheetOpen(true)}
               aria-haspopup="dialog"
             >
-              {activeFilters ? `Filters · ${activeFilters}` : "Filters"}
+              {activeFilters ? fill(t.filters.filtersCount, { n: activeFilters }) : t.filters.filters}
             </Button>
           </Row>
           {viewControl(true)}
@@ -249,14 +276,14 @@ export function RaceExplorer({
           open={sheetOpen}
           onClose={() => setSheetOpen(false)}
           side="bottom"
-          title="Filters"
+          title={t.filters.filters}
           footer={
             <Row gap="8" fillWidth horizontal="between">
               <Button variant="tertiary" onClick={clearAll} disabled={!filtered}>
-                Clear all
+                {t.filters.clearAll}
               </Button>
               <Button onClick={() => setSheetOpen(false)}>
-                {shown.length === 1 ? "Show 1 race" : `Show ${shown.length} races`}
+                {plural(lang, shown.length, t.filters.show)}
               </Button>
             </Row>
           }
@@ -266,7 +293,7 @@ export function RaceExplorer({
             {series.length > 0 && seriesSelect("sheet")}
             <Column gap="8">
               <Text textVariant="label-default-s" onBackground="neutral-weak">
-                Distance
+                {t.filters.distance}
               </Text>
               {distanceControl(true)}
             </Column>
@@ -277,13 +304,15 @@ export function RaceExplorer({
         <Row gap="8" vertical="center" horizontal="between" wrap>
           <Text textVariant="body-default-s" onBackground="neutral-weak" aria-live="polite">
             {shown.length === races.length
-              ? `Showing all ${races.length} races`
-              : `Showing ${shown.length} of ${races.length} races`}
-            {monthOnly && view !== "calendar" ? ` in ${monthName.format(month)}` : ""}
+              ? fill(t.filters.showingAll, { n: races.length })
+              : fill(t.filters.showing, { shown: shown.length, total: races.length })}
+            {monthOnly && view !== "calendar"
+              ? fill(t.filters.inMonth, { month: formatDate(lang, month, { month: "long", year: "numeric" }) })
+              : ""}
           </Text>
           {filtered && (
             <Button size="s" variant="tertiary" prefixIcon="close" onClick={clearAll}>
-              Clear filters
+              {t.filters.clear}
             </Button>
           )}
         </Row>
@@ -292,12 +321,12 @@ export function RaceExplorer({
       {shown.length === 0 ? (
         <Column background="surface" border radius="l" padding="40">
           <EmptyState
-            icon="search"
-            title="No races match these filters"
-            description="Try another country or distance, or clear the filters to see the whole season."
+            visual={<Summi size="l" mood="confused" />}
+            title={t.filters.emptyTitle}
+            description={t.filters.emptyText}
             action={
               <Button variant="secondary" onClick={clearAll}>
-                Show all races
+                {t.filters.showAllRaces}
               </Button>
             }
           />

@@ -1,5 +1,4 @@
 import { Column, Media, Row, Text } from "@once-ui-system/core";
-import { buckets, raceBucket } from "../lib/race-utils";
 import type { Race } from "../lib/types";
 
 // A static map from raster tiles, not a live Map: dozens of cards would each
@@ -23,7 +22,6 @@ export function MapCover({ race }: { race: Race }) {
   // Where the race sits inside the mosaic; the mosaic is shifted so that point is the cover's centre.
   const offsetX = x - tx0 * TILE;
   const offsetY = y - ty0 * TILE;
-  const tone = buckets[raceBucket(race)].tone;
 
   const tiles = Array.from({ length: COLS * ROWS }, (_, i) => {
     const tx = (((tx0 + (i % COLS)) % n) + n) % n;
@@ -51,7 +49,8 @@ export function MapCover({ race }: { race: Race }) {
             width: COLS * TILE,
             height: ROWS * TILE,
             flexWrap: "wrap",
-            transform: `translate(calc(50cqw - ${offsetX}px), calc(50cqh - ${offsetY}px))`,
+            // Rounded so the server and the browser print the same number (no hydration mismatch).
+            transform: `translate(calc(50cqw - ${offsetX.toFixed(1)}px), calc(50cqh - ${offsetY.toFixed(1)}px))`,
           }}
         >
           {tiles.map((t) => (
@@ -66,16 +65,19 @@ export function MapCover({ race }: { race: Race }) {
           ))}
         </Row>
       ))}
+      {/* The start, marked with the brand mark: a branded placeholder for a race with no photo. */}
       <Row position="absolute" top="0" left="0" fill center pointerEvents="none">
-        <Row
-          width="16px"
-          height="16px"
-          radius="full"
-          solid={`${tone}-strong`}
-          border="surface"
-          borderWidth={2}
-          shadow="m"
-        />
+        {(["light", "dark"] as const).map((scheme) => (
+          <Media
+            key={scheme}
+            showIn={scheme}
+            src={`/brand/mark-compact-${scheme}.svg`}
+            alt=""
+            aspectRatio="1 / 1"
+            unoptimized
+            style={{ width: 32, height: 32 }}
+          />
+        ))}
       </Row>
       <Row position="absolute" bottom="0" right="0" paddingX="8" paddingY="4" background="page" topLeftRadius="s">
         <Text textVariant="label-default-xs" onBackground="neutral-weak">

@@ -1,9 +1,10 @@
 import "server-only";
 
+import { cacheTag } from "next/cache";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseGpx } from "./gpx";
-import type { RaceDraft, Submission, SubmissionStatus } from "./organizer-types";
+import type { DataReport, RaceDraft, Submission, SubmissionStatus } from "./organizer-types";
 import type { Race } from "./types";
 
 // The only code that touches organiser storage. Today: JSON files in
@@ -14,6 +15,7 @@ import type { Race } from "./types";
 const DIR = path.join(process.cwd(), "data", "organizer");
 const SUBMISSIONS = path.join(DIR, "submissions.json");
 const PUBLISHED = path.join(DIR, "published.json");
+const REPORTS = path.join(DIR, "reports.json");
 const UPLOADS = path.join(process.cwd(), "public", "uploads");
 // Kept apart from data/profiles so a claim never rewrites the demo dataset.
 export const ORGANIZER_PROFILES = path.join(DIR, "profiles");
@@ -60,7 +62,7 @@ export async function storeUpload(id: string, file: File, name: string): Promise
 }
 
 export async function newSubmissionId(): Promise<string> {
-  const existing = new Set((await listSubmissions()).map((s) => s.id));
+  const existing = new Set((await readJson<Submission[]>(SUBMISSIONS, [])).map((s) => s.id));
   let id = reference();
   while (existing.has(id)) id = reference();
   return id;
@@ -73,7 +75,14 @@ export async function createSubmission(submission: Submission): Promise<Submissi
   return submission;
 }
 
+// Cached so pages can prerender; the server actions expire these tags on every write.
+export const SUBMISSIONS_TAG = "organizer-submissions";
+export const PUBLISHED_TAG = "organizer-published";
+export const REPORTS_TAG = "data-reports";
+
 export async function listSubmissions(status?: SubmissionStatus): Promise<Submission[]> {
+  "use cache";
+  cacheTag(SUBMISSIONS_TAG);
   const all = await readJson<Submission[]>(SUBMISSIONS, []);
   return all
     .filter((s) => !status || s.status === status)
@@ -86,6 +95,8 @@ export async function getSubmission(id: string): Promise<Submission | null> {
 
 /** Races organisers published, keyed by race id; they override the demo data. */
 export async function getPublished(): Promise<Race[]> {
+  "use cache";
+  cacheTag(PUBLISHED_TAG);
   return readJson<Race[]>(PUBLISHED, []);
 }
 
@@ -177,7 +188,7 @@ export async function reviewSubmission(
   if (!s) throw new Error(`No submission ${id}`);
 
   if (decision === "approved") {
-    const published = await getPublished();
+    const published = await readJson<Race[]>(PUBLISHED, []);
     const existing = s.claim ? (published.find((r) => r.id === s.claim?.raceId) ?? (await findListed(s.claim.raceId))) : undefined;
     const race = await toRace(s, existing);
     const taken = new Set(published.filter((r) => r.id !== race.id).map((r) => r.slug));
@@ -191,4 +202,38 @@ export async function reviewSubmission(
   s.review_note = note || undefined;
   await writeJson(SUBMISSIONS, all);
   return s;
+}
+
+/** The elevation track of an uploaded GPX, for the review preview. */
+export async function readUploadedTrack(gpxUrl: string) {
+  "use cache";
+  cacheTag(SUBMISSIONS_TAG);
+  const xml = await readFile(path.join(process.cwd(), "public", gpxUrl), "utf8").catch(() => "");
+  return xml ? parseGpx(xml) : null;
+}
+
+export async function createReport(report: Omit<DataReport, "id">): Promise<DataReport> {
+  const all = await readJson<DataReport[]>(REPORTS, []);
+  const existing = new Set(all.map((r) => r.id));
+  let id = reference().replace("MT-", "R-");
+  while (existing.has(id)) id = reference().replace("MT-", "R-");
+  const saved = { ...report, id };
+  await writeJson(REPORTS, [...all, saved]);
+  return saved;
+}
+
+/** Newest first. */
+export async function listReports(): Promise<DataReport[]> {
+  "use cache";
+  cacheTag(REPORTS_TAG);
+  const all = await readJson<DataReport[]>(REPORTS, []);
+  return all.sort((a, b) => b.sent_at.localeCompare(a.sent_at));
+}
+
+export async function markReportDone(id: string): Promise<void> {
+  const all = await readJson<DataReport[]>(REPORTS, []);
+  const report = all.find((r) => r.id === id);
+  if (!report) throw new Error(`No report ${id}`);
+  report.status = "done";
+  await writeJson(REPORTS, all);
 }
