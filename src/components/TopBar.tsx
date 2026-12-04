@@ -1,16 +1,14 @@
 "use client";
 
-import { Button, IconButton, Logo, Row, SegmentedControl, ThemeSwitcher, VisuallyHidden } from "@once-ui-system/core";
-import { usePathname, useRouter } from "next/navigation";
-import { localePath, locales, switchLocale, type Locale } from "../i18n";
+import { Button, IconButton, Logo, Row, VisuallyHidden } from "@once-ui-system/core";
+import { localePath } from "../i18n";
+import { AccountMenu } from "./AccountMenu";
 import { useI18n } from "../i18n/I18nProvider";
 import { app } from "../resources/app";
 import { HeaderSearch } from "./HeaderSearch";
 
 export function TopBar() {
   const { lang, t } = useI18n();
-  const pathname = usePathname();
-  const router = useRouter();
   return (
     <Row
       as="header"
@@ -45,7 +43,7 @@ export function TopBar() {
               {t.nav.organizers}
             </Button>
           </Row>
-          {/* Phones: an icon, so the language and theme switches still fit. */}
+          {/* Phones: icons, to keep the bar on one line. */}
           <Row hide s={{ hide: false }} gap="4">
             <IconButton
               variant="tertiary"
@@ -66,22 +64,10 @@ export function TopBar() {
               aria-label={t.nav.organizers}
             />
           </Row>
-          <SegmentedControl
-            fillWidth={false}
-            compact
-            sliding={false}
-            semantics="radio"
-            aria-label={t.nav.language}
-            value={lang}
-            onValueChange={(v) => router.push(switchLocale(pathname, v as Locale))}
-            buttons={locales.map((l) => ({ value: l, label: l.toUpperCase(), tone: "brand" as const }))}
-          />
-          <ThemeSwitcher
-            collapsed
-            labels={{ system: t.nav.themeSystem, light: t.nav.themeLight, dark: t.nav.themeDark }}
-          />
+          <AccountMenu />
         </Row>
       </Row>
     </Row>
   );
 }
+

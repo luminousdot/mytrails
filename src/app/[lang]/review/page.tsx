@@ -1,6 +1,7 @@
-import { Column, EmptyState, Feedback, Row, SmartLink, Tag, Text } from "@once-ui-system/core";
+import { Column, EmptyState, Row, SmartLink, Tag, Text } from "@once-ui-system/core";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { requireSuperadmin } from "../../../lib/auth/session";
 import { OrganizerShell } from "../../../components/organizer/OrganizerShell";
 import { PageIntro } from "../../../components/organizer/PageIntro";
 import { listReports, listSubmissions } from "../../../lib/organizer";
@@ -22,9 +23,18 @@ const statusTag: Record<Submission["status"], { tone: "warning" | "success" | "d
   rejected: { tone: "danger", label: "rejected" },
 };
 
-export default async function ReviewPage({ params }: Props) {
-  if (process.env.NODE_ENV === "production") notFound();
+// The sign-in check reads the request's cookies, so the page renders inside Suspense.
+export default function ReviewPage({ params }: Props) {
+  return (
+    <Suspense fallback={null}>
+      <Review params={params} />
+    </Suspense>
+  );
+}
+
+async function Review({ params }: Props) {
   const { lang, t } = await pageLang(params);
+  await requireSuperadmin(lang, localePath(lang, "/review"));
   const all = await listSubmissions();
   const pending = all.filter((s) => s.status === "pending");
   const done = all.filter((s) => s.status !== "pending");
@@ -36,11 +46,6 @@ export default async function ReviewPage({ params }: Props) {
         crumbs={[{ label: t.common.allRaces, href: localePath(lang, "/") }, { label: t.review.title }]}
         title={t.review.title}
         lead={t.review.lead}
-      />
-      <Feedback
-        tone="warning"
-        title={t.review.noAuthTitle}
-        description={t.review.noAuthText}
       />
       <Queue lang={lang} t={t} title={fill(t.review.waiting, { n: pending.length })} items={pending} empty={t.review.emptyText} />
       <Reports lang={lang} t={t} items={reports} />

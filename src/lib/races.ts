@@ -1,11 +1,12 @@
 import "server-only";
 
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 import dataset from "../../data/races.json";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { getPublished, ORGANIZER_PROFILES, PUBLISHED_TAG } from "./organizer";
+import { daysUntil } from "./race-utils";
 import type { AidStation, Race, RaceDataset } from "./types";
 
 // The one place the app reads race data: the crawled demo dataset with races
@@ -13,13 +14,35 @@ import type { AidStation, Race, RaceDataset } from "./types";
 // database means changing this function, not the screens.
 export async function getRaces(): Promise<RaceDataset> {
   const data = dataset as RaceDataset;
-  const published = await getPublished();
+  const [published, tracks] = await Promise.all([getPublished(), getTracks()]);
   const byId = new Map<string, Race>(data.races.map((r) => [r.id, r]));
   for (const race of published) byId.set(race.id, race);
   return {
     ...data,
-    races: [...byId.values()].sort((a, b) => a.date_start.localeCompare(b.date_start)),
+    races: [...byId.values()]
+      .map((r) => (tracks.has(r.id) ? { ...r, track: tracks.get(r.id) } : r))
+      .sort((a, b) => a.date_start.localeCompare(b.date_start)),
   };
+}
+
+const ROUTES = path.join(process.cwd(), "data", "routes");
+const TRACK_POINTS = 80;
+let tracksOnce: Promise<Map<string, [number, number][]>> | null = null;
+
+/** Every route thinned to ~80 [lng, lat] points, read once: enough to draw on a card's map. */
+function getTracks() {
+  tracksOnce ??= (async () => {
+    const tracks = new Map<string, [number, number][]>();
+    const files = await readdir(ROUTES).catch(() => [] as string[]);
+    for (const file of files.filter((f) => f.endsWith(".json"))) {
+      const route: [number, number, number][] = JSON.parse(await readFile(path.join(ROUTES, file), "utf8"));
+      const step = Math.max(1, Math.floor(route.length / TRACK_POINTS));
+      const thin = route.filter((_, i) => i % step === 0 || i === route.length - 1);
+      tracks.set(file.slice(0, -5), thin.map(([lng, lat]) => [Math.round(lng * 1e4) / 1e4, Math.round(lat * 1e4) / 1e4]));
+    }
+    return tracks;
+  })();
+  return tracksOnce;
 }
 
 /** A race as crawled, before any organiser edits; claims start from it. */
@@ -66,4 +89,37 @@ export async function getRoute(raceId: string): Promise<[number, number, number]
   } catch {
     return null;
   }
+}
+
+/**
+ * The home hero's map: the soonest upcoming race whose course and profile we
+ * have. Cached for an hour, since "upcoming" depends on today's date.
+ */
+export async function getHeroCourse(): Promise<{
+  race: Race;
+  route: [number, number, number][];
+  points: [number, number][];
+} | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PUBLISHED_TAG);
+  const { races } = await getRaces();
+  for (const race of races.filter((r) => r.profile && daysUntil(r.date_start) >= 0).slice(0, 12)) {
+    const [route, points] = await Promise.all([getRoute(race.id), getProfile(race.id)]);
+    if (route && points) return { race, route, points };
+  }
+  return null;
+}
+
+/** Races whose course we have as a route, so their pages open on the map. */
+export async function getCourseRaces(): Promise<Race[]> {
+  "use cache";
+  cacheTag(PUBLISHED_TAG);
+  const ids = new Set(
+    (await readdir(path.join(process.cwd(), "data", "routes")).catch(() => [] as string[]))
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => f.slice(0, -5)),
+  );
+  const { races } = await getRaces();
+  return races.filter((r) => r.profile && ids.has(r.id));
 }

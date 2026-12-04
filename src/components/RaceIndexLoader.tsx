@@ -1,6 +1,7 @@
 import { toSummiRace } from "../lib/ask-summi";
 import { RaceIndexInit } from "../lib/race-index";
 import { getRaces } from "../lib/races";
+import { app } from "../resources/app";
 import { AskSummi } from "./AskSummi";
 
 // Reads the calendar on the server once, slims each race, and hands it to the
@@ -11,7 +12,7 @@ export async function RaceIndexLoader() {
   return (
     <>
       <RaceIndexInit races={slim} series={series.map((s) => ({ slug: s.slug, title: s.title }))} />
-      <AskSummi races={slim} />
+      {app.askSummi && <AskSummi races={slim} />}
     </>
   );
 }

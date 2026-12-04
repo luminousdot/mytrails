@@ -6,7 +6,8 @@ Live at **http://goblin:3107/** (Tailscale only, like everything on goblin). It 
 
 - `mytrails-updater` (image `docker:cli`, restarts with Docker): clones the repo into the `mytrails-src` volume and runs `deploy/goblin/updater.sh`. No sudo, nothing in goblin's encrypted home folder.
 - `mytrails-app` (image `mytrails:latest`, built from the root `Dockerfile`): `next start` on port 3107, bound to goblin's Tailscale address.
-- Organiser submissions and uploads persist in the `mytrails-data` and `mytrails-uploads` volumes. `/review` is off in production (no sign-in yet).
+- Organiser submissions and uploads persist in the `mytrails-data` and `mytrails-uploads` volumes.
+- Accounts live in a SQLite file in the `mytrails-db` volume, with the session secret the app makes on first start. `/review` and the other superadmin tools need sign-in; add `-e SUPERADMIN_EMAILS=you@example.com` to the updater's start command to choose who that is. Email sign-in on goblin waits for a mail sender (Resend or SMTP), so until then nobody can sign in there.
 
 ## Branch
 

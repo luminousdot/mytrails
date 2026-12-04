@@ -1,19 +1,34 @@
 "use client";
 
-import {BucketTag, SeriesTag } from "./RaceTags";
+import { BucketTag, SeriesTag } from "./RaceTags";
 import { Column, Row, SmartLink, Table, Text } from "@once-ui-system/core";
-import { formatDates, formatGain, formatKm, longest, place, raceBucket } from "../lib/race-utils";
+import { RaceThumb } from "./RaceThumb";
+import {
+  formatDates,
+  formatGain,
+  formatKm,
+  longest,
+  place,
+  raceBucket,
+} from "../lib/race-utils";
 import { localePath, plural } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import type { Race } from "../lib/types";
 
 // Rows are the races themselves, so each column sorts on the real value
 // (date, km, metres) rather than on the formatted text in the cell.
-const byNumber = (pick: (r: Race) => number | undefined) => (a: Race, b: Race) =>
-  (pick(a) ?? -1) - (pick(b) ?? -1);
+const byNumber =
+  (pick: (r: Race) => number | undefined) => (a: Race, b: Race) =>
+    (pick(a) ?? -1) - (pick(b) ?? -1);
 
 /** `paginated` is off for short excerpts, such as the home page's next starts. */
-export function RaceList({ races, paginated = true }: { races: Race[]; paginated?: boolean }) {
+export function RaceList({
+  races,
+  paginated = true,
+}: {
+  races: Race[];
+  paginated?: boolean;
+}) {
   const { lang, t } = useI18n();
   return (
     <Table<Race>
@@ -42,7 +57,11 @@ export function RaceList({ races, paginated = true }: { races: Race[]; paginated
           sortable: true,
           sort: (a, b) => a.date_start.localeCompare(b.date_start),
           hide: { s: true },
-          cell: (race) => <Text textVariant="label-default-s">{formatDates(race, lang, false, true)}</Text>,
+          cell: (race) => (
+            <Text textVariant="label-default-s">
+              {formatDates(race, lang, false, true)}
+            </Text>
+          ),
         },
         {
           header: t.list.race,
@@ -76,7 +95,10 @@ export function RaceList({ races, paginated = true }: { races: Race[]; paginated
           sortable: true,
           sort: byNumber((r) => r.itra_points),
           hide: { s: true },
-          cell: (race) => (race.itra_points ? plural(lang, race.itra_points, t.common.pt) : "–"),
+          cell: (race) =>
+            race.itra_points
+              ? plural(lang, race.itra_points, t.common.pt)
+              : "–",
         },
       ]}
     />
@@ -88,27 +110,32 @@ function RaceCell({ race }: { race: Race }) {
   const bucket = raceBucket(race);
   const top = longest(race);
   return (
-    <Column gap="4" paddingY="4">
-      {/* On phones the date and number columns are hidden, so the date and distance join this cell. */}
-      <Row hide s={{ hide: false }}>
-        <Text textVariant="label-default-s" onBackground="brand-medium">
-          {formatDates(race, lang, false, true)} · {formatKm(top?.distance_km, lang)}
-        </Text>
-      </Row>
-      <SmartLink href={localePath(lang, `/races/${race.slug}`)}>
-        <Text textVariant="label-strong-m" onBackground="neutral-strong">
-          {race.name}
-        </Text>
-      </SmartLink>
-      <Row gap="8" vertical="center" wrap>
-        <Text textVariant="body-default-s" onBackground="neutral-weak">
-          {place(race, lang)} · {plural(lang, race.distances.length, t.common.distances)}
-        </Text>
-        <BucketTag bucket={bucket} />
-        {race.series?.map((s) => (
-          <SeriesTag key={s.slug} title={s.title} />
-        ))}
-      </Row>
-    </Column>
+    <Row gap="12" vertical="center" paddingY="4">
+      <RaceThumb race={race} />
+      <Column gap="4">
+        {/* On phones the date and number columns are hidden, so the date and distance join this cell. */}
+        <Row hide s={{ hide: false }}>
+          <Text textVariant="label-default-s" onBackground="brand-medium">
+            {formatDates(race, lang, false, true)} ·{" "}
+            {formatKm(top?.distance_km, lang)}
+          </Text>
+        </Row>
+        <SmartLink href={localePath(lang, `/races/${race.slug}`)}>
+          <Text textVariant="label-strong-m" onBackground="neutral-strong">
+            {race.name}
+          </Text>
+        </SmartLink>
+        <Row gap="8" vertical="center" wrap>
+          <Text textVariant="body-default-s" onBackground="neutral-weak">
+            {place(race, lang)} ·{" "}
+            {plural(lang, race.distances.length, t.common.distances)}
+          </Text>
+          <BucketTag bucket={bucket} />
+          {race.series?.map((s) => (
+            <SeriesTag key={s.slug} title={s.title} />
+          ))}
+        </Row>
+      </Column>
+    </Row>
   );
 }

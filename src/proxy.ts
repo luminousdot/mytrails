@@ -24,5 +24,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Not for Next internals, uploads, GPX files or anything with a file extension.
-  matcher: ["/((?!_next|uploads|gpx|.*\\..*).*)"],
+  matcher: ["/((?!_next|api|uploads|gpx|.*\\..*).*)"],
 };

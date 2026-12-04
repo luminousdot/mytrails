@@ -1,31 +1,34 @@
 import type { OnceUIDataStyleConfig, OnceUIStyleConfig, Opacity, StaticSpacingToken } from "@once-ui-system/core";
 
-// The My Trails brand (Figma "BetaBlok" file, Logo page): night navy ink, chalk
-// paper and an amber shade on the mountain's sunlit side. Amber carries the
-// solids because it reads on chalk and on dusk alike; navy stays the ink.
+// The My Trails palette (4 Dec 2026, picked in the theme lab): black ink on
+// chalk paper, sand for the solids, links and the one accent, and greys warmed
+// by sand. No blue, red or orange anywhere.
 export const style: OnceUIStyleConfig = {
-  // Keep "system" so the theme switch works; defaultTheme picks the first visit.
+  // Keep "system" so the theme switch works; defaultTheme picks the first visit:
+  // dark by default (4 Dec 2026), until the visitor picks another.
   theme: "system",
-  defaultTheme: "system",
+  defaultTheme: "dark",
   neutral: "custom",
-  // The mark's slate shade, so greys lean the same cool way as the ink.
-  neutralSeed: "#8C97A8",
+  // Warm stone (sand with less colour), so greys lean warm without turning brown at night.
+  neutralSeed: "#9D9B95",
   brand: "custom",
-  brandSeed: "#EDA321",
-  accent: "blue",
-  // Chalk by day, dusk by night: the logo page's two backgrounds.
-  pageBackground: { light: "#F4F1EA", dark: "#12161D" },
+  brandSeed: "#CDBF9F",
+  accent: "custom",
+  accentSeed: "#CDBF9F",
+  // Chalk by day, warm black by night.
+  pageBackground: { light: "#F4F1EA", dark: "#141413" },
   solid: "color",
   solidStyle: "flat",
   border: "conservative",
-  surface: "filled",
+  surface: "translucent",
   transition: "all",
-  scaling: "100",
+  scaling: "110",
+  density: "spacious",
 };
 
 export const dataStyle: OnceUIDataStyleConfig = {
   variant: "gradient",
-  mode: "categorical",
+  mode: "divergent",
   height: 24,
   axis: { stroke: "var(--neutral-alpha-weak)" },
   tick: { fill: "var(--neutral-on-background-weak)", fontSize: 11, line: false },
@@ -33,8 +36,9 @@ export const dataStyle: OnceUIDataStyleConfig = {
 
 /**
  * The page background: Once UI's Background layers (gradient, dots, grid,
- * lines) behind every page, with an optional mask that fades them out. All
- * off for now; try them in the theme lab (/theme) and paste its export here.
+ * lines) behind every page, with an optional mask that fades them out. Try
+ * them in the theme lab (/theme) and paste its export here. Now: a soft sand
+ * glow from the top of the page.
  */
 type Pct = `${number}%`;
 
@@ -66,7 +70,7 @@ export type PageEffects = {
 export const effects: PageEffects = {
   mask: { display: false, cursor: false, x: "50%", y: "0%", radius: "100svh" },
   gradient: {
-    display: false,
+    display: true,
     opacity: 100,
     x: "50%",
     y: "0%",

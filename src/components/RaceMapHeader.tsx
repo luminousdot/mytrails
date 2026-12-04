@@ -1,34 +1,25 @@
 "use client";
 
 import {
-  Avatar,
   Breadcrumbs,
-  Dropdown,
-  Icon,
-  Line,
-  Option,
   Button,
   Column,
   IconButton,
   Logo,
   ProgressBar,
   Row,
-  SegmentedControl,
   Text,
-  ThemeSwitcher,
   VisuallyHidden,
 } from "@once-ui-system/core";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { fill, localePath, locales, switchLocale, type Locale } from "../i18n";
+import { fill, localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { seriesName } from "../lib/race-utils";
 import type { Race } from "../lib/types";
 import { app } from "../resources/app";
+import { AccountMenu, type Viewer } from "./AccountMenu";
 import { HeaderSearch } from "./HeaderSearch";
-
-/** Who is looking. There are no accounts yet, so the mock reads ?as=organizer. */
-type Viewer = "runner" | "organizer";
 
 // Shared with RaceMapLayout so the panels start under the islands and line up with them.
 export const PANEL_WIDTH = "22rem";
@@ -42,9 +33,8 @@ export const ISLAND_HEIGHT = "3.5rem";
 export function RaceMapHeader({ race }: { race: Race }) {
   const { lang, t } = useI18n();
   const h = t.raceHeader;
-  const pathname = usePathname();
-  const router = useRouter();
   const params = useSearchParams();
+  // The superadmin previews the organiser's view with ?as=organizer (switch in the account menu).
   const viewer: Viewer = params.get("as") === "organizer" ? "organizer" : "runner";
   const series = race.series?.[0];
 
@@ -98,65 +88,12 @@ export function RaceMapHeader({ race }: { race: Race }) {
         <HeaderSearch />
       </Row>
 
-      {/* What this viewer can do here, then language, theme and their account, as on other pages. */}
+      {/* What this viewer can do here, then the account menu (with language and theme), as on other pages. */}
       <Row gap="8" vertical="center" paddingRight="8" style={{ flexShrink: 0 }}>
         {viewer === "organizer" ? <OrganizerActions race={race} /> : <RunnerActions race={race} />}
-        <SegmentedControl
-          fillWidth={false}
-          compact
-          sliding={false}
-          semantics="radio"
-          aria-label={t.nav.language}
-          value={lang}
-          onValueChange={(v) => router.push(switchLocale(pathname, v as Locale) + (viewer === "organizer" ? "?as=organizer" : ""))}
-          buttons={locales.map((l) => ({ value: l, label: l.toUpperCase(), tone: "brand" as const }))}
-        />
-        <ThemeSwitcher
-          collapsed
-          labels={{ system: t.nav.themeSystem, light: t.nav.themeLight, dark: t.nav.themeDark }}
-        />
         <AccountMenu viewer={viewer} />
       </Row>
     </Row>
-  );
-}
-
-/**
- * The account menu. There are no accounts yet; for now it only holds the
- * superadmin's switch between the runner's and the organiser's view.
- */
-function AccountMenu({ viewer }: { viewer: Viewer }) {
-  const { t, lang } = useI18n();
-  const h = t.raceHeader;
-  const pathname = usePathname();
-  const router = useRouter();
-  const view = (next: string) =>
-    next === "theme" ? router.push(localePath(lang, "/theme")) : router.replace(next === "organizer" ? `${pathname}?as=organizer` : pathname, { scroll: false });
-  return (
-    <Dropdown
-      placement="bottom-end"
-      minWidth={224}
-      selectedOption={viewer}
-      onSelect={view}
-      trigger={
-        <IconButton variant="ghost" size="l" aria-label={h.account} tooltip={h.account} tooltipPosition="bottom">
-          <Avatar size="m" empty aria-hidden />
-        </IconButton>
-      }
-    >
-      <Column padding="4" gap="2">
-        <Column paddingX="12" paddingTop="8" paddingBottom="4" gap="2">
-          <Text textVariant="label-strong-s">{h.superadmin}</Text>
-          <Text textVariant="body-default-xs" onBackground="neutral-weak">
-            {h.viewAs}
-          </Text>
-        </Column>
-        <Option value="runner" label={h.asRunner} prefix={<Icon name="person" size="s" />} selected={viewer === "runner"} />
-        <Option value="organizer" label={h.asOrganizer} prefix={<Icon name="flag" size="s" />} selected={viewer === "organizer"} />
-        <Line marginY="4" />
-        <Option value="theme" label={t.themeLab.title} prefix={<Icon name="swatch" size="s" />} />
-      </Column>
-    </Dropdown>
   );
 }
 
@@ -233,7 +170,7 @@ function OrganizerActions({ race }: { race: Race }) {
         tooltip={h.viewAsRunner}
         tooltipPosition="bottom"
         aria-label={h.viewAsRunner}
-        href={localePath(lang, `/races/${race.slug}/map`)}
+        href={localePath(lang, `/races/${race.slug}`)}
       />
       {race.organizer ? (
         <Button size="m" prefixIcon="edit" href={edit}>

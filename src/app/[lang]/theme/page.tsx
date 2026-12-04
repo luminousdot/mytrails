@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Barlow_Condensed, Fraunces, Inter, Manrope, Space_Grotesk } from "next/font/google";
 import { ThemeLab } from "../../../components/theme-lab/ThemeLab";
 import { TopBar } from "../../../components/TopBar";
+import { localePath } from "../../../i18n";
 import { pageLang } from "../../../i18n/server";
+import { requireSuperadmin } from "../../../lib/auth/session";
 import { getProfile, getRace, getRaces } from "../../../lib/races";
 
 // Faces to compare with the live pair (Inter Tight and Geist, from the layout).
@@ -22,7 +24,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ThemeLabPage({ params }: Props) {
-  await pageLang(params);
+  const { lang } = await pageLang(params);
+  // A tool for the superadmin only.
+  await requireSuperadmin(lang, localePath(lang, "/theme"));
   const { races } = await getRaces();
   // Races with a photo make the cards look like the real calendar.
   const cards = races.filter((r) => r.cover?.url).slice(0, 3);
