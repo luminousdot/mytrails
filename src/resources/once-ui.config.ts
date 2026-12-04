@@ -4,9 +4,10 @@ import type { OnceUIDataStyleConfig, OnceUIStyleConfig, Opacity, StaticSpacingTo
 // chalk paper, sand for the solids, links and the one accent, and greys warmed
 // by sand. No blue, red or orange anywhere.
 export const style: OnceUIStyleConfig = {
-  // Keep "system" so the theme switch works; defaultTheme picks the first visit.
+  // Keep "system" so the theme switch works; defaultTheme picks the first visit:
+  // dark by default (4 Dec 2026), until the visitor picks another.
   theme: "system",
-  defaultTheme: "system",
+  defaultTheme: "dark",
   neutral: "custom",
   // Warm stone (sand with less colour), so greys lean warm without turning brown at night.
   neutralSeed: "#9D9B95",
