@@ -2,8 +2,8 @@
 # Keeps My Trails live on goblin. Runs inside the "mytrails-updater" container
 # (docker:cli image, with the host's Docker socket), so it needs no sudo and
 # nothing in goblin's encrypted home folder: the code lives in the
-# "mytrails-src" volume and the organiser data in "mytrails-data" and
-# "mytrails-uploads".
+# "mytrails-src" volume, the organiser data in "mytrails-data" and
+# "mytrails-uploads", and the accounts database in "mytrails-db".
 #
 # Every 3 minutes: fetch $BRANCH; when it moved (or the app isn't running),
 # build a new image and swap the app container. A failed build leaves the
@@ -29,6 +29,8 @@ deploy() {
     -p "$BIND:$PORT:3107" \
     -v mytrails-data:/app/data/organizer \
     -v mytrails-uploads:/app/public/uploads \
+    -v mytrails-db:/app/data/db \
+    -e SUPERADMIN_EMAILS="${SUPERADMIN_EMAILS:-}" \
     mytrails:latest >/dev/null && log "live on http://$BIND:$PORT"
   docker image prune -f >/dev/null 2>&1
 }

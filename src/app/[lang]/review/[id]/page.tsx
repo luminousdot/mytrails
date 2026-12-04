@@ -2,6 +2,8 @@ import {Button, Column, Grid, Heading, Media, Row, SmartLink, Text } from "@once
 import { BucketTag } from "../../../../components/RaceTags";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { requireSuperadmin } from "../../../../lib/auth/session";
 import { ElevationProfile } from "../../../../components/ElevationProfile";
 import { OrganizerShell } from "../../../../components/organizer/OrganizerShell";
 import { PageIntro } from "../../../../components/organizer/PageIntro";
@@ -22,9 +24,19 @@ export function generateStaticParams() {
   return [{ id: "_" }];
 }
 
-export default async function ReviewItemPage({ params }: Props) {
-  if (process.env.NODE_ENV === "production") notFound();
+// The sign-in check reads the request's cookies, so the page renders inside Suspense.
+export default function ReviewItemPage({ params }: Props) {
+  return (
+    <Suspense fallback={null}>
+      <ReviewItem params={params} />
+    </Suspense>
+  );
+}
+
+async function ReviewItem({ params }: Props) {
   const { lang, t } = await pageLang(params);
+  const { id } = await params;
+  await requireSuperadmin(lang, localePath(lang, `/review/${id}`));
   const v = t.review;
   const when = new Intl.DateTimeFormat(intlLocale[lang], { dateStyle: "medium", timeStyle: "short" });
   const s = await getSubmission((await params).id);

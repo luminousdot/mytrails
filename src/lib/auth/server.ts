@@ -1,0 +1,84 @@
+import "server-only";
+
+import { randomBytes } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { betterAuth, type BetterAuthOptions } from "better-auth";
+import { getMigrations } from "better-auth/db/migration";
+import { nextCookies } from "better-auth/next-js";
+import { emailOTP } from "better-auth/plugins";
+import { app } from "../../resources/app";
+import { sendSignInCode } from "./mail";
+import { isSuperadminEmail } from "./roles";
+
+/**
+ * Accounts: Better Auth on a SQLite file in data/db (a volume on goblin).
+ * Organisers and the superadmin sign in with a 6-digit email code; runners
+ * will sign in with Strava (see docs/superpowers/specs/2026-12-03-accounts.md).
+ */
+function createAuth() {
+  const dir = path.join(process.cwd(), "data", "db");
+  mkdirSync(dir, { recursive: true });
+
+  const options = {
+    appName: app.name,
+    // Unset, Better Auth takes the address from each request (localhost in dev, goblin there).
+    baseURL: process.env.BETTER_AUTH_URL,
+    secret: process.env.BETTER_AUTH_SECRET || storedSecret(dir),
+    database: new DatabaseSync(path.join(dir, "mytrails.sqlite")),
+    user: {
+      additionalFields: {
+        // "superadmin" for the addresses in SUPERADMIN_EMAILS, "user" for everyone else.
+        role: { type: "string", required: false, defaultValue: "user", input: false },
+      },
+    },
+    session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => ({ data: { ...user, role: isSuperadminEmail(user.email) ? "superadmin" : "user" } }),
+        },
+      },
+    },
+    plugins: [
+      emailOTP({
+        otpLength: 6,
+        expiresIn: 10 * 60,
+        allowedAttempts: 5,
+        async sendVerificationOTP({ email, otp, type }) {
+          if (type === "sign-in") await sendSignInCode(email, otp);
+        },
+      }),
+      // Lets server actions set the session cookie; keep it last.
+      nextCookies(),
+    ],
+  } satisfies BetterAuthOptions;
+
+  const auth = betterAuth(options);
+  // Create or update the tables once per server start, before the first request uses them.
+  const ready = getMigrations(options).then((m) => m.runMigrations());
+  return { auth, ready };
+}
+
+/**
+ * Without BETTER_AUTH_SECRET (goblin), a random secret is made once and kept
+ * next to the database, so sessions survive restarts and rebuilds.
+ */
+function storedSecret(dir: string): string {
+  const file = path.join(dir, ".auth-secret");
+  if (!existsSync(file)) writeFileSync(file, randomBytes(32).toString("hex"), { mode: 0o600 });
+  return readFileSync(file, "utf8").trim();
+}
+
+type AuthInstance = ReturnType<typeof createAuth>;
+const g = globalThis as { __mytrailsAuth?: AuthInstance };
+
+/** The auth instance, created on first use (not at build time) and shared across hot reloads. */
+export async function getAuth() {
+  g.__mytrailsAuth ??= createAuth();
+  await g.__mytrailsAuth.ready;
+  return g.__mytrailsAuth.auth;
+}
+
+export type Auth = AuthInstance["auth"];
