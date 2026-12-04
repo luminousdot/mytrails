@@ -33,6 +33,7 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
       await authClient.signOut();
       router.refresh();
     } else if (value === "me") router.push(localePath(lang, "/me"));
+    else if (value === "organizers") router.push(localePath(lang, "/organizers"));
     else if (value === "review") router.push(localePath(lang, "/review"));
     else if (value === "theme") router.push(localePath(lang, "/theme"));
     else if (value === "runner" || value === "organizer") {
@@ -78,6 +79,8 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
         ) : (
           <Option value="sign-in" label={t.auth.signIn} prefix={<Icon name="person" size="s" />} />
         )}
+        {/* On phones the top bar has no room for it, so organisers find their page here. */}
+        <Option value="organizers" label={t.nav.organizers} prefix={<Icon name="people" size="s" />} />
 
         {superadmin && (
           <>

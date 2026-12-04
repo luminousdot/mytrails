@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { ElevationProfile } from "../../../../components/ElevationProfile";
 import { FuelPlan } from "../../../../components/FuelPlan";
 import { RaceCards } from "../../../../components/RaceCards";
+import { SaveShare } from "../../../../components/RaceMapHeader";
 import { RaceCover } from "../../../../components/RaceCover";
 import { StartsIn } from "../../../../components/StartsIn";
 import { RaceLocationMap } from "../../../../components/RaceLocationMap";
@@ -95,6 +96,7 @@ export default async function RacePage({ params }: { params: Params }) {
                   {r.register}
                 </Button>
               )}
+              <SaveShare race={race} />
             </Row>
           </Row>
 
