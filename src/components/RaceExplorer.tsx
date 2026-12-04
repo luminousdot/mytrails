@@ -148,7 +148,6 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
   const search = (where: Place) => (
     <Input
       id={`race-search-${where}`}
-      size="xxs"
       label={t.filters.search}
       prefix={<Icon name="search" size="s" onBackground="neutral-weak" />}
       value={filters.search}
@@ -158,7 +157,6 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
   const countrySelect = (where: Place) => (
     <Select
       id={`race-country-${where}`}
-      size={where === "sheet" ? "s" : "xxs"}
       label={t.filters.country}
       searchable
       value={filters.country}
@@ -169,7 +167,6 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
   const seriesSelect = (where: Place) => (
     <Select
       id={`race-series-${where}`}
-      size={where === "sheet" ? "s" : "xxs"}
       label={t.filters.series}
       value={filters.series}
       onValueChange={(v) => set({ series: v as string })}
@@ -278,7 +275,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
             {search("phone")}
           </Row>
           <Button
-            size="s"
+            size="l"
             variant={activeFilters ? "primary" : "secondary"}
             prefixIcon="filter"
             onClick={() => setSheetOpen(true)}
