@@ -63,8 +63,14 @@ const GUTS = [
 export function FuelPlan({
   race,
   titleVariant = "display-strong-xs",
+  distanceIndex,
+  bare = false,
 }: {
   race: Race;
+  /** Follow a distance picked elsewhere on the page; the plan then has no picker of its own. */
+  distanceIndex?: number;
+  /** No card of its own, where it already sits in a panel. */
+  bare?: boolean;
   /** Smaller where the plan sits under a page title, such as the race map's side panel. */
   titleVariant?: "display-strong-xs" | "heading-strong-s";
 }) {
@@ -81,7 +87,10 @@ export function FuelPlan({
   if (distances.length === 0) return null;
 
   const saved = races[race.slug] ?? {};
-  const pick = distances.find((d) => d.i === saved.dist) ?? distances[0];
+  const pick =
+    (distanceIndex != null ? distances.find((d) => d.i === distanceIndex) : undefined) ??
+    distances.find((d) => d.i === saved.dist) ??
+    distances[0];
   const over = saved.byDist?.[pick.i] ?? {};
 
   const estimate = estimateHours(pick.distance_km!, pick.elevation_gain_m ?? 0, me.level);
@@ -131,7 +140,15 @@ export function FuelPlan({
   ];
 
   return (
-    <Column as="section" aria-labelledby={`${id}-title`} background="surface" border radius="l" padding="20" gap="20">
+    <Column
+      as="section"
+      aria-labelledby={`${id}-title`}
+      background={bare ? undefined : "surface"}
+      border={!bare}
+      radius={bare ? undefined : "l"}
+      padding={bare ? "16" : "20"}
+      gap="20"
+    >
       <Column gap="4">
         <Heading as="h2" id={`${id}-title`} textVariant={titleVariant}>
           {f.title}
@@ -139,9 +156,15 @@ export function FuelPlan({
         <Text textVariant="body-default-s" onBackground="neutral-weak" wrap="pretty">
           {f.lead}
         </Text>
+        {/* Picked elsewhere on the page: say which distance this is for. */}
+        {distanceIndex != null && distances.length > 1 && (
+          <Text textVariant="label-strong-s" onBackground="brand-medium">
+            {distanceLabel(pick)}
+          </Text>
+        )}
       </Column>
 
-      {distances.length > 1 && (
+      {distances.length > 1 && distanceIndex == null && (
         <Select
           id={`${id}-distance`}
           label={f.distance}

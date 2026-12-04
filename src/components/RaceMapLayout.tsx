@@ -180,7 +180,7 @@ export function RaceMapLayout({
           <Text textVariant="label-default-s" onBackground="neutral-weak">
             {t.raceMap.distances}
           </Text>
-          <Column gap="8" role="radiogroup" aria-label={t.raceMap.distances}>
+          <Column role="radiogroup" aria-label={t.raceMap.distances} border="neutral-alpha-weak" radius="m" overflow="hidden">
             {race.distances.map((d, i) => {
               const active = i === selected;
               const withTrack = i === trackIndex && Boolean(route);
@@ -196,17 +196,16 @@ export function RaceMapLayout({
                   }}
                   paddingX="12"
                   paddingY="12"
-                  radius="m"
                   gap="12"
                   vertical="center"
                   horizontal="between"
-                  border={active ? "brand-medium" : "neutral-alpha-weak"}
+                  borderTop={i > 0 ? "neutral-alpha-weak" : undefined}
                   background={active ? "brand-alpha-weak" : "transparent"}
                   cursor="interactive"
                   style={{ textAlign: "left", font: "inherit", color: "inherit" }}
                 >
                   <Column gap="2">
-                    <Text textVariant="label-strong-m">{d.name ?? formatKm(d.distance_km, lang)}</Text>
+                    <Text textVariant={active ? "label-strong-m" : "label-default-m"}>{d.name ?? formatKm(d.distance_km, lang)}</Text>
                     <Text textVariant="body-default-s" onBackground="neutral-weak">
                       {formatKm(d.distance_km, lang)} · {formatGain(d.elevation_gain_m, lang)}
                       {d.time_limit_hours ? ` · ${fill(r.cutoff, { n: formatNumber(d.time_limit_hours, lang, 1) })}` : ""}
@@ -234,8 +233,8 @@ export function RaceMapLayout({
                 {fill(r.aid, { list: distance.aid_stations.map((a) => `${a.name} (km ${formatNumber(a.km, lang, 1)})`).join(", ") })}
               </Text>
               {sampleAid && (
-                <Row gap="8" vertical="center">
-                  <Tag size="s" tone="warning" label={t.raceMap.sample} />
+                <Row gap="8" vertical="start">
+                  <Tag size="s" tone="warning" label={t.raceMap.sample} style={{ flexShrink: 0 }} />
                   <Text textVariant="body-default-xs" onBackground="neutral-weak" wrap="pretty">
                     {t.raceMap.sampleText}
                   </Text>
@@ -264,16 +263,27 @@ export function RaceMapLayout({
             </Text>
           </Column>
         );
+  // Everything that leads off the page, as one quiet list: the course and the race stay in front.
   const actionsBlock = (
-        <Row padding="20" gap="8" wrap>
-          <Button variant="secondary" size="s" prefixIcon="map" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
-            {r.directions}
-          </Button>
-          <Button variant="secondary" size="s" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
-            {r.addToCalendar}
-          </Button>
-          <ReportError slug={race.slug} raceName={race.name} />
-        </Row>
+    <Column padding="12" gap="2" horizontal="start">
+      {race.website && (
+        <Button variant="tertiary" size="s" prefixIcon="world" suffixIcon="arrowUpRight" href={race.website}>
+          {r.website}
+        </Button>
+      )}
+      {race.itra_url && (
+        <Button variant="tertiary" size="s" prefixIcon="medal" suffixIcon="arrowUpRight" href={race.itra_url}>
+          ITRA
+        </Button>
+      )}
+      <Button variant="tertiary" size="s" prefixIcon="mapPin" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
+        {r.directions}
+      </Button>
+      <Button variant="tertiary" size="s" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
+        {r.addToCalendar}
+      </Button>
+      <ReportError slug={race.slug} raceName={race.name} />
+    </Column>
   );
   const sameMonthBlock = sameMonth.length > 0 && (
             <Column gap="12" background="surface" border radius="l" padding="16">
@@ -326,26 +336,6 @@ export function RaceMapLayout({
             />
   ) : null;
 
-  const linkButtons = (
-    <>
-        {race.registration_url && (
-          <Button size="s" suffixIcon="arrowUpRight" href={race.registration_url}>
-            {r.register}
-          </Button>
-        )}
-        {race.website && (
-          <Button size="s" variant="secondary" suffixIcon="arrowUpRight" href={race.website}>
-            {r.website}
-          </Button>
-        )}
-        {race.itra_url && (
-          <Button size="s" variant="tertiary" suffixIcon="arrowUpRight" href={race.itra_url}>
-            ITRA
-          </Button>
-        )}
-    </>
-  );
-
   // The race at a glance: in the left panel on wide screens, above the map on phones.
   const summary = (
     <Column gap="16" padding="20" borderBottom>
@@ -353,22 +343,16 @@ export function RaceMapLayout({
         <Heading as="h1" textVariant="display-strong-s" wrap="balance">
           {race.name}
         </Heading>
-        <Text textVariant="body-default-m" onBackground="neutral-medium">
-          {formatDates(race, lang, true)}
-        </Text>
-        <Text textVariant="body-default-m" onBackground="neutral-medium">
-          {place(race, lang)}
+        <Text textVariant="body-default-m" onBackground="neutral-medium" wrap="pretty">
+          {formatDates(race, lang, true)} · {place(race, lang)}
         </Text>
       </Column>
-      <Row gap="8" wrap vertical="center">
-        <StartsIn date={race.date_start} />
-        {race.itra_points ? <ItraTag points={race.itra_points} /> : null}
-      </Row>
-      <Row gap="8" wrap>
-        {linkButtons}
-        <Row flex={1} horizontal="end">
-          <SaveShare race={race} />
+      <Row gap="8" vertical="center" horizontal="between">
+        <Row gap="8" vertical="center" wrap>
+          <StartsIn date={race.date_start} size="s" />
+          {race.itra_points ? <ItraTag points={race.itra_points} /> : null}
         </Row>
+        <SaveShare race={race} />
       </Row>
       <Suspense>
         <PageCompleteness race={race} sampleAid={sampleAid} />
@@ -671,9 +655,7 @@ export function RaceMapLayout({
               value: "fuel",
               label: t.raceMap.tabFuel,
               content: (
-                <Column padding="16">
-                  <FuelPlan race={race} titleVariant="heading-strong-s" />
-                </Column>
+                <FuelPlan race={race} titleVariant="heading-strong-s" distanceIndex={selected} bare />
               ),
             },
             {
@@ -683,12 +665,14 @@ export function RaceMapLayout({
                 <Column>
                   <Column gap="12" padding="20" borderBottom>
                     <Row gap="8" wrap vertical="center">
-                      <StartsIn date={race.date_start} />
+                      <StartsIn date={race.date_start} size="s" />
                       {race.itra_points ? <ItraTag points={race.itra_points} /> : null}
                     </Row>
-                    <Row gap="8" wrap>
-                      {linkButtons}
-                    </Row>
+                    {race.registration_url && (
+                      <Button size="s" suffixIcon="arrowUpRight" href={race.registration_url} fillWidth>
+                        {r.register}
+                      </Button>
+                    )}
                   </Column>
                   {seriesBlock}
                   {descriptionBlock}
@@ -719,7 +703,7 @@ export function RaceMapLayout({
       {/* Right: planning. */}
       <Panel side="right" bare>
         <Column gap="16">
-          {!phone && <FuelPlan race={race} titleVariant="heading-strong-s" />}
+          {!phone && <FuelPlan race={race} titleVariant="heading-strong-s" distanceIndex={selected} />}
           {sameMonthBlock}
         </Column>
       </Panel>
