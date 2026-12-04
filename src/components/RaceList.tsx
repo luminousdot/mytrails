@@ -110,9 +110,10 @@ function RaceCell({ race }: { race: Race }) {
   const bucket = raceBucket(race);
   const top = longest(race);
   return (
-    <Row gap="12" vertical="center" paddingY="4">
+    <Row gap="12" vertical="center" paddingY="4" minWidth="0">
       <RaceThumb race={race} />
-      <Column gap="4">
+      {/* Shrinks with the cell, so long names and the tags wrap instead of running off a phone. */}
+      <Column gap="4" flex={1} minWidth="0">
         {/* On phones the date and number columns are hidden, so the date and distance join this cell. */}
         <Row hide s={{ hide: false }}>
           <Text textVariant="label-default-s" onBackground="brand-medium">
@@ -121,7 +122,7 @@ function RaceCell({ race }: { race: Race }) {
           </Text>
         </Row>
         <SmartLink href={localePath(lang, `/races/${race.slug}`)}>
-          <Text textVariant="label-strong-m" onBackground="neutral-strong">
+          <Text textVariant="label-strong-m" onBackground="neutral-strong" wrap="balance">
             {race.name}
           </Text>
         </SmartLink>

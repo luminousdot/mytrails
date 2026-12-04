@@ -68,7 +68,7 @@ export function RaceHeader({
                   {t.home.nextBadge}
                 </Tag>
                 <Row textVariant="code-default-s" gap="8" vertical="center">
-                  {next.name} · {formatDate(lang, new Date(next.date_start), { day: "numeric", month: "long" })}
+                  {next.name} · {formatDate(lang, new Date(next.date_start), { day: "numeric", month: "short" })}
                 </Row>
               </Row>
             </Tag>
