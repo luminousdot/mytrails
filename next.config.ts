@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
       { protocol: "https", hostname: "dgalywyr863hv.cloudfront.net" },
       { protocol: "https", hostname: "*.cloudfront.net", pathname: "/pictures/athletes/**" },
+      // Organiser uploads on Vercel Blob.
+      { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
     ],
   },
 };

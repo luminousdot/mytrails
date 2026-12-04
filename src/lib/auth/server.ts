@@ -4,7 +4,6 @@ import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { Pool } from "pg";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
 import { nextCookies } from "better-auth/next-js";
@@ -13,6 +12,7 @@ import { stravaProvider } from "./strava-provider";
 import { app } from "../../resources/app";
 import { sendSignInCode } from "./mail";
 import { isSuperadminEmail } from "./roles";
+import { getPool } from "../db";
 
 /**
  * Accounts: Better Auth on Postgres (Neon) when DATABASE_URL is set, as on
@@ -22,17 +22,17 @@ import { isSuperadminEmail } from "./roles";
  * will sign in with Strava (see docs/superpowers/specs/2026-12-03-accounts.md).
  */
 function createAuth() {
-  const url = process.env.DATABASE_URL;
+  const pool = getPool();
   const dir = path.join(process.cwd(), "data", "db");
-  if (!url) mkdirSync(dir, { recursive: true });
+  if (!pool) mkdirSync(dir, { recursive: true });
 
   const options = {
     appName: app.name,
     // Unset, Better Auth takes the address from each request (localhost in dev, goblin there).
     baseURL: process.env.BETTER_AUTH_URL,
     // With a hosted database there is no disk to keep a secret on, so BETTER_AUTH_SECRET is required there.
-    secret: process.env.BETTER_AUTH_SECRET || (url ? missingSecret() : storedSecret(dir)),
-    database: url ? new Pool({ connectionString: url, max: 3 }) : new DatabaseSync(path.join(dir, "mytrails.sqlite")),
+    secret: process.env.BETTER_AUTH_SECRET || (pool ? missingSecret() : storedSecret(dir)),
+    database: pool ?? new DatabaseSync(path.join(dir, "mytrails.sqlite")),
     user: {
       additionalFields: {
         // "superadmin" for the addresses in SUPERADMIN_EMAILS, "user" for everyone else.

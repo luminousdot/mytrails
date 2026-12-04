@@ -5,7 +5,8 @@ import path from "node:path";
 
 import dataset from "../../data/races.json";
 import { cacheLife, cacheTag } from "next/cache";
-import { getPublished, ORGANIZER_PROFILES, PUBLISHED_TAG } from "./organizer";
+import { getPublished, PUBLISHED_TAG } from "./organizer";
+import { readDoc } from "./store";
 import { daysUntil } from "./race-utils";
 import type { AidStation, Race, RaceDataset } from "./types";
 
@@ -60,12 +61,13 @@ export async function getProfile(raceId: string): Promise<[number, number][] | n
   "use cache";
   cacheTag(PUBLISHED_TAG);
   // An organiser's own track wins over the crawled one.
-  for (const dir of [ORGANIZER_PROFILES, path.join(process.cwd(), "data", "profiles")]) {
-    try {
-      return JSON.parse(await readFile(path.join(dir, `${raceId}.json`), "utf8"));
-    } catch {}
+  const own = await readDoc<[number, number][] | null>(`profiles/${raceId}`, null);
+  if (own) return own;
+  try {
+    return JSON.parse(await readFile(path.join(process.cwd(), "data", "profiles", `${raceId}.json`), "utf8"));
+  } catch {
+    return null;
   }
-  return null;
 }
 
 /** [lng, lat, km] points along the race's route for the map, or null when it has none. */
