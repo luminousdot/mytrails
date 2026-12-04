@@ -2,7 +2,7 @@ import "server-only";
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { put } from "@vercel/blob";
+import { get, put } from "@vercel/blob";
 import { getPool } from "./db";
 
 /**
@@ -11,12 +11,17 @@ import { getPool } from "./db";
  * Documents (submissions, published races, reports, organiser tracks) are JSON
  * under a key such as "submissions" or "profiles/<race id>": rows of one
  * Postgres table when DATABASE_URL is set (Vercel), files in data/organizer/
- * otherwise. Uploads go to Vercel Blob when BLOB_READ_WRITE_TOKEN is set,
- * otherwise to public/uploads/.
+ * otherwise. Uploads go to a private Vercel Blob store when one is connected
+ * (BLOB_STORE_ID with OIDC, or BLOB_READ_WRITE_TOKEN), otherwise to
+ * public/uploads/. Either way their address is /uploads/<id>/<file>: on
+ * Vercel the route in app/uploads serves them from Blob.
  */
 
 const DIR = path.join(process.cwd(), "data", "organizer");
 const UPLOADS = path.join(process.cwd(), "public", "uploads");
+
+/** True when uploads live in Vercel Blob rather than in public/uploads. */
+export const blobUploads = () => !!(process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
 
 let table: Promise<unknown> | null = null;
 
@@ -57,24 +62,31 @@ export async function writeDoc(key: string, data: unknown): Promise<void> {
   await writeFile(file, JSON.stringify(data, null, 2) + "\n");
 }
 
-/** Saves an upload as uploads/<id>/<fileName> and returns its address (a Blob URL, or a path under public/). */
+/** Saves an upload as uploads/<id>/<fileName> and returns its address, /uploads/<id>/<fileName>. */
 export async function saveUpload(id: string, fileName: string, file: File): Promise<string> {
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    const blob = await put(`uploads/${id}/${fileName}`, file, { access: "public", addRandomSuffix: true });
-    return blob.url;
+  const address = `/uploads/${id}/${fileName}`;
+  if (blobUploads()) {
+    await put(address.slice(1), file, { access: "private", allowOverwrite: true, contentType: file.type || undefined });
+    return address;
   }
   const dir = path.join(UPLOADS, id);
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, fileName), Buffer.from(await file.arrayBuffer()));
-  return `/uploads/${id}/${fileName}`;
+  return address;
+}
+
+/** An upload from Blob by its address, or null. For the /uploads route and readUploadText. */
+export async function getBlobUpload(address: string) {
+  const result = await get(address.replace(/^\//, ""), { access: "private" }).catch(() => null);
+  return result?.statusCode === 200 ? result : null;
 }
 
 /** The text of an upload saved by saveUpload, or "" when it can't be read. */
 export async function readUploadText(address: string): Promise<string> {
   try {
-    if (/^https?:\/\//.test(address)) {
-      const res = await fetch(address);
-      return res.ok ? await res.text() : "";
+    if (blobUploads()) {
+      const blob = await getBlobUpload(address);
+      return blob ? await new Response(blob.stream).text() : "";
     }
     return await readFile(path.join(process.cwd(), "public", address), "utf8");
   } catch {
