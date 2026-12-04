@@ -1,7 +1,7 @@
 import { Column, Heading } from "@once-ui-system/core";
 import { RaceHeader } from "../../components/RaceHeader";
 import { RaceExplorer } from "../../components/RaceExplorer";
-import { ALL_RACES_ID, HomeSections } from "../../components/HomeSections";
+import { ALL_RACES_ID } from "../../components/HomeSections";
 import { TopBar } from "../../components/TopBar";
 import { getCourseRaces, getHeroCourse, getRaces } from "../../lib/races";
 import { CourseRaces } from "../../components/CourseRaces";
@@ -36,6 +36,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         course={course}
       />
       <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80">
+        {/* Kept short on purpose: the next course, then every race. The list's view switch covers cards, map and calendar. */}
         <Column maxWidth="l" gap="80" fillWidth>
           {/* Races with a course map, promoted above the full list. */}
           <CourseRaces races={courseRaces} />
@@ -49,7 +50,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               <RaceExplorer races={races} series={series} />
             </Suspense>
           </Column>
-          <HomeSections races={races} />
         </Column>
       </Column>
     </>

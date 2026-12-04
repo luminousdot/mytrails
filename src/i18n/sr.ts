@@ -52,14 +52,13 @@ export const sr: Dictionary = {
   },
   home: {
     title: "Pronađi svoju sledeću startnu liniju",
-    lead: "{races} trail i planinskih trka u {countries} jugoistočne Evrope, {next}. Demo podaci sa ITRA i mountain-race.rs, {date}",
+    lead: "{races} trail i planinskih trka u {countries} jugoistočne Evrope.",
     countries: { one: "{n} zemlji", few: "{n} zemlje", other: "{n} zemalja" },
     nextToday: "{name} je danas",
     nextIn: { one: "sledeći start za {n} dan", few: "sledeći start za {n} dana", other: "sledeći start za {n} dana" },
     noNext: "nema predstojećih trka",
     nextBadge: "Sledeće",
     browse: "Pregledaj trke",
-    mapHint: "Pređi preko obojenog dela staze da vidiš uspon.",
     mapOpen: "Otvori mapu staze",
     mapEyebrow: "Sledeća staza",
   },
@@ -105,6 +104,7 @@ export const sr: Dictionary = {
     inMonth: " u periodu {month}",
     emptyTitle: "Nijedna trka ne odgovara filterima",
     emptyText: "Probaj drugu zemlju ili dužinu, ili obriši filtere da vidiš celu sezonu.",
+    showMore: "Prikaži još {n} (ukupno {total})",
     showAllRaces: "Prikaži sve trke",
   },
   list: {

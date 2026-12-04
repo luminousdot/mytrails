@@ -144,13 +144,8 @@ export function HeroCourseMap({
         maxWidth="24rem"
         s={{ bottom: "8", left: "8" }}
       >
-        {kept ? (
-          <SectionSummary section={kept} />
-        ) : (
-          <Text textVariant="body-default-s" onBackground="neutral-medium" wrap="pretty">
-            {t.home.mapHint}
-          </Text>
-        )}
+        {/* A pinned climb shows its numbers here; otherwise the card stays to the legend and the way in. */}
+        {kept && <SectionSummary section={kept} />}
         <Row gap="12" vertical="center" wrap>
           <Legend solid="brand-strong" label={t.raceMap.legendClimb} />
           <Legend solid="danger-strong" label={t.raceMap.legendSteep} />

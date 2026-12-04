@@ -45,8 +45,8 @@ export function RaceList({
         results: (n) => plural(lang, n, t.table.results),
       }}
       paginated={paginated}
-      defaultPerPage={20}
-      perPageOptions={[20, 50, 100]}
+      defaultPerPage={10}
+      perPageOptions={[10, 20, 50, 100]}
       getRowId={(race) => race.id}
       rows={races}
       columns={[

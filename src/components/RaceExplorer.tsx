@@ -18,7 +18,7 @@ import { useSearchParams } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { fill, plural } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
-import { bucketKeys, countryName, formatDate, matches, seriesName, toDate } from "../lib/race-utils";
+import { bucketKeys, countryName, formatDate, formatNumber, matches, seriesName, toDate } from "../lib/race-utils";
 import type { Race, RaceFilters, RaceSeries } from "../lib/types";
 import { RaceAgenda } from "./RaceAgenda";
 import { RaceCards } from "./RaceCards";
@@ -27,6 +27,9 @@ import { RaceMap } from "./RaceMap";
 import { SeasonStrip } from "./SeasonStrip";
 import { FILTERS_ID } from "./HeaderSearch";
 import { Summi } from "./Summi";
+
+/** Races per page in the cards. */
+const PAGE = 12;
 
 export type View = "list" | "cards" | "map" | "calendar";
 
@@ -117,6 +120,19 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
       return d.getFullYear() === month.getFullYear() && d.getMonth() === month.getMonth();
     });
   }, [matching, monthOnly, month, view]);
+  // The cards start short; "Show more" adds a page. A new filter starts over.
+  const pagingKey = JSON.stringify([filters, monthOnly, view]);
+  const [paging, setPaging] = useState({ key: pagingKey, limit: PAGE });
+  const limit = paging.key === pagingKey ? paging.limit : PAGE;
+  const page = shown.slice(0, limit);
+  const more =
+    shown.length > limit ? (
+      <Row fillWidth horizontal="center" paddingTop="8">
+        <Button variant="secondary" onClick={() => setPaging({ key: pagingKey, limit: limit + PAGE })}>
+          {fill(t.filters.showMore, { n: formatNumber(Math.min(PAGE, shown.length - limit), lang), total: formatNumber(shown.length, lang) })}
+        </Button>
+      </Row>
+    ) : null;
   const filtered =
     monthOnly || filters.country !== "all" || filters.series !== "all" || filters.distance !== "all" || filters.itraOnly || filters.search !== "";
   const clearAll = () => {
@@ -332,9 +348,13 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
           />
         </Column>
       ) : view === "list" ? (
+        // The table pages itself.
         <RaceList races={shown} />
       ) : view === "cards" ? (
-        <RaceCards races={shown} />
+        <>
+          <RaceCards races={page} />
+          {more}
+        </>
       ) : view === "map" ? (
         <RaceMap races={shown} />
       ) : (

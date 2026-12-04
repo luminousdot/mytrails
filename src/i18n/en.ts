@@ -55,14 +55,13 @@ export const en = {
   },
   home: {
     title: "Find your next start line",
-    lead: "{races} trail and mountain races across {countries} of Southeast Europe, {next}. Demo data from ITRA and mountain-race.rs, {date}.",
+    lead: "{races} trail and mountain races across {countries} of Southeast Europe.",
     countries: p({ one: "{n} country", other: "{n} countries" }),
     nextToday: "{name} is today",
     nextIn: p({ one: "next start in {n} day", other: "next start in {n} days" }),
     noNext: "no upcoming starts",
     nextBadge: "Next",
     browse: "Browse races",
-    mapHint: "Point at a coloured stretch to see the climb.",
     mapOpen: "Open the course map",
     mapEyebrow: "Next course",
   },
@@ -108,6 +107,7 @@ export const en = {
     inMonth: " in {month}",
     emptyTitle: "No races match these filters",
     emptyText: "Try another country or distance, or clear the filters to see the whole season.",
+    showMore: "Show {n} more ({total} in all)",
     showAllRaces: "Show all races",
   },
   list: {
