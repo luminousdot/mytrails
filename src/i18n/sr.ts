@@ -581,9 +581,10 @@ export const sr: Dictionary = {
     next: "Uskoro: tvoje istrčane trke, procene vremena i spremnost za sačuvane trke.",
   },
   auth: {
+    google: "Nastavi preko Google naloga",
     strava: "Nastavi preko Strave",
     stravaLead: "Trkači: tvoja stranica, trke koje si istrčao i procena cilja iz tvojih treninga.",
-    orEmail: "Organizatori: prijava emailom",
+    orEmail: "Ili kodom na email",
     signIn: "Prijava",
     signOut: "Odjavi se",
     signedInAs: "Prijavljen kao",

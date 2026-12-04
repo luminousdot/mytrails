@@ -14,6 +14,7 @@ import {
   Text,
 } from "@once-ui-system/core";
 import type { Metadata } from "next";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { TopBar } from "../../../components/TopBar";
@@ -150,11 +151,11 @@ function Profile({ lang, t, p }: { lang: Locale; t: Dictionary; p: StravaProfile
               {m.next}
             </Text>
           </Column>
-          <SmartLink href="https://www.strava.com" suffixIcon="arrowUpRight">
-            <Text textVariant="label-strong-s" style={{ color: "#FC4C02" }}>
-              {m.poweredBy}
-            </Text>
-          </SmartLink>
+          {/* Strava's "Powered by Strava" logo, unchanged: dark ink in light theme, white in dark. */}
+          <a href="https://www.strava.com" aria-label={m.poweredBy}>
+            <Image className="strava-light" src="/brand/strava/powered-by-black.svg" alt="" width={146} height={15} unoptimized />
+            <Image className="strava-dark" src="/brand/strava/powered-by-white.svg" alt="" width={146} height={15} unoptimized />
+          </a>
         </Row>
       </Column>
     </Column>

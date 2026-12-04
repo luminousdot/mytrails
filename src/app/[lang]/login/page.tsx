@@ -21,6 +21,7 @@ export default async function LoginPage({ params }: Props) {
         <LoginForm
           dev={process.env.NODE_ENV !== "production"}
           strava={!!(process.env.STRAVA_CLIENT_ID && process.env.STRAVA_CLIENT_SECRET)}
+          google={!!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)}
         />
       </Suspense>
     </>

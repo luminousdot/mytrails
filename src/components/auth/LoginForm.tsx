@@ -14,6 +14,7 @@ import {
   SmartLink,
   Text,
 } from "@once-ui-system/core";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { fill, localePath } from "../../i18n";
@@ -28,7 +29,7 @@ type Step = "email" | "code" | "done";
  * Sign in with an email code (Once UI's Login5 block, in our styling): email,
  * then a 6-digit code. The passkey button waits for real accounts.
  */
-export function LoginForm({ dev, strava }: { dev: boolean; strava: boolean }) {
+export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boolean; google: boolean }) {
   const { t, lang } = useI18n();
   const a = t.auth;
   const router = useRouter();
@@ -58,6 +59,14 @@ export function LoginForm({ dev, strava }: { dev: boolean; strava: boolean }) {
       }
     });
   };
+
+  // Off to Google or Strava; they send the visitor back to `next`.
+  const social = (provider: "google" | "strava") =>
+    start(async () => {
+      setError(null);
+      const { error: err } = await authClient.signIn.social({ provider, callbackURL: next });
+      if (err) setError(a.failed);
+    });
 
   const verify = (value = code) => {
     setError(null);
@@ -109,27 +118,36 @@ export function LoginForm({ dev, strava }: { dev: boolean; strava: boolean }) {
 
         {error && <Feedback tone="danger" description={error} />}
 
-        {step === "email" && strava && (
+        {step === "email" && (strava || google) && (
           <Column fillWidth gap="8">
-            <Button
-              type="button"
-              fillWidth
-              size="l"
-              variant="secondary"
-              prefixIcon="shoe"
-              loading={pending}
-              onClick={() =>
-                start(async () => {
-                  const { error: err } = await authClient.signIn.social({ provider: "strava", callbackURL: next });
-                  if (err) setError(a.failed);
-                })
-              }
-            >
-              {a.strava}
-            </Button>
-            <Text textVariant="label-default-xs" onBackground="neutral-weak" align="center" wrap="balance">
-              {a.stravaLead}
-            </Text>
+            {google && (
+              <Button type="button" fillWidth size="l" variant="secondary" prefixIcon="google" loading={pending} onClick={() => social("google")}>
+                {a.google}
+              </Button>
+            )}
+            {strava && (
+              <Column fillWidth gap="8">
+                {/* Strava's own "Connect with Strava" artwork, unchanged, as their brand rules ask. */}
+                <Row
+                  as="button"
+                  type="button"
+                  fillWidth
+                  center
+                  paddingY="4"
+                  radius="m"
+                  cursor="interactive"
+                  disabled={pending}
+                  aria-label={a.strava}
+                  onClick={() => social("strava")}
+                  style={{ opacity: pending ? 0.6 : 1 }}
+                >
+                  <Image src="/brand/strava/connect-orange.svg" alt="" width={237} height={48} unoptimized priority />
+                </Row>
+                <Text textVariant="label-default-xs" onBackground="neutral-weak" align="center" wrap="balance">
+                  {a.stravaLead}
+                </Text>
+              </Column>
+            )}
             <Row fillWidth vertical="center" gap="12" paddingTop="8">
               <Line flex={1} />
               <Text textVariant="label-default-xs" onBackground="neutral-weak">

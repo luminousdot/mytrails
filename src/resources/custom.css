@@ -15,3 +15,9 @@ table,
 .font-display {
   letter-spacing: -0.015em;
 }
+
+/* Strava's logo comes in fixed colours: show the one that fits the theme. */
+[data-theme="dark"] .strava-light,
+[data-theme="light"] .strava-dark {
+  display: none;
+}
