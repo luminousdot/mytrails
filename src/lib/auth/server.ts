@@ -12,22 +12,27 @@ import { stravaProvider } from "./strava-provider";
 import { app } from "../../resources/app";
 import { sendSignInCode } from "./mail";
 import { isSuperadminEmail } from "./roles";
+import { getPool } from "../db";
 
 /**
- * Accounts: Better Auth on a SQLite file in data/db (a volume on goblin).
+ * Accounts: Better Auth on Postgres (Neon) when DATABASE_URL is set, as on
+ * Vercel, which has no lasting disk; otherwise on a SQLite file in data/db
+ * (local development, or a volume on goblin).
  * Organisers and the superadmin sign in with a 6-digit email code; runners
  * will sign in with Strava (see docs/superpowers/specs/2026-12-03-accounts.md).
  */
 function createAuth() {
+  const pool = getPool();
   const dir = path.join(process.cwd(), "data", "db");
-  mkdirSync(dir, { recursive: true });
+  if (!pool) mkdirSync(dir, { recursive: true });
 
   const options = {
     appName: app.name,
     // Unset, Better Auth takes the address from each request (localhost in dev, goblin there).
     baseURL: process.env.BETTER_AUTH_URL,
-    secret: process.env.BETTER_AUTH_SECRET || storedSecret(dir),
-    database: new DatabaseSync(path.join(dir, "mytrails.sqlite")),
+    // With a hosted database there is no disk to keep a secret on, so BETTER_AUTH_SECRET is required there.
+    secret: process.env.BETTER_AUTH_SECRET || (pool ? missingSecret() : storedSecret(dir)),
+    database: pool ?? new DatabaseSync(path.join(dir, "mytrails.sqlite")),
     user: {
       additionalFields: {
         // "superadmin" for the addresses in SUPERADMIN_EMAILS, "user" for everyone else.
@@ -80,6 +85,10 @@ function storedSecret(dir: string): string {
   const file = path.join(dir, ".auth-secret");
   if (!existsSync(file)) writeFileSync(file, randomBytes(32).toString("hex"), { mode: 0o600 });
   return readFileSync(file, "utf8").trim();
+}
+
+function missingSecret(): never {
+  throw new Error("BETTER_AUTH_SECRET must be set when DATABASE_URL is");
 }
 
 type AuthInstance = ReturnType<typeof createAuth>;

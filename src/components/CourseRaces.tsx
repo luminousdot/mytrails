@@ -25,7 +25,7 @@ export function CourseRaces({ races }: { races: Race[] }) {
           {t.sections.courseLead}
         </Text>
       </Column>
-      <RaceCards races={upcoming} />
+      <RaceCards races={upcoming} swipe />
     </Column>
   );
 }

@@ -1,37 +1,13 @@
 import "server-only";
 
 import { cacheTag } from "next/cache";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseGpx } from "./gpx";
+import { readDoc, readUploadText, saveUpload, writeDoc } from "./store";
 import type { DataReport, RaceDraft, Submission, SubmissionStatus } from "./organizer-types";
 import type { Race } from "./types";
 
-// The only code that touches organiser storage. Today: JSON files in
-// data/organizer/ and uploads in public/uploads/, which work on a local
-// machine only. Swapping in a database (and object storage) changes this file,
-// not the screens.
-
-const DIR = path.join(process.cwd(), "data", "organizer");
-const SUBMISSIONS = path.join(DIR, "submissions.json");
-const PUBLISHED = path.join(DIR, "published.json");
-const REPORTS = path.join(DIR, "reports.json");
-const UPLOADS = path.join(process.cwd(), "public", "uploads");
-// Kept apart from data/profiles so a claim never rewrites the demo dataset.
-export const ORGANIZER_PROFILES = path.join(DIR, "profiles");
-
-async function readJson<T>(file: string, fallback: T): Promise<T> {
-  try {
-    return JSON.parse(await readFile(file, "utf8")) as T;
-  } catch {
-    return fallback;
-  }
-}
-
-async function writeJson(file: string, data: unknown) {
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, JSON.stringify(data, null, 2) + "\n");
-}
+// Storage itself (files locally, Postgres and Blob on Vercel) lives in store.ts.
 
 function reference(): string {
   // No 0/O or 1/I, so it reads back over the phone.
@@ -51,27 +27,23 @@ function slugify(s: string): string {
     .replace(/^-|-$/g, "");
 }
 
-/** Saves an uploaded file under public/uploads/<id>/ and returns its public path. */
+/** Saves an uploaded file as uploads/<id>/<name><ext> and returns its address. */
 export async function storeUpload(id: string, file: File, name: string): Promise<string> {
-  const dir = path.join(UPLOADS, id);
-  await mkdir(dir, { recursive: true });
   const ext = path.extname(file.name).toLowerCase().replace(/[^.a-z0-9]/g, "") || "";
-  const fileName = `${name}${ext}`;
-  await writeFile(path.join(dir, fileName), Buffer.from(await file.arrayBuffer()));
-  return `/uploads/${id}/${fileName}`;
+  return saveUpload(id, `${name}${ext}`, file);
 }
 
 export async function newSubmissionId(): Promise<string> {
-  const existing = new Set((await readJson<Submission[]>(SUBMISSIONS, [])).map((s) => s.id));
+  const existing = new Set((await readDoc<Submission[]>("submissions", [])).map((s) => s.id));
   let id = reference();
   while (existing.has(id)) id = reference();
   return id;
 }
 
 export async function createSubmission(submission: Submission): Promise<Submission> {
-  const all = await readJson<Submission[]>(SUBMISSIONS, []);
+  const all = await readDoc<Submission[]>("submissions", []);
   all.push(submission);
-  await writeJson(SUBMISSIONS, all);
+  await writeDoc("submissions", all);
   return submission;
 }
 
@@ -83,7 +55,7 @@ export const REPORTS_TAG = "data-reports";
 export async function listSubmissions(status?: SubmissionStatus): Promise<Submission[]> {
   "use cache";
   cacheTag(SUBMISSIONS_TAG);
-  const all = await readJson<Submission[]>(SUBMISSIONS, []);
+  const all = await readDoc<Submission[]>("submissions", []);
   return all
     .filter((s) => !status || s.status === status)
     .sort((a, b) => b.submitted_at.localeCompare(a.submitted_at));
@@ -97,7 +69,7 @@ export async function getSubmission(id: string): Promise<Submission | null> {
 export async function getPublished(): Promise<Race[]> {
   "use cache";
   cacheTag(PUBLISHED_TAG);
-  return readJson<Race[]>(PUBLISHED, []);
+  return readDoc<Race[]>("published", []);
 }
 
 async function geocode(city: string, country: string): Promise<[number, number] | null> {
@@ -132,11 +104,10 @@ async function toRace(s: Submission, existing: Race | undefined): Promise<Race> 
   let start: [number, number] | null = null;
   const withGpx = distances.find((x) => x.gpx_url);
   if (withGpx?.gpx_url) {
-    const xml = await readFile(path.join(process.cwd(), "public", withGpx.gpx_url), "utf8").catch(() => "");
+    const xml = await readUploadText(withGpx.gpx_url);
     const track = xml ? parseGpx(xml) : null;
     if (track) {
-      await mkdir(ORGANIZER_PROFILES, { recursive: true });
-      await writeFile(path.join(ORGANIZER_PROFILES, `${id}.json`), JSON.stringify(track.profile) + "\n");
+      await writeDoc(`profiles/${id}`, track.profile);
       profile = {
         distance_km: track.distance_km,
         elevation_gain_m: track.elevation_gain_m,
@@ -183,24 +154,24 @@ export async function reviewSubmission(
   note: string,
   findListed: (raceId: string) => Promise<Race | undefined>,
 ): Promise<Submission> {
-  const all = await readJson<Submission[]>(SUBMISSIONS, []);
+  const all = await readDoc<Submission[]>("submissions", []);
   const s = all.find((x) => x.id === id);
   if (!s) throw new Error(`No submission ${id}`);
 
   if (decision === "approved") {
-    const published = await readJson<Race[]>(PUBLISHED, []);
+    const published = await readDoc<Race[]>("published", []);
     const existing = s.claim ? (published.find((r) => r.id === s.claim?.raceId) ?? (await findListed(s.claim.raceId))) : undefined;
     const race = await toRace(s, existing);
     const taken = new Set(published.filter((r) => r.id !== race.id).map((r) => r.slug));
     if (!existing && taken.has(race.slug)) race.slug = `${race.slug}-${race.date_start.slice(0, 4)}`;
-    await writeJson(PUBLISHED, [...published.filter((r) => r.id !== race.id), race]);
+    await writeDoc("published", [...published.filter((r) => r.id !== race.id), race]);
     s.published_slug = race.slug;
   }
 
   s.status = decision;
   s.reviewed_at = new Date().toISOString();
   s.review_note = note || undefined;
-  await writeJson(SUBMISSIONS, all);
+  await writeDoc("submissions", all);
   return s;
 }
 
@@ -208,17 +179,17 @@ export async function reviewSubmission(
 export async function readUploadedTrack(gpxUrl: string) {
   "use cache";
   cacheTag(SUBMISSIONS_TAG);
-  const xml = await readFile(path.join(process.cwd(), "public", gpxUrl), "utf8").catch(() => "");
+  const xml = await readUploadText(gpxUrl);
   return xml ? parseGpx(xml) : null;
 }
 
 export async function createReport(report: Omit<DataReport, "id">): Promise<DataReport> {
-  const all = await readJson<DataReport[]>(REPORTS, []);
+  const all = await readDoc<DataReport[]>("reports", []);
   const existing = new Set(all.map((r) => r.id));
   let id = reference().replace("MT-", "R-");
   while (existing.has(id)) id = reference().replace("MT-", "R-");
   const saved = { ...report, id };
-  await writeJson(REPORTS, [...all, saved]);
+  await writeDoc("reports", [...all, saved]);
   return saved;
 }
 
@@ -226,14 +197,14 @@ export async function createReport(report: Omit<DataReport, "id">): Promise<Data
 export async function listReports(): Promise<DataReport[]> {
   "use cache";
   cacheTag(REPORTS_TAG);
-  const all = await readJson<DataReport[]>(REPORTS, []);
+  const all = await readDoc<DataReport[]>("reports", []);
   return all.sort((a, b) => b.sent_at.localeCompare(a.sent_at));
 }
 
 export async function markReportDone(id: string): Promise<void> {
-  const all = await readJson<DataReport[]>(REPORTS, []);
+  const all = await readDoc<DataReport[]>("reports", []);
   const report = all.find((r) => r.id === id);
   if (!report) throw new Error(`No report ${id}`);
   report.status = "done";
-  await writeJson(REPORTS, all);
+  await writeDoc("reports", all);
 }

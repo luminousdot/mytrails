@@ -72,7 +72,7 @@ export function HomeSections({ races }: { races: Race[] }) {
 
       {featured.length > 0 && (
         <Section title={t.sections.featuredTitle} lead={t.sections.featuredLead} view="cards">
-          <RaceCards races={featured} />
+          <RaceCards races={featured} swipe />
         </Section>
       )}
 

@@ -73,7 +73,8 @@ export function HeroCourseMap({
 
   return (
     <Column fill position="relative">
-      <TrailMap fill controls={false} onMapLoad={onLoad} defaultViewport={{ center: path[0], zoom: 11 }}>
+      {/* The frame around it draws the edge and corners; the map itself stays square and borderless. */}
+      <TrailMap fill radius="none" border={undefined} controls={false} onMapLoad={onLoad} defaultViewport={{ center: path[0], zoom: 11 }}>
         <MapRoute path={path} tone="neutral" width={5} />
         {sections.map((sec, i) => (
           <MapRoute key={`${sec.kind}-${i}`} path={sec.path} tone={sec.kind === "steep" ? "danger" : "brand"} width={5} />

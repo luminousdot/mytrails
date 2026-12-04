@@ -223,12 +223,25 @@ export function RaceMapLayout({
       <Column position="absolute" top="0" left="0" fill s={{ position: "relative", height: "50dvh" }}>
         <TrailMap
           fill
+          radius="none"
+          border={undefined}
           controls={false}
           onMapLoad={(map) => {
             mapRef.current = map;
             frame(map, hasTrack ? path : null);
-            // On phones the map's box settles after load; fit the course again once it has.
-            map.once("idle", () => frame(map, hasTrack ? path : null));
+            // On phones the map's box settles after load (and the toolbar resizes the
+            // viewport); fit the course again whenever the box changes, until the runner moves the map.
+            let moved = false;
+            map.once("dragstart", () => (moved = true));
+            map.on("zoomstart", (e) => {
+              if (e.originalEvent) moved = true;
+            });
+            const box = new ResizeObserver(() => {
+              map.resize();
+              if (!moved) frame(map, hasTrack ? path : null);
+            });
+            box.observe(map.getContainer());
+            map.once("remove", () => box.disconnect());
             bindSections(map);
           }}
           defaultViewport={{ center: start, zoom: hasTrack ? 12 : 11 }}
@@ -623,7 +636,7 @@ function frame(map: MapLibreMap, path: [number, number][] | null, start?: [numbe
     ],
     {
       // Room for the panels (22rem plus gaps) and the elevation strip.
-      padding: wide ? { left: 400, right: 400, top: 110, bottom: 260 } : 40,
+      padding: wide ? { left: 400, right: 400, top: 110, bottom: 260 } : { top: 48, bottom: 48, left: 64, right: 64 },
       duration: 0,
     },
   );
@@ -645,7 +658,7 @@ function Panel({ side, bare, children }: { side: "left" | "right"; bare?: boolea
       style={{ top: PANEL_TOP }}
       scrollbar="minimal"
       m={side === "right" ? { hide: true } : undefined}
-      s={{ position: "relative", top: undefined, bottom: undefined, left: undefined, right: undefined, width: "100%", radius: undefined, shadow: undefined, hide: false, style: { top: "auto" } }}
+      s={{ position: "relative", top: undefined, bottom: undefined, left: undefined, right: undefined, width: "100%", radius: undefined, shadow: undefined, hide: false, padding: bare ? "16" : undefined, style: { top: "auto" } }}
     >
       {children}
     </Column>

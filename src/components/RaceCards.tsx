@@ -10,15 +10,41 @@ import type { Race } from "../lib/types";
 import { RaceCover } from "./RaceCover";
 
 
-export function RaceCards({ races }: { races: Race[] }) {
-  return (
-    <Grid as="ul" columns="3" gap="16" m={{ columns: "2" }} s={{ columns: "1" }}>
+/**
+ * Race cards in a grid. With `swipe`, phones get one row to swipe through
+ * instead of a tall stack (home sections, where the full list follows).
+ */
+export function RaceCards({ races, swipe }: { races: Race[]; swipe?: boolean }) {
+  const grid = (
+    <Grid as="ul" columns="3" gap="16" m={{ columns: "2" }} s={{ columns: "1", hide: swipe }}>
       {races.map((race) => (
         <Column as="li" key={race.id} fillWidth>
           <RaceCard race={race} />
         </Column>
       ))}
     </Grid>
+  );
+  if (!swipe) return grid;
+  return (
+    <>
+      {grid}
+      <Row
+        as="ul"
+        hide
+        s={{ hide: false }}
+        gap="12"
+        overflowX="auto"
+        scrollbar="minimal"
+        paddingBottom="8"
+        style={{ scrollSnapType: "x mandatory", marginInline: "calc(-1 * var(--static-space-24))", paddingInline: "var(--static-space-24)" }}
+      >
+        {races.map((race) => (
+          <Column as="li" key={race.id} style={{ flex: "0 0 82%", scrollSnapAlign: "center" }}>
+            <RaceCard race={race} />
+          </Column>
+        ))}
+      </Row>
+    </>
   );
 }
 
