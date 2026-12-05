@@ -4,12 +4,11 @@
   color: var(--neutral-on-background-strong);
 }
 
-.header-nav > a {
-  border-color: transparent;
-}
-
-.race-list > :has(> table) {
-  border: 0;
+/* Override Once UI borders across components and interaction states. */
+*,
+*::before,
+*::after {
+  border-width: 0 !important;
 }
 
 /* Distances, climbs and dates line up in columns. */

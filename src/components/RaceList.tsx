@@ -32,7 +32,6 @@ export function RaceList({
   const { lang, t } = useI18n();
   return (
     <Table<Race>
-      className="race-list"
       aria-label={t.list.label}
       labels={{
         pagination: t.table.pagination,

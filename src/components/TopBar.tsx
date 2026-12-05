@@ -90,7 +90,7 @@ export function TopBar() {
           <CalendarMenu />
         </Suspense>
       </Row>
-      <Row as="nav" className="header-nav" aria-label={t.nav.main} s={{ hide: true }} gap="4" fillWidth center>
+      <Row as="nav" aria-label={t.nav.main} s={{ hide: true }} gap="4" fillWidth center>
         {links.map(([path, label]) => {
           const href = localePath(lang, path);
           const section = path === "/" ? href + "/races" : href;
