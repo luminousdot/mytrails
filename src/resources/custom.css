@@ -4,6 +4,10 @@
   color: var(--neutral-on-background-strong);
 }
 
+.race-list > :has(> table) {
+  border: 0;
+}
+
 /* Distances, climbs and dates line up in columns. */
 table,
 [data-tabular] {
