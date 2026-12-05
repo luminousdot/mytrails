@@ -1,7 +1,7 @@
 "use client";
 
-import {BucketTag, SeriesTag } from "./RaceTags";
-import { Button, Column, Heading, IconButton, Row, SmartLink, Text } from "@once-ui-system/core";
+import { BucketTag, SeriesTag } from "./RaceTags";
+import { Button, Card, Column, Heading, IconButton, Row, Text } from "@once-ui-system/core";
 import { useMemo } from "react";
 import { formatDate, formatGain, formatKm, longest, place, raceBucket, toDate } from "../lib/race-utils";
 import { fill, localePath, plural, type Locale } from "../i18n";
@@ -101,7 +101,7 @@ export function RaceAgenda({
                   </Text>
                   <Text textVariant="heading-strong-l">{formatDate(lang, d, { day: "numeric" })}</Text>
                 </Column>
-                <Column as="ul" flex={1} minWidth="0" gap="16">
+                <Column as="ul" flex={1} minWidth="0" gap="8">
                   {list.map((race) => (
                     <AgendaRace key={race.id} race={race} lang={lang} />
                   ))}
@@ -123,21 +123,29 @@ function AgendaRace({ race, lang }: { race: Race; lang: Locale }) {
   const bucket = raceBucket(race);
   const top = longest(race);
   return (
-    <Column as="li" gap="4">
-      <SmartLink href={localePath(lang, `/races/${race.slug}`)}>
+    <Column as="li">
+      <Card
+        href={localePath(lang, `/races/${race.slug}`)}
+        background="transparent"
+        border={false}
+        radius="m"
+        direction="column"
+        padding="8"
+        gap="4"
+      >
         <Text textVariant="label-strong-m" onBackground="neutral-strong">
           {race.name}
         </Text>
-      </SmartLink>
-      <Row gap="8" vertical="center" wrap>
-        <Text textVariant="body-default-s" onBackground="neutral-weak" data-tabular>
-          {place(race, lang)} · {formatKm(top?.distance_km, lang)} · {formatGain(top?.elevation_gain_m, lang)}
-        </Text>
-        <BucketTag bucket={bucket} />
-        {race.series?.map((s) => (
-          <SeriesTag key={s.slug} title={s.title} />
-        ))}
-      </Row>
+        <Row gap="8" vertical="center" wrap>
+          <Text textVariant="body-default-s" onBackground="neutral-weak" data-tabular>
+            {place(race, lang)} · {formatKm(top?.distance_km, lang)} · {formatGain(top?.elevation_gain_m, lang)}
+          </Text>
+          <BucketTag bucket={bucket} />
+          {race.series?.map((s) => (
+            <SeriesTag key={s.slug} title={s.title} />
+          ))}
+        </Row>
+      </Card>
     </Column>
   );
 }
