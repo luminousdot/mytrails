@@ -13,15 +13,13 @@ export function TabBar() {
   const { lang, t } = useI18n();
   const pathname = usePathname();
   const tabs = [
-    { href: "/", icon: "mountains", label: t.nav.races },
+    { href: "/calendar", icon: "calendar", label: t.nav.calendar },
     { href: "/my-races", icon: "bookmark", label: t.myRaces.nav },
     { href: "/series", icon: "flag", label: t.series.nav },
     { href: "/blog", icon: "newspaper", label: t.blog.nav },
   ] as const;
-  const home = localePath(lang, "/");
   const active = (href: string) => {
     const path = localePath(lang, href);
-    if (href === "/") return pathname === home || pathname.startsWith(`${home}/races`);
     return pathname === path || pathname.startsWith(`${path}/`);
   };
 

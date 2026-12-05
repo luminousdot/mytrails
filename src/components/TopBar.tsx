@@ -22,19 +22,21 @@ function CalendarMenu() {
   const pathname = usePathname();
   const router = useRouter();
   const home = localePath(lang, "/");
+  const calendar = localePath(lang, "/calendar");
+  const onCalendar = pathname === calendar;
   const [open, setOpen] = useState(false);
   const countries = [...new Set(races.map((r) => r.country))]
     .map((value) => ({ value, label: countryName(value, lang) }))
     .sort((a, b) => a.label.localeCompare(b.label, lang));
   const options = [{ value: "all", label: t.nav.region }, ...countries];
-  const current = options.find((c) => pathname === home && c.value === params.get("country")) ?? options[0];
+  const current = options.find((c) => (pathname === home || onCalendar) && c.value === params.get("country")) ?? options[0];
 
   function choose(value: string) {
     setOpen(false);
-    const query = new URLSearchParams(pathname === home ? window.location.search : "");
+    const query = new URLSearchParams(pathname === home || onCalendar ? window.location.search : "");
     if (value === "all") query.delete("country");
     else query.set("country", value);
-    const href = home + (query.size ? "?" + query : "") + "#" + ALL_RACES_ID;
+    const href = (onCalendar ? calendar : home) + (query.size ? "?" + query : "") + (onCalendar ? "" : "#" + ALL_RACES_ID);
     if (pathname === home) {
       window.history.pushState(null, "", href);
       document.getElementById(ALL_RACES_ID)?.scrollIntoView();
@@ -79,7 +81,7 @@ export function TopBar() {
   const { lang, t } = useI18n();
   const pathname = usePathname();
   const links = [
-    ["/", t.nav.calendar], ["/series", t.series.nav], ["/my-races", t.myRaces.nav], ["/blog", t.blog.nav],
+    ["/calendar", t.nav.calendar], ["/series", t.series.nav], ["/my-races", t.myRaces.nav], ["/blog", t.blog.nav],
   ];
   return (
     <Row as="header" fillWidth borderBottom background="page" paddingX="16" minHeight="56"
@@ -93,8 +95,7 @@ export function TopBar() {
       <Row as="nav" aria-label={t.nav.main} s={{ hide: true }} gap="4" fillWidth center>
         {links.map(([path, label]) => {
           const href = localePath(lang, path);
-          const section = path === "/" ? href + "/races" : href;
-          const active = pathname === href || pathname.startsWith(section + "/");
+          const active = pathname === href || pathname.startsWith(href + "/");
           return <ToggleButton key={path} size="s" href={href} label={label} selected={active}
             aria-current={active ? "page" : undefined} />;
         })}
