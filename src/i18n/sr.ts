@@ -273,6 +273,17 @@ export const sr: Dictionary = {
     backToCalendar: "Nazad na kalendar",
     addAnother: "Dodaj još jednu trku",
   },
+  raceOnboarding: {
+    basics: "Osnovni podaci",
+    page: "Stranica trke",
+    review: "Kontakt i pregled",
+    continue: "Nastavi",
+    edit: "Izmeni",
+    progress: "Završeno: {n} od 4 koraka",
+    progressLabel: "Napredak prijave",
+    photosCount: "Fotografije: {n}",
+    courseDetails: "Detalji staze",
+  },
   form: {
     raceTitle: "Trka",
     raceText: "Ono što trkači prvo vide na stranici trke.",

@@ -276,6 +276,17 @@ export const en = {
     backToCalendar: "Back to the calendar",
     addAnother: "Add another race",
   },
+  raceOnboarding: {
+    basics: "Race basics",
+    page: "Race page",
+    review: "Contact and review",
+    continue: "Continue",
+    edit: "Edit",
+    progress: "{n} of 4 steps complete",
+    progressLabel: "Submission progress",
+    photosCount: "Photos: {n}",
+    courseDetails: "Course details",
+  },
   form: {
     raceTitle: "The race",
     raceText: "What runners see first on the race page.",

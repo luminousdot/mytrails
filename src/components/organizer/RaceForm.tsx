@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  Accordion,
   Button,
+  ProgressBar,
   Column,
   DateInput,
   Feedback,
@@ -54,6 +56,13 @@ const COUNTRIES = [
 ];
 const MAX_PHOTOS = 6;
 
+function errorStep(key: string) {
+  if (key.startsWith("distances")) return 1;
+  if (["website", "registration_url", "photos"].includes(key)) return 2;
+  if (key.startsWith("organizer.") || key === "claim_note") return 3;
+  return 0;
+}
+
 type Props =
   | { mode: "new"; initial: RaceDraft }
   | {
@@ -82,6 +91,10 @@ export function RaceForm(props: Props) {
   const [attempted, setAttempted] = useState(false);
   const [serverErrors, setServerErrors] = useState<DraftErrors>({});
   const [message, setMessage] = useState<string | null>(null);
+  const guided = props.mode === "new";
+  const [step, setStep] = useState(0);
+  const [reached, setReached] = useState(0);
+  const [checkedThrough, setCheckedThrough] = useState(-1);
   const [pending, setPending] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
   const showMessage = (m: string) => {
@@ -95,7 +108,9 @@ export function RaceForm(props: Props) {
     () => validate(race, organizer, props.mode, claimNote),
     [race, organizer, props.mode, claimNote],
   );
-  const errors: DraftErrors = attempted ? { ...serverErrors, ...live } : {};
+  const errors: DraftErrors = guided
+    ? { ...serverErrors, ...Object.fromEntries(Object.entries(live).filter(([key]) => errorStep(key) <= checkedThrough)) }
+    : attempted ? { ...serverErrors, ...live } : {};
   const err = (key: string) => (errors[key] ? t.errors[errors[key]!] : undefined);
 
   const set = (patch: Partial<RaceDraft>) =>
@@ -106,11 +121,60 @@ export function RaceForm(props: Props) {
       distances: r.distances.map((d, j) => (j === i ? { ...d, ...patch } : d)),
     }));
 
+  const steps = t.raceOnboarding;
+  const completed = [0, 1, 2, 3].filter(
+    (index) => (index < reached || index <= checkedThrough) && !Object.keys({ ...serverErrors, ...live }).some((key) => errorStep(key) === index),
+  );
+  const goTo = (index: number) => {
+    setMessage(null);
+    setStep(index);
+    requestAnimationFrame(() => document.getElementById(`race-step-${index}`)?.focus());
+  };
+
+  function advance() {
+    setCheckedThrough((previous) => Math.max(previous, step));
+    if (Object.keys(live).some((key) => errorStep(key) === step)) {
+      showMessage(t.form.fixFields);
+      return;
+    }
+    setReached((previous) => Math.max(previous, step + 1));
+    goTo(step + 1);
+  }
+
+  function renderStep(index: number, title: string, content: React.ReactNode) {
+    if (!guided) return content;
+    const open = step === index;
+    return (
+      <Column as="li" background="surface" radius="l" padding="12" gap="12">
+        <Button id={`race-step-${index}`} type="button" variant="tertiary" fillWidth horizontal="start"
+          prefixIcon={completed.includes(index) ? "checkCircle" : "chevronRight"}
+          aria-expanded={open} aria-controls={`race-panel-${index}`} aria-current={open ? "step" : undefined}
+          disabled={pending || index > reached} onClick={() => goTo(index)}>
+          {index + 1}. {title}
+        </Button>
+        <Column id={`race-panel-${index}`} hide={!open} gap="16">
+          {content}
+          {index < 3 && (
+            <Row horizontal="end">
+              <Button type="button" onClick={advance}>{steps.continue}</Button>
+            </Row>
+          )}
+        </Column>
+      </Column>
+    );
+  }
+
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (guided && step < 3) {
+      advance();
+      return;
+    }
     setAttempted(true);
+    if (guided) setCheckedThrough(3);
     setMessage(null);
     if (Object.keys(live).length) {
+      if (guided) setStep(Math.min(...Object.keys(live).map(errorStep)));
       showMessage(t.form.fixFields);
       return;
     }
@@ -135,6 +199,7 @@ export function RaceForm(props: Props) {
         return;
       }
       setServerErrors(result.errors);
+      if (guided && Object.keys(result.errors).length) setStep(Math.min(...Object.keys(result.errors).map(errorStep)));
       setMessage(
         result.message ? t.errors[result.message] : t.form.fixFields,
       );
@@ -152,6 +217,14 @@ export function RaceForm(props: Props) {
         <div ref={topRef} style={{ scrollMarginTop: "6rem" }} />
       {message && <Feedback tone="danger" title={message} />}
 
+        {guided && (
+          <Column gap="8">
+            <Text role="status" textVariant="body-default-s">{fill(steps.progress, { n: completed.length })}</Text>
+            <ProgressBar aria-label={steps.progressLabel} value={completed.length} max={4} size="s" />
+          </Column>
+        )}
+        <Column as={guided ? "ol" : "div"} gap="16">
+          {renderStep(0, steps.basics, (
         <Section
           title={t.form.raceTitle}
           description={t.form.raceText}
@@ -203,6 +276,7 @@ export function RaceForm(props: Props) {
               errorMessage={err("city")}
               error={!!err("city")}
             />
+            {!guided && <>
             <Input
               className="interactive-field"
               focusRing
@@ -233,6 +307,7 @@ export function RaceForm(props: Props) {
               onValueChange={(v) => set({ description: v })}
               span={2}
             />
+            </>}
           </Form>
           <StartPicker
             position={race.position}
@@ -240,6 +315,8 @@ export function RaceForm(props: Props) {
           />
         </Section>
 
+          ))}
+          {renderStep(1, t.form.distancesTitle, (
         <Section
           title={t.form.distancesTitle}
           description={t.form.distancesText}
@@ -300,6 +377,41 @@ export function RaceForm(props: Props) {
           </Row>
         </Section>
 
+          ))}
+          {renderStep(2, steps.page, (
+          <>
+            {guided && <Form columns={{ xl: 2, s: 1 }}>
+            <Input
+              className="interactive-field"
+              focusRing
+              id="race-website"
+              label={t.form.website}
+              value={race.website}
+              onValueChange={(v) => set({ website: v })}
+              errorMessage={err("website")}
+              error={!!err("website")}
+            />
+            <Input
+              className="interactive-field"
+              focusRing
+              id="race-registration"
+              label={t.form.registration}
+              value={race.registration_url}
+              onValueChange={(v) => set({ registration_url: v })}
+              errorMessage={err("registration_url")}
+              error={!!err("registration_url")}
+            />
+            <Textarea
+              className="interactive-field"
+              focusRing
+              id="race-description"
+              label={t.form.description}
+              lines={4}
+              value={race.description}
+              onValueChange={(v) => set({ description: v })}
+              span={2}
+            />
+            </Form>}
         <Section
           title={t.form.photosTitle}
           description={fill(t.form.photosText, { n: MAX_PHOTOS })}
@@ -356,6 +468,7 @@ export function RaceForm(props: Props) {
             )}
           </Row>
         </Section>
+          </>          ))}
 
         {props.mode === "claim" && (
           <Section
@@ -377,6 +490,8 @@ export function RaceForm(props: Props) {
           </Section>
         )}
 
+        {renderStep(3, steps.review, (
+        <>
         <Section
           title={t.form.youTitle}
           description={t.form.youText}
@@ -428,6 +543,24 @@ export function RaceForm(props: Props) {
           </Column>
         </Section>
 
+        {guided && (
+          <Column gap="8" paddingX="12">
+            {[
+              [steps.basics, [race.name, race.date_start, race.date_end, race.city, countryName(race.country, lang)].filter(Boolean).join(" · ")],
+              [t.form.distancesTitle, race.distances.map((distance) => [distance.name, distance.distance_km != null && `${distance.distance_km} km`].filter(Boolean).join(" · ")).join(", ")],
+              [steps.page, [race.registration_url || race.website, fill(steps.photosCount, { n: photos.length })].filter(Boolean).join(" · ")],
+            ].map(([title, summary], index) => (
+              <Row key={title} gap="8" vertical="center" horizontal="between">
+                <Column minWidth="0">
+                  <Text textVariant="label-strong-s">{title}</Text>
+                  <Text textVariant="body-default-s" onBackground="neutral-weak" style={{ overflowWrap: "anywhere" }}>{summary}</Text>
+                </Column>
+                <Button type="button" size="s" variant="tertiary" disabled={pending}
+                  aria-label={`${steps.edit} ${title}`} onClick={() => goTo(index)}>{steps.edit}</Button>
+              </Row>
+            ))}
+          </Column>
+        )}
         <Row
           gap="12"
           vertical="center"
@@ -443,6 +576,9 @@ export function RaceForm(props: Props) {
               ? t.form.sendClaim : t.form.sendRace}
           </Button>
         </Row>
+        </>
+        ))}
+        </Column>
       </Column>
     </form>
   );
@@ -552,6 +688,7 @@ function DistanceFields({
   onRemove?: () => void;
 }) {
   const { t } = useI18n();
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const msg = (code?: keyof Dictionary["errors"]) => (code ? t.errors[code] : undefined);
   const fileRef = useRef<HTMLInputElement>(null);
   const k = (f: string) => `distances.${index}.${f}`;
@@ -613,6 +750,12 @@ function DistanceFields({
           errorMessage={msg(errors[k("elevation_gain_m")])}
           error={!!errors[k("elevation_gain_m")]}
         />
+      </Form>
+      <Accordion title={t.raceOnboarding.courseDetails} size="s" titleVariant="label-strong-s"
+        open={detailsOpen || Object.keys(errors).some((key) => key.startsWith(`distances.${index}.`) && /start_time|gpx|aid/.test(key))}
+        onOpenChange={setDetailsOpen}>
+      <Column gap="12">
+      <Form columns={{ xl: 2, s: 1 }}>
         <Input
           className="interactive-field"
           focusRing
@@ -740,6 +883,8 @@ function DistanceFields({
           </Button>
         </Row>
       </Column>
+      </Column>
+      </Accordion>
     </Column>
   );
 }
