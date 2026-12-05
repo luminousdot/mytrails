@@ -21,6 +21,8 @@ export type PostMeta = {
   /** The race whose photo (or drawn map) is the cover. */
   coverRace: string;
   featured?: boolean;
+  /** A guest writer's name; posts without one are by the My Trails team. */
+  author?: string;
 };
 
 export type Post = PostMeta & { body: string };
