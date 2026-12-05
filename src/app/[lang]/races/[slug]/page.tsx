@@ -156,7 +156,6 @@ export default async function RacePage({ params }: { params: Params }) {
                     <RegistrationCTA race={race} />
                     <SaveShare race={race} />
                   </Row>
-                  <InfoRow label={r.date} value={when} />
                   {race.organizer && <InfoRow label={r.organiser} value={race.organizer.name} />}
                   <Row paddingX="16" paddingY="12" gap="8" wrap>
                     <Button variant="secondary" size="s" prefixIcon="map" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
