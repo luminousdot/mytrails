@@ -21,6 +21,28 @@
   background-color: var(--neutral-alpha-medium);
 }
 
+/* Once UI's month span includes a day-cell border that this site removes. */
+.race-calendar [role="row"]:has(> [role="gridcell"]) {
+  --calendar-lane-height: 2.875rem;
+}
+
+.race-calendar [role="gridcell"] > [style*="--calendar-span"] {
+  width: calc(var(--calendar-span) * 100% - 2 * var(--static-space-2));
+}
+
+.race-calendar button[data-solid="true"] {
+  min-height: 2.625rem;
+}
+
+.race-calendar-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* Distances, climbs and dates line up in columns. */
 table,
 [data-tabular] {

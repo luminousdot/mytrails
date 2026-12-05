@@ -39,6 +39,7 @@ export function RaceAgenda({
   return (
     <Column background="surface" radius="l" padding="16" gap="12" s={{ padding: "8" }}>
       <Calendar
+        className="race-calendar"
         events={events}
         date={date}
         onDateChange={onDateChange}
@@ -48,6 +49,7 @@ export function RaceAgenda({
         weekStartsOn={1}
         // The dates have no start times. Week and day display the event bars above the hours grid.
         height="0px"
+        renderEvent={(event) => <Text as="span" className="race-calendar-title" title={event.title}>{event.title}</Text>}
         onEventSelect={(event) => router.push(localePath(lang, `/races/${event.slug}`))}
         labels={{
           ...t.agenda,
