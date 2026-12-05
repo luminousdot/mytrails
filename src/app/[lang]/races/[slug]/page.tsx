@@ -143,25 +143,29 @@ export default async function RacePage({ params }: { params: Params }) {
                   </Text>
                 )}
                 <Column as="section" aria-label={r.info} background="surface" border radius="l">
-                  <Row fillWidth paddingX="12" paddingY="8" gap="4" vertical="center" overflowX="auto" scrollbar="minimal">
-                    {race.itra_url && (
-                      <Button variant="secondary" suffixIcon="arrowUpRight" href={race.itra_url}>
-                        ITRA
+                  <Row fillWidth paddingX="12" paddingY="8" gap="16" vertical="center" overflowX="auto" scrollbar="minimal">
+                    <Row gap="4" vertical="center" style={{ flexShrink: 0 }}>
+                      <Button variant="secondary" size="s" prefixIcon="map" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
+                        {r.directions}
                       </Button>
-                    )}
-                    {race.website && race.website !== race.registration_url && (
-                      <Button variant="secondary" suffixIcon="arrowUpRight" href={race.website}>
-                        {r.website}
+                      <Button variant="secondary" size="s" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
+                        {r.addToCalendar}
                       </Button>
-                    )}
-                    <RegistrationCTA race={race} />
-                    <SaveShare race={race} />
-                    <Button variant="secondary" size="s" prefixIcon="map" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
-                      {r.directions}
-                    </Button>
-                    <Button variant="secondary" size="s" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
-                      {r.addToCalendar}
-                    </Button>
+                    </Row>
+                    <Row gap="4" vertical="center" style={{ marginInlineStart: "auto", flexShrink: 0 }}>
+                      {race.itra_url && (
+                        <Button variant="secondary" suffixIcon="arrowUpRight" href={race.itra_url}>
+                          ITRA
+                        </Button>
+                      )}
+                      {race.website && race.website !== race.registration_url && (
+                        <Button variant="secondary" suffixIcon="arrowUpRight" href={race.website}>
+                          {r.website}
+                        </Button>
+                      )}
+                      <RegistrationCTA race={race} />
+                      <SaveShare race={race} />
+                    </Row>
                   </Row>
                 </Column>
                 <Row>
