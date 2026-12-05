@@ -8,7 +8,7 @@ import {
   formatGain,
   formatKm,
   longest,
-  place,
+  countryName,
   raceBucket,
 } from "../lib/race-utils";
 import { localePath, plural } from "../i18n";
@@ -51,6 +51,13 @@ export function RaceList({
       rows={races}
       columns={[
         {
+          header: t.list.race,
+          key: "race",
+          sortable: true,
+          sort: (a, b) => a.name.localeCompare(b.name),
+          cell: (race) => <RaceCell race={race} />,
+        },
+        {
           header: t.list.date,
           key: "date",
           width: "9rem",
@@ -62,13 +69,6 @@ export function RaceList({
               {formatDates(race, lang, false, true)}
             </Text>
           ),
-        },
-        {
-          header: t.list.race,
-          key: "race",
-          sortable: true,
-          sort: (a, b) => a.name.localeCompare(b.name),
-          cell: (race) => <RaceCell race={race} />,
         },
         {
           header: t.list.longest,
@@ -114,13 +114,6 @@ function RaceCell({ race }: { race: Race }) {
       <RaceThumb race={race} />
       {/* Shrinks with the cell, so long names and the tags wrap instead of running off a phone. */}
       <Column gap="4" flex={1} minWidth="0">
-        {/* On phones the date and number columns are hidden, so the date and distance join this cell. */}
-        <Row hide s={{ hide: false }}>
-          <Text textVariant="label-default-s" onBackground="brand-medium">
-            {formatDates(race, lang, false, true)} ·{" "}
-            {formatKm(top?.distance_km, lang)}
-          </Text>
-        </Row>
         <SmartLink href={localePath(lang, `/races/${race.slug}`)}>
           <Text textVariant="label-strong-m" onBackground="neutral-strong" wrap="balance">
             {race.name}
@@ -128,13 +121,20 @@ function RaceCell({ race }: { race: Race }) {
         </SmartLink>
         <Row gap="8" vertical="center" wrap>
           <Text textVariant="body-default-s" onBackground="neutral-weak">
-            {place(race, lang)} ·{" "}
+            {countryName(race.country, lang)}{race.city ? ` · ${race.city}` : ""} ·{" "}
             {plural(lang, race.distances.length, t.common.distances)}
           </Text>
           <BucketTag bucket={bucket} />
           {race.series?.map((s) => (
             <SeriesTag key={s.slug} title={s.title} />
           ))}
+        </Row>
+        {/* On phones the date and number columns are hidden, so the date and distance join this cell. */}
+        <Row hide s={{ hide: false }}>
+          <Text textVariant="label-default-s" onBackground="brand-medium">
+            {formatDates(race, lang, false, true)} ·{" "}
+            {formatKm(top?.distance_km, lang)}
+          </Text>
         </Row>
       </Column>
     </Row>
