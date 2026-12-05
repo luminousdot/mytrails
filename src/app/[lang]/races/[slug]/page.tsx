@@ -142,7 +142,7 @@ export default async function RacePage({ params }: { params: Params }) {
                   </Text>
                 )}
                 <Column as="section" aria-label={r.info} background="surface" border radius="l">
-                  <Row paddingX="16" paddingY="12" gap="8" vertical="center" wrap>
+                  <Row fillWidth paddingX="12" paddingY="8" gap="4" vertical="center" overflowX="auto" scrollbar="minimal">
                     {race.itra_url && (
                       <Button variant="secondary" suffixIcon="arrowUpRight" href={race.itra_url}>
                         ITRA
@@ -155,20 +155,15 @@ export default async function RacePage({ params }: { params: Params }) {
                     )}
                     <RegistrationCTA race={race} />
                     <SaveShare race={race} />
-                  </Row>
-                  {race.organizer && <InfoRow label={r.organiser} value={race.organizer.name} />}
-                  <Row paddingX="16" paddingY="12" gap="8" wrap>
                     <Button variant="secondary" size="s" prefixIcon="map" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
                       {r.directions}
                     </Button>
                     <Button variant="secondary" size="s" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
                       {r.addToCalendar}
                     </Button>
+                    <ReportError slug={race.slug} raceName={race.name} iconOnly />
                   </Row>
                 </Column>
-                <Row>
-                  <ReportError slug={race.slug} raceName={race.name} />
-                </Row>
               </Column>
 
               <Column gap="12">
@@ -323,18 +318,5 @@ function Stat({ label, value, hint }: { label: string; value: React.ReactNode; h
       {hint ? <Hint text={hint}>{text}</Hint> : text}
       {typeof value === "string" ? <Text textVariant="heading-strong-l">{value}</Text> : value}
     </Column>
-  );
-}
-
-function InfoRow({ label, value }: { label: string; value: string }) {
-  return (
-    <Row paddingX="16" paddingY="12" gap="16" horizontal="between" vertical="start" borderBottom>
-      <Text textVariant="label-default-s" onBackground="neutral-weak">
-        {label}
-      </Text>
-      <Text textVariant="body-default-s" align="right" wrap="pretty">
-        {value}
-      </Text>
-    </Row>
   );
 }

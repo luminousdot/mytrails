@@ -1,13 +1,13 @@
 "use client";
 
-import { Button, Column, Dialog, Feedback, Input, Row, Textarea, useToast } from "@once-ui-system/core";
+import { Button, IconButton, Column, Dialog, Feedback, Input, Row, Textarea, useToast } from "@once-ui-system/core";
 import { useState } from "react";
 import { fill } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { reportError } from "../server/report-actions";
 
 /** "Something wrong here?" on a race page: the note goes to the review queue. */
-export function ReportError({ slug, raceName }: { slug: string; raceName: string }) {
+export function ReportError({ slug, raceName, iconOnly = false }: { slug: string; raceName: string; iconOnly?: boolean }) {
   const { t } = useI18n();
   const r = t.report;
   const { addToast } = useToast();
@@ -40,9 +40,13 @@ export function ReportError({ slug, raceName }: { slug: string; raceName: string
 
   return (
     <>
-      <Button variant="tertiary" size="s" prefixIcon="flag" onClick={() => setOpen(true)}>
-        {r.button}
-      </Button>
+      {iconOnly ? (
+        <IconButton variant="tertiary" size="s" icon="flag" aria-label={r.button} tooltip={r.button} onClick={() => setOpen(true)} />
+      ) : (
+        <Button variant="tertiary" size="s" prefixIcon="flag" onClick={() => setOpen(true)}>
+          {r.button}
+        </Button>
+      )}
       <Dialog
         open={open}
         onClose={close}
