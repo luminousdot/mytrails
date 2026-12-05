@@ -131,11 +131,11 @@ export function RaceHeader({
               })}
             </Text>
           </Column>
-          <Row gap="16" vertical="center" paddingTop="16" paddingLeft="8" s={{ paddingLeft: "0" }}>
-            <Button rounded href={`#${ALL_RACES_ID}`}>
+          <Row gap="12" vertical="center" paddingTop="16">
+            <Button size="m" href={`#${ALL_RACES_ID}`}>
               {t.home.browse}
             </Button>
-            <Button rounded variant="secondary" href={localePath(lang, "/series")}>
+            <Button size="m" variant="secondary" href={localePath(lang, "/series")}>
               {t.series.nav}
             </Button>
           </Row>
