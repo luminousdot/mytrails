@@ -406,7 +406,9 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
         </Row>
       </Column>
 
-      {shown.length === 0 ? (
+      {view === "calendar" ? (
+        <RaceAgenda races={shown} date={month} onDateChange={setMonth} />
+      ) : shown.length === 0 ? (
         <Column background="surface" border radius="l" padding="40">
           <EmptyState
             visual={<Summi size="l" mood="confused" />}
@@ -427,10 +429,8 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
           <RaceCards races={page} />
           {more}
         </>
-      ) : view === "map" ? (
-        <RaceMap races={shown} />
       ) : (
-        <RaceAgenda races={shown} month={month} onMonthChange={setMonth} />
+        <RaceMap races={shown} />
       )}
     </Column>
   );

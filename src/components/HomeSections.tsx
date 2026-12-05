@@ -81,7 +81,7 @@ export function HomeSections({ races }: { races: Race[] }) {
       </Section>
 
       <Section title={t.sections.calendarTitle} lead={t.sections.calendarLead} view="calendar">
-        <RaceAgenda races={upcoming} month={month} onMonthChange={setMonth} />
+        <RaceAgenda races={upcoming} date={month} onDateChange={setMonth} />
       </Section>
     </Column>
   );
