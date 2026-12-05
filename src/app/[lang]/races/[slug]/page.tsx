@@ -161,9 +161,11 @@ export default async function RacePage({ params }: { params: Params }) {
                     <Button variant="secondary" size="s" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
                       {r.addToCalendar}
                     </Button>
-                    <ReportError slug={race.slug} raceName={race.name} iconOnly />
                   </Row>
                 </Column>
+                <Row>
+                  <ReportError slug={race.slug} raceName={race.name} />
+                </Row>
               </Column>
 
               <Column gap="12">
