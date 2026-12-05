@@ -715,7 +715,7 @@ export const en = {
     data: "Race data",
     addRace: "Add your race",
     rights: "All rights reserved.",
-    madeIn: "Made in Niš",
+    madeIn: "Made in Serbia ♥",
   },
   landing: {
     nav: "About",

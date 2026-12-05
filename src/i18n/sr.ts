@@ -712,7 +712,7 @@ export const sr: Dictionary = {
     data: "Podaci o trkama",
     addRace: "Dodaj svoju trku",
     rights: "Sva prava zadržana.",
-    madeIn: "Napravljeno u Nišu",
+    madeIn: "Napravljeno u Srbiji ♥",
   },
   landing: {
     nav: "O nama",
