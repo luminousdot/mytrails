@@ -37,7 +37,7 @@ function LoginCover() {
   }, []);
   const photo = photos[index];
   return (
-    <Column minWidth="22rem" maxWidth="28rem" overflow="hidden" background="neutral-strong" s={{ hide: true }}>
+    <Column flex={1} minWidth="0" overflow="hidden" background="neutral-strong" m={{ hide: true }}>
       <Media position="absolute" fill src={photo.src} alt="" unoptimized />
       <Column marginTop="auto" padding="24" gap="12" zIndex={1} style={{ background: "linear-gradient(transparent, #000c)", color: "#fff" }}>
         <Heading as="h2" textVariant="heading-strong-l">{t.raceBlocks.runnerCta}</Heading>
@@ -129,131 +129,133 @@ export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boole
         }}
       />
 
-      <Row maxWidth="56rem" radius="xl" overflow="hidden" background="surface" shadow="l">
+      <Row fillWidth maxWidth="l" radius="xl" overflow="hidden" background="surface" shadow="l" m={{ maxWidth: "28rem" }}>
         <LoginCover />
-        <Column maxWidth="28rem" gap="24" padding="32" s={{ padding: "24" }}>
-        <Column horizontal="center" gap="12">
-          <Logo icon={{ light: "/brand/mark-light.svg", dark: "/brand/mark-dark.svg" }} size="l" />
-          <Heading as="h1" textVariant="heading-strong-xl" align="center" marginTop="8">
-            {step === "email" ? a.heading : step === "code" ? a.checkHeading : a.signedIn}
-          </Heading>
-          {step !== "done" && (
-            <Text textVariant="body-default-s" onBackground="neutral-weak" align="center" wrap="balance">
-              {step === "email" ? a.lead : fill(a.checkLead, { email })}
-            </Text>
-          )}
-        </Column>
-
-        {error && <Feedback tone="danger" description={error} />}
-
-        {step === "email" && (strava || google) && (
-          <Column fillWidth gap="8">
-            {google && (
-              <Button type="button" fillWidth size="l" variant="secondary" prefixIcon="google" loading={pending} onClick={() => social("google")}>
-                {a.google}
-              </Button>
-            )}
-            {strava && (
-              <Column fillWidth gap="8">
-                {/* Strava's own "Connect with Strava" artwork, unchanged, as their brand rules ask. */}
-                <Row
-                  as="button"
-                  type="button"
-                  fillWidth
-                  center
-                  paddingY="4"
-                  radius="m"
-                  cursor="interactive"
-                  disabled={pending}
-                  aria-label={a.strava}
-                  onClick={() => social("strava")}
-                  style={{ opacity: pending ? 0.6 : 1 }}
-                >
-                  <Image src="/brand/strava/connect-orange.svg" alt="" width={237} height={48} unoptimized priority />
-                </Row>
-                <Text textVariant="label-default-xs" onBackground="neutral-weak" align="center" wrap="balance">
-                  {a.stravaLead}
+        <Column flex={1} minWidth="0" horizontal="center" vertical="center">
+          <Column maxWidth="xs" gap="24" padding="32" s={{ padding: "24" }}>
+            <Column horizontal="center" gap="12">
+              <Logo icon={{ light: "/brand/mark-light.svg", dark: "/brand/mark-dark.svg" }} size="l" />
+              <Heading as="h1" textVariant="heading-strong-xl" align="center" marginTop="8">
+                {step === "email" ? a.heading : step === "code" ? a.checkHeading : a.signedIn}
+              </Heading>
+              {step !== "done" && (
+                <Text textVariant="body-default-s" onBackground="neutral-weak" align="center" wrap="balance">
+                  {step === "email" ? a.lead : fill(a.checkLead, { email })}
                 </Text>
+              )}
+            </Column>
+
+            {error && <Feedback tone="danger" description={error} />}
+
+            {step === "email" && (strava || google) && (
+              <Column fillWidth gap="8">
+                {google && (
+                  <Button type="button" fillWidth size="l" variant="secondary" prefixIcon="google" loading={pending} onClick={() => social("google")}>
+                    {a.google}
+                  </Button>
+                )}
+                {strava && (
+                  <Column fillWidth gap="8">
+                    {/* Strava's own "Connect with Strava" artwork, unchanged, as their brand rules ask. */}
+                    <Row
+                      as="button"
+                      type="button"
+                      fillWidth
+                      center
+                      paddingY="4"
+                      radius="m"
+                      cursor="interactive"
+                      disabled={pending}
+                      aria-label={a.strava}
+                      onClick={() => social("strava")}
+                      style={{ opacity: pending ? 0.6 : 1 }}
+                    >
+                      <Image src="/brand/strava/connect-orange.svg" alt="" width={237} height={48} unoptimized priority />
+                    </Row>
+                    <Text textVariant="label-default-xs" onBackground="neutral-weak" align="center" wrap="balance">
+                      {a.stravaLead}
+                    </Text>
+                  </Column>
+                )}
+                <Row fillWidth vertical="center" gap="12" paddingTop="8">
+                  <Line flex={1} />
+                  <Text textVariant="label-default-xs" onBackground="neutral-weak">
+                    {a.orEmail}
+                  </Text>
+                  <Line flex={1} />
+                </Row>
               </Column>
             )}
-            <Row fillWidth vertical="center" gap="12" paddingTop="8">
-              <Line flex={1} />
-              <Text textVariant="label-default-xs" onBackground="neutral-weak">
-                {a.orEmail}
-              </Text>
-              <Line flex={1} />
-            </Row>
-          </Column>
-        )}
 
-        {step !== "done" && <Steps step={step} labels={[a.stepEmail, a.stepCode]} />}
+            {step !== "done" && <Steps step={step} labels={[a.stepEmail, a.stepCode]} />}
 
-        {step === "email" && (
-          <form onSubmit={send} noValidate>
-            <Column fillWidth gap="12">
-              <Input
-                id="login-email"
-                type="email"
-                label={a.email}
-                placeholder={a.emailPlaceholder}
-                autoComplete="email"
-                inputMode="email"
-                required
-                value={email}
-                onValueChange={setEmail}
-              />
-              <Button type="submit" fillWidth size="l" loading={pending} disabled={!email.trim()}>
-                {a.sendCode}
-              </Button>
-              <Button type="button" fillWidth size="l" variant="secondary" prefixIcon="key" disabled>
-                {a.passkey}
-              </Button>
+            {step === "email" && (
+              <form onSubmit={send} noValidate>
+                <Column fillWidth gap="12">
+                  <Input
+                    id="login-email"
+                    type="email"
+                    label={a.email}
+                    placeholder={a.emailPlaceholder}
+                    autoComplete="email"
+                    inputMode="email"
+                    required
+                    value={email}
+                    onValueChange={setEmail}
+                  />
+                  <Button type="submit" fillWidth size="l" loading={pending} disabled={!email.trim()}>
+                    {a.sendCode}
+                  </Button>
+                  <Button type="button" fillWidth size="l" variant="secondary" prefixIcon="key" disabled>
+                    {a.passkey}
+                  </Button>
+                  <Text textVariant="label-default-xs" onBackground="neutral-weak" align="center">
+                    {a.passkeySoon}
+                  </Text>
+                </Column>
+              </form>
+            )}
+
+            {step === "code" && (
+              <Column fillWidth gap="16">
+                <Row fillWidth horizontal="center">
+                  <OTPInput
+                    length={6}
+                    value={code}
+                    onValueChange={setCode}
+                    onComplete={(v) => verify(v)}
+                    disabled={pending}
+                    autoFocus
+                    labels={{ group: a.code, digit: (n, total) => fill(a.digit, { n, total }) }}
+                    error={!!error}
+                  />
+                </Row>
+                <Button fillWidth size="l" loading={pending} disabled={code.length < 6} onClick={() => verify()}>
+                  {a.verify}
+                </Button>
+                <Row fillWidth center gap="4" wrap>
+                  <Text textVariant="label-default-s" onBackground="neutral-weak">
+                    {a.noCode}
+                  </Text>
+                  <SmartLink href="#" onClick={(e) => { e.preventDefault(); send(); }}>
+                    {a.resend}
+                  </SmartLink>
+                  <Text textVariant="label-default-s" onBackground="neutral-weak" aria-hidden>
+                    ·
+                  </Text>
+                  <SmartLink href="#" onClick={(e) => { e.preventDefault(); setError(null); setStep("email"); }}>
+                    {a.otherEmail}
+                  </SmartLink>
+                </Row>
+              </Column>
+            )}
+
+            {dev && step !== "done" && (
               <Text textVariant="label-default-xs" onBackground="neutral-weak" align="center">
-                {a.passkeySoon}
+                {a.devNote}
               </Text>
-            </Column>
-          </form>
-        )}
-
-        {step === "code" && (
-          <Column fillWidth gap="16">
-            <Row fillWidth horizontal="center">
-              <OTPInput
-                length={6}
-                value={code}
-                onValueChange={setCode}
-                onComplete={(v) => verify(v)}
-                disabled={pending}
-                autoFocus
-                labels={{ group: a.code, digit: (n, total) => fill(a.digit, { n, total }) }}
-                error={!!error}
-              />
-            </Row>
-            <Button fillWidth size="l" loading={pending} disabled={code.length < 6} onClick={() => verify()}>
-              {a.verify}
-            </Button>
-            <Row fillWidth center gap="4" wrap>
-              <Text textVariant="label-default-s" onBackground="neutral-weak">
-                {a.noCode}
-              </Text>
-              <SmartLink href="#" onClick={(e) => { e.preventDefault(); send(); }}>
-                {a.resend}
-              </SmartLink>
-              <Text textVariant="label-default-s" onBackground="neutral-weak" aria-hidden>
-                ·
-              </Text>
-              <SmartLink href="#" onClick={(e) => { e.preventDefault(); setError(null); setStep("email"); }}>
-                {a.otherEmail}
-              </SmartLink>
-            </Row>
+            )}
           </Column>
-        )}
-
-        {dev && step !== "done" && (
-          <Text textVariant="label-default-xs" onBackground="neutral-weak" align="center">
-            {a.devNote}
-          </Text>
-        )}
         </Column>
       </Row>
     </Column>
