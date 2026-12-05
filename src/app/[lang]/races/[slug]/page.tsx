@@ -81,20 +81,6 @@ export default async function RacePage({ params }: { params: Params }) {
                 {when} · {place(race, lang)}
               </Text>
             </Column>
-            <Row gap="8" wrap>
-              {race.itra_url && (
-                <Button variant="secondary" suffixIcon="arrowUpRight" href={race.itra_url}>
-                  ITRA
-                </Button>
-              )}
-              {race.website && race.website !== race.registration_url && (
-                <Button variant="secondary" suffixIcon="arrowUpRight" href={race.website}>
-                  {r.website}
-                </Button>
-              )}
-              <RegistrationCTA race={race} />
-              <SaveShare race={race} />
-            </Row>
           </Row>
 
           {/* Only a real photo earns the banner; without one, the "Where" map below shows the place. */}
@@ -232,6 +218,20 @@ export default async function RacePage({ params }: { params: Params }) {
                   </Text>
                 )}
                 <Column as="section" aria-label={r.info} background="surface" border radius="l">
+                  <Row paddingX="16" paddingY="12" gap="8" vertical="center" wrap>
+                    {race.itra_url && (
+                      <Button variant="secondary" suffixIcon="arrowUpRight" href={race.itra_url}>
+                        ITRA
+                      </Button>
+                    )}
+                    {race.website && race.website !== race.registration_url && (
+                      <Button variant="secondary" suffixIcon="arrowUpRight" href={race.website}>
+                        {r.website}
+                      </Button>
+                    )}
+                    <RegistrationCTA race={race} />
+                    <SaveShare race={race} />
+                  </Row>
                   <InfoRow label={r.date} value={when} />
                   {race.organizer && <InfoRow label={r.organiser} value={race.organizer.name} />}
                   <Row paddingX="16" paddingY="12" gap="8" wrap>
