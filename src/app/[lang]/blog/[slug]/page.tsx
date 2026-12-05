@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     type: "article",
     publishedTime: post.date,
     image: race?.cover?.url ?? `${app.baseURL}/brand/mark-light.svg`,
-    author: { name: getDictionary(lang).blog.by },
+    author: { name: post.author ?? getDictionary(lang).blog.by },
     alternates: locales.map((l) => ({ hrefLang: l, href: `${app.baseURL}${localePath(l, `/blog/${slug}`)}` })),
   });
 }
@@ -62,7 +62,7 @@ export default async function BlogPost({ params }: { params: Params }) {
         path={localePath(lang, `/blog/${slug}`)}
         datePublished={post.date}
         image={race?.cover?.url}
-        author={{ name: b.by }}
+        author={{ name: post.author ?? b.by }}
       />
       <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80" gap="48">
         <Column maxWidth="s" gap="20">
@@ -81,7 +81,7 @@ export default async function BlogPost({ params }: { params: Params }) {
             {post.excerpt}
           </Text>
           <Text textVariant="label-default-s" onBackground="neutral-weak">
-            {b.by}
+            {post.author ?? b.by}
           </Text>
         </Column>
 
