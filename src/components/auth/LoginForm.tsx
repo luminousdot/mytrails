@@ -7,7 +7,6 @@ import {
   Feedback,
   Heading,
   Input,
-  Line,
   Media,
   Logo,
   OTPInput,
@@ -148,36 +147,19 @@ export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boole
             {error && <Feedback tone="danger" description={error} />}
 
             {step === "email" && (strava || google) && (
-              <Column fillWidth gap="24">
-                <Column fillWidth radius="l" background="neutral-alpha-weak">
-                  {google && (
-                    <Button type="button" fillWidth size="l" variant="tertiary" prefixIcon="google" loading={pending} onClick={() => social("google")}>
-                      {a.google}
-                    </Button>
-                  )}
-                  {google && <Line background="neutral-alpha-medium" />}
-                  {strava && (
-                    <>
-                      <Row as="button" type="button" fillWidth center paddingY="4" radius="m"
-                        className="focus-ring" cursor="interactive" disabled={pending} aria-label={a.strava}
-                        onClick={() => social("strava")} style={{ opacity: pending ? 0.6 : 1 }}>
-                        <Image src="/brand/strava/connect-orange.svg" alt="" width={237} height={48} unoptimized priority />
-                      </Row>
-                      <Line background="neutral-alpha-medium" />
-                    </>
-                  )}
-                  <Button type="button" fillWidth size="l" variant="tertiary" prefixIcon="mail"
-                    onClick={() => document.getElementById("login-email")?.focus()}>
-                    {a.continueEmail}
+              <Column fillWidth gap="12">
+                {google && (
+                  <Button type="button" fillWidth size="l" variant="secondary" prefixIcon="google"
+                    disabled={pending} onClick={() => social("google")}>
+                    {a.google}
                   </Button>
-                </Column>
-                <Row fillWidth vertical="center" gap="12" paddingTop="8">
-                  <Line flex={1} background="neutral-alpha-medium" />
-                  <Text textVariant="label-default-xs" onBackground="neutral-weak">
-                    /
-                  </Text>
-                  <Line flex={1} background="neutral-alpha-medium" />
-                </Row>
+                )}
+                {strava && (
+                  <Button type="button" fillWidth size="l" variant="secondary" aria-label={a.strava}
+                    disabled={pending} onClick={() => social("strava")}>
+                    <Image src="/brand/strava/connect-orange.svg" alt="" width={237} height={48} unoptimized priority />
+                  </Button>
+                )}
               </Column>
             )}
 
