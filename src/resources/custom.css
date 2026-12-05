@@ -88,3 +88,15 @@ table,
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .calendar-hero-shine {
+    animation: calendar-hero-shine 3s ease-in-out infinite;
+  }
+
+  @keyframes calendar-hero-shine {
+    0%, 100% { opacity: 0.75; }
+    50% { opacity: 1; }
+  }
+}

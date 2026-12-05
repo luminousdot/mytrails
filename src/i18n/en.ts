@@ -9,6 +9,10 @@ export const en = {
   meta: {
     description: "Trail and mountain races across Southeast Europe, in one calendar.",
   },
+  calendarHero: {
+    region: "across Southeast Europe",
+    browse: "View calendar",
+  },
   nav: {
     calendar: "Race calendar",
     region: "Southeast Europe",

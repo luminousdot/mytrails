@@ -6,6 +6,10 @@ export const sr: Dictionary = {
   meta: {
     description: "Trail i planinske trke u Srbiji i jugoistočnoj Evropi, u jednom kalendaru.",
   },
+  calendarHero: {
+    region: "jugoistočne Evrope",
+    browse: "Pogledaj kalendar",
+  },
   nav: {
     calendar: "Kalendar trka",
     region: "Jugoistočna Evropa",
