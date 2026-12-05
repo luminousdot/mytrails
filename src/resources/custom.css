@@ -4,6 +4,10 @@
   color: var(--neutral-on-background-strong);
 }
 
+.header-nav > a {
+  border-color: transparent;
+}
+
 .race-list > :has(> table) {
   border: 0;
 }
