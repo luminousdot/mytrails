@@ -56,7 +56,7 @@ function RaceCard({ race }: { race: Race }) {
   const days = daysUntil(race.date_start);
 
   return (
-    <Card href={localePath(lang, `/races/${race.slug}`)} fillHeight direction="column" style={{ width: "100%", overflow: "hidden" }}>
+    <Card href={localePath(lang, `/races/${race.slug}`)} fillHeight direction="column" border={false} style={{ width: "100%", overflow: "hidden" }}>
       <Column fillWidth height="160px">
         <RaceCover race={race} />
       </Column>
