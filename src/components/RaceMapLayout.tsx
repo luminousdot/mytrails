@@ -4,6 +4,7 @@ import { Button, Column, Heading, Icon, IconButton, Row, SmartLink, Tag, Text, u
 import { LineChart } from "@once-ui-system/core/data";
 import { Map as TrailMap, MapMarker, MapMarkers, MapPin, MapRoute } from "@once-ui-system/core/map";
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { RegistrationCTA } from "./RegistrationCTA";
 import { fill, localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import {
@@ -668,11 +669,7 @@ export function RaceMapLayout({
                       <StartsIn date={race.date_start} size="s" />
                       {race.itra_points ? <ItraTag points={race.itra_points} /> : null}
                     </Row>
-                    {race.registration_url && (
-                      <Button size="s" suffixIcon="arrowUpRight" href={race.registration_url} fillWidth>
-                        {r.register}
-                      </Button>
-                    )}
+                    <RegistrationCTA race={race} compact />
                   </Column>
                   {seriesBlock}
                   {descriptionBlock}

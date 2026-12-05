@@ -1,3 +1,5 @@
+import { validRegistrationDate, type RegistrationMode, type RegistrationSettings } from "./registration-config";
+
 // What organisers submit, shared by the form (client) and the store (server).
 
 export type DraftDistance = {
@@ -9,6 +11,8 @@ export type DraftDistance = {
   aid_stations: { name: string; km: number | null }[];
   /** Set by the server once the GPX upload is stored. */
   gpx_url?: string;
+  registration_capacity?: number | null;
+  registration_enabled?: boolean;
 };
 
 export type RaceDraft = {
@@ -21,6 +25,8 @@ export type RaceDraft = {
   position: [number, number] | null;
   website: string;
   registration_url: string;
+  registration_mode?: RegistrationMode;
+  registration?: RegistrationSettings;
   description: string;
   distances: DraftDistance[];
   /** Set by the server once photo uploads are stored. */
@@ -47,6 +53,7 @@ export type Submission = {
   /** How a claimant shows they organise the race. */
   claim_note?: string;
   organizer: OrganizerContact;
+  organizer_user_id?: string;
   race: RaceDraft;
   /** Slug the race was published under. */
   published_slug?: string;
@@ -108,8 +115,19 @@ export function validate(
   if (!race.country.trim()) e.country = "country";
   if (!race.city.trim()) e.city = "city";
   if (race.website && !isUrl(race.website)) e.website = "url";
-  if (race.registration_url && !isUrl(race.registration_url))
+  if ((race.registration_mode === "external" || (!race.registration_mode && race.registration_url)) && !isUrl(race.registration_url))
     e.registration_url = "url";
+  if (race.registration_mode === "mytrails") {
+    const settings = race.registration;
+    if (!settings || !validRegistrationDate(settings.opens) || !validRegistrationDate(settings.closes) ||
+        settings.opens > settings.closes || settings.closes > race.date_start) e.registration = "registrationDates";
+    if (!race.distances.some((distance) => distance.registration_enabled !== false)) e.registration = "registrationCourses";
+    race.distances.forEach((distance, i) => {
+      const capacity = distance.registration_capacity;
+      if (capacity != null && (!Number.isSafeInteger(capacity) || capacity < 1 || capacity > 100000))
+        e[`registration.capacity.${i}`] = "registrationCapacity";
+    });
+  }
   if (race.distances.length === 0) e.distances = "distances";
   race.distances.forEach((d, i) => {
     if (!d.distance_km || d.distance_km <= 0) e[`distances.${i}.distance_km`] = "distance_km";

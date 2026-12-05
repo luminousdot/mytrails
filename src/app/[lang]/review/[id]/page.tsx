@@ -93,7 +93,15 @@ async function ReviewItem({ params }: Props) {
             value={r.position ? `${r.position[1].toFixed(4)}, ${r.position[0].toFixed(4)}` : v.noPin}
           />
           <Fact label={v.website} value={r.website || "–"} href={r.website || undefined} />
-          <Fact label={v.registration} value={r.registration_url || "–"} href={r.registration_url || undefined} />
+          {r.registration_mode === "mytrails" && r.registration ? (
+            <>
+              <Fact label={v.registration} value={t.registration.hosted} />
+              <Fact label={t.registration.opens} value={r.registration.opens} />
+              <Fact label={t.registration.closes} value={r.registration.closes} />
+            </>
+          ) : (
+            <Fact label={v.registration} value={r.registration_url || "–"} href={r.registration_url || undefined} />
+          )}
         </Grid>
         {r.description && (
           <Text textVariant="body-default-m" onBackground="neutral-medium" wrap="pretty">
@@ -108,6 +116,9 @@ async function ReviewItem({ params }: Props) {
             const bucket = bucketOf(d.distance_km ?? undefined);
             return (
               <Column as="li" key={i} gap="4" borderTop={i > 0} paddingTop={i > 0 ? "12" : "0"}>
+                {r.registration_mode === "mytrails" && d.registration_enabled !== false && (
+                  <Fact label={t.registration.hosted} value={d.registration_capacity == null ? "✓" : fill(t.registration.places, { n: d.registration_capacity })} />
+                )}
                 <Row gap="8" vertical="center" wrap>
                   <Text textVariant="label-strong-m">{d.name || fill(t.form.distanceN, { n: i + 1 })}</Text>
                   <BucketTag bucket={bucket} />

@@ -10,6 +10,7 @@ import { SaveShare } from "../../../../components/RaceMapHeader";
 import { RaceCover } from "../../../../components/RaceCover";
 import { StartsIn } from "../../../../components/StartsIn";
 import { RaceLocationMap } from "../../../../components/RaceLocationMap";
+import { RegistrationCTA } from "../../../../components/RegistrationCTA";
 import { ReportError } from "../../../../components/ReportError";
 import { TopBar } from "../../../../components/TopBar";
 import {
@@ -91,11 +92,7 @@ export default async function RacePage({ params }: { params: Params }) {
                   {r.website}
                 </Button>
               )}
-              {race.registration_url && (
-                <Button suffixIcon="arrowUpRight" href={race.registration_url}>
-                  {r.register}
-                </Button>
-              )}
+              <RegistrationCTA race={race} />
               <SaveShare race={race} />
             </Row>
           </Row>

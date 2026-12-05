@@ -1,3 +1,5 @@
+import type { PublishedRegistration, RegistrationMode } from "./registration-config";
+
 // Shape of data/races.json (crawler/merge.py), plus races organisers publish.
 
 export type RaceDistance = {
@@ -31,6 +33,8 @@ export type Race = {
   /** A light copy of the course, [lng, lat] points, when we have its route: drawn on map covers. */
   track?: [number, number][];
   registration_url?: string;
+  registration_mode?: RegistrationMode;
+  registration?: PublishedRegistration;
   itra_url?: string;
   itra_points?: number;
   description?: string;
