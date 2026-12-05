@@ -12,13 +12,20 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .race-filter-field > [data-surface="field"]:hover {
+  .interactive-field > [data-surface="field"]:hover:not(:has(:disabled)) {
     background-color: var(--neutral-alpha-medium);
   }
 }
 
-.race-filter-field > [data-surface="field"]:has([aria-expanded="true"]) {
+.interactive-field > [data-surface="field"]:has([aria-expanded="true"]) {
   background-color: var(--neutral-alpha-medium);
+  outline: var(--static-space-2) solid var(--brand-solid-strong);
+  outline-offset: 2px;
+}
+
+.interactive-field > [data-surface="field"]:has([aria-invalid="true"]) {
+  outline-color: var(--danger-border-strong);
+  box-shadow: inset 0 0 0 1px var(--danger-border-strong);
 }
 
 /* Once UI's month span includes a day-cell border that this site removes. */

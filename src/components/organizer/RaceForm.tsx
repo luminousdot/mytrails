@@ -158,6 +158,8 @@ export function RaceForm(props: Props) {
         >
           <Form columns={{ xl: 2, s: 1 }}>
             <Input
+              className="interactive-field"
+              focusRing
               id="race-name"
               label={t.form.name}
               value={race.name}
@@ -182,6 +184,8 @@ export function RaceForm(props: Props) {
               clearable
             />
             <Select
+              className="interactive-field"
+              focusRing
               id="race-country"
               label={t.form.country}
               searchable
@@ -190,6 +194,8 @@ export function RaceForm(props: Props) {
               options={COUNTRIES.map((c) => ({ value: c, label: countryName(c, lang) }))}
             />
             <Input
+              className="interactive-field"
+              focusRing
               id="race-city"
               label={t.form.city}
               value={race.city}
@@ -198,6 +204,8 @@ export function RaceForm(props: Props) {
               error={!!err("city")}
             />
             <Input
+              className="interactive-field"
+              focusRing
               id="race-website"
               label={t.form.website}
               value={race.website}
@@ -206,6 +214,8 @@ export function RaceForm(props: Props) {
               error={!!err("website")}
             />
             <Input
+              className="interactive-field"
+              focusRing
               id="race-registration"
               label={t.form.registration}
               value={race.registration_url}
@@ -214,6 +224,8 @@ export function RaceForm(props: Props) {
               error={!!err("registration_url")}
             />
             <Textarea
+              className="interactive-field"
+              focusRing
               id="race-description"
               label={t.form.description}
               lines={4}
@@ -351,6 +363,8 @@ export function RaceForm(props: Props) {
             description={fill(t.form.proofText, { name: props.claim.name })}
           >
             <Textarea
+              className="interactive-field"
+              focusRing
               id="claim-note"
               label={t.form.proofLabel}
               description={t.form.proofHelp}
@@ -369,6 +383,8 @@ export function RaceForm(props: Props) {
         >
           <Form columns={{ xl: 2, s: 1 }}>
             <Input
+              className="interactive-field"
+              focusRing
               id="organizer-name"
               label={t.form.yourName}
               value={organizer.name}
@@ -377,6 +393,8 @@ export function RaceForm(props: Props) {
               error={!!err("organizer.name")}
             />
             <Input
+              className="interactive-field"
+              focusRing
               id="organizer-email"
               type="email"
               label={t.form.email}
@@ -459,10 +477,14 @@ function DateField({
       <Row gap="8" vertical="center">
         <Row flex={1} minWidth="0">
           <DateInput
+            className="interactive-field"
+            focusRing
             key={value ? "set" : "empty"}
             fillWidth
             id={id}
             label={label}
+            error={!!error}
+            errorMessage={error}
             locale={intlLocale[lang]}
             value={value ? fromIso(value) : undefined}
             onValueChange={(d: Date) => onChange(isoDay(d))}
@@ -472,11 +494,6 @@ function DateField({
           <IconButton type="button" icon="close" variant="tertiary" tooltip={t.form.clearDate} aria-label={t.form.clearDate} onClick={() => onChange("")} />
         )}
       </Row>
-      {error && (
-        <Text textVariant="body-default-s" onBackground="danger-medium" role="alert">
-          {error}
-        </Text>
-      )}
     </Column>
   );
 }
@@ -566,6 +583,8 @@ function DistanceFields({
       </Row>
       <Form columns={{ xl: 3, s: 1 }}>
         <Input
+          className="interactive-field"
+          focusRing
           id={`d${index}-name`}
           label={t.form.distanceName}
           value={d.name}
@@ -573,6 +592,8 @@ function DistanceFields({
           span={3}
         />
         <Input
+          className="interactive-field"
+          focusRing
           id={`d${index}-km`}
           type="number"
           label={t.form.km}
@@ -582,6 +603,8 @@ function DistanceFields({
           error={!!errors[k("distance_km")]}
         />
         <Input
+          className="interactive-field"
+          focusRing
           id={`d${index}-gain`}
           type="number"
           label={t.form.gain}
@@ -591,6 +614,8 @@ function DistanceFields({
           error={!!errors[k("elevation_gain_m")]}
         />
         <Input
+          className="interactive-field"
+          focusRing
           id={`d${index}-cutoff`}
           type="number"
           label={t.form.cutoff}
@@ -598,6 +623,8 @@ function DistanceFields({
           onValueChange={(v) => onChange({ time_limit_hours: num(v) })}
         />
         <Input
+          className="interactive-field"
+          focusRing
           id={`d${index}-start`}
           label={t.form.startTime}
           value={d.start_time}
@@ -658,6 +685,8 @@ function DistanceFields({
           <Row key={j} gap="8" vertical="start">
             <Row flex={3} minWidth="0">
               <Input
+                className="interactive-field"
+                focusRing
                 id={`d${index}-aid${j}-name`}
                 size="s"
                 label={t.form.aidName}
@@ -669,6 +698,8 @@ function DistanceFields({
             </Row>
             <Row flex={1} minWidth="6rem">
               <Input
+                className="interactive-field"
+                focusRing
                 id={`d${index}-aid${j}-km`}
                 size="s"
                 type="number"
