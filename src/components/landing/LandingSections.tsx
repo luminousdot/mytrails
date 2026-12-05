@@ -13,7 +13,6 @@ import {
   Text,
 } from "@once-ui-system/core";
 import { fill, localePath, type Dictionary, type Locale } from "../../i18n";
-import { AskSummiButton } from "./AskSummiButton";
 
 /** A screenshot in the reader's theme: the light and dark captures swap with the page. */
 function ThemedShot({ name, alt, aspectRatio, sizes }: { name: string; alt: string; aspectRatio: string; sizes: string }) {
@@ -237,7 +236,7 @@ export function LandingCta({ lang, t, races }: { lang: Locale; t: Dictionary; ra
           <Button data-border="rounded" href={localePath(lang, "/")} arrowIcon>
             {l.ctaPrimary}
           </Button>
-          <AskSummiButton label={l.ctaSecondary} />
+          <Button variant="secondary" href={localePath(lang, "/organizers")}>{t.raceBlocks.organizers}</Button>
         </Row>
         <Text textVariant="body-default-s" onBackground="neutral-weak">
           {l.ctaNote}

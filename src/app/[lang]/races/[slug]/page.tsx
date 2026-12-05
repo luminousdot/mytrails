@@ -10,6 +10,7 @@ import { SaveShare } from "../../../../components/RaceMapHeader";
 import { RaceCover } from "../../../../components/RaceCover";
 import { StartsIn } from "../../../../components/StartsIn";
 import { RaceLocationMap } from "../../../../components/RaceLocationMap";
+import { CourseComparison, RaceCountdown, RaceFaq } from "../../../../components/RaceDetailsBlocks";
 import { RegistrationCTA } from "../../../../components/RegistrationCTA";
 import { ReportError } from "../../../../components/ReportError";
 import { TopBar } from "../../../../components/TopBar";
@@ -129,7 +130,7 @@ export default async function RacePage({ params }: { params: Params }) {
           <Row fillWidth gap="40" vertical="start" m={{ direction: "column" }}>
             <Column flex={1} fillWidth gap="40" style={{ minWidth: 0 }}>
               <Grid columns="4" gap="12" m={{ columns: "2" }}>
-                <Stat label={r.starts} value={<StartsIn date={race.date_start} />} />
+                <Stat label={r.starts} value={<Column gap="8"><StartsIn date={race.date_start} /><RaceCountdown date={race.date_start} /></Column>} />
                 <Stat label={r.longestDistance} value={formatKm(top?.distance_km, lang)} />
                 <Stat label={t.common.climb} hint={t.hints.climb} value={formatGain(top?.elevation_gain_m, lang)} />
                 <Stat label={r.itraPoints} hint={t.hints.itra} value={race.itra_points ? String(race.itra_points) : "–"} />
@@ -209,6 +210,7 @@ export default async function RacePage({ params }: { params: Params }) {
                     );
                   })}
                 </Column>
+                <CourseComparison distances={race.distances} />
               </Column>
 
               <Column gap="12">
@@ -243,6 +245,8 @@ export default async function RacePage({ params }: { params: Params }) {
               <Column hide m={{ hide: false }}>
                 <FuelPlan race={race} />
               </Column>
+
+              <RaceFaq />
 
               {race.photos && race.photos.length > 0 && (
                 <Column gap="12">

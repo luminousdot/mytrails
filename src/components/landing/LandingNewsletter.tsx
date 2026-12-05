@@ -75,6 +75,8 @@ export function LandingNewsletter() {
               <>
                 <Row maxWidth="20rem">
                   <Input
+                    className="interactive-field"
+                    focusRing
                     label={l.newsLabel}
                     placeholder={l.newsPlaceholder}
                     id="newsletter-email"

@@ -8,6 +8,7 @@ import {
   Heading,
   Input,
   Line,
+  Media,
   Logo,
   OTPInput,
   Row,
@@ -16,10 +17,35 @@ import {
 } from "@once-ui-system/core";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { fill, localePath } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
 import { authClient } from "../../lib/auth/client";
+
+const photos = [
+  { src: "https://images.unsplash.com/photo-1699959381686-2bb76f9a64c7?auto=format&fit=crop&w=1000&q=80", author: "Lucas Canino", url: "https://unsplash.com/photos/MFCzJQoFXzc" },
+  { src: "https://images.unsplash.com/photo-1778444329450-81a0098887b2?auto=format&fit=crop&w=1000&q=80", author: "Alban ROZES", url: "https://unsplash.com/photos/KTWYIgXmYPg" },
+];
+
+function LoginCover() {
+  const { t } = useI18n();
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setIndex((current) => (current + 1) % photos.length), 10000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const photo = photos[index];
+  return (
+    <Column minWidth="22rem" maxWidth="28rem" overflow="hidden" background="neutral-strong" s={{ hide: true }}>
+      <Media position="absolute" fill src={photo.src} alt="" unoptimized />
+      <Column marginTop="auto" padding="24" gap="12" zIndex={1} style={{ background: "linear-gradient(transparent, #000c)", color: "#fff" }}>
+        <Heading as="h2" textVariant="heading-strong-l">{t.raceBlocks.runnerCta}</Heading>
+        <SmartLink href={photo.url} style={{ color: "inherit" }}>{t.raceBlocks.photo} · {photo.author}</SmartLink>
+      </Column>
+    </Column>
+  );
+}
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -103,7 +129,9 @@ export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boole
         }}
       />
 
-      <Column maxWidth="28rem" gap="24" padding="32" radius="xl" border="neutral-alpha-medium" background="surface" shadow="l" s={{ padding: "24" }}>
+      <Row maxWidth="56rem" radius="xl" overflow="hidden" background="surface" shadow="l">
+        <LoginCover />
+        <Column maxWidth="28rem" gap="24" padding="32" s={{ padding: "24" }}>
         <Column horizontal="center" gap="12">
           <Logo icon={{ light: "/brand/mark-light.svg", dark: "/brand/mark-dark.svg" }} size="l" />
           <Heading as="h1" textVariant="heading-strong-xl" align="center" marginTop="8">
@@ -226,7 +254,8 @@ export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boole
             {a.devNote}
           </Text>
         )}
-      </Column>
+        </Column>
+      </Row>
     </Column>
   );
 }

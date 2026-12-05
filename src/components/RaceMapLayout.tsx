@@ -4,6 +4,7 @@ import { Button, Column, Heading, Icon, IconButton, Row, SmartLink, Tag, Text, u
 import { LineChart } from "@once-ui-system/core/data";
 import { Map as TrailMap, MapMarker, MapMarkers, MapPin, MapRoute } from "@once-ui-system/core/map";
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { RaceFaq } from "./RaceDetailsBlocks";
 import { RegistrationCTA } from "./RegistrationCTA";
 import { fill, localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
@@ -674,6 +675,7 @@ export function RaceMapLayout({
                   {seriesBlock}
                   {descriptionBlock}
                   {actionsBlock}
+                  <Column padding="16"><RaceFaq /></Column>
                   {sameMonthBlock && <Column paddingX="16" paddingBottom="16">{sameMonthBlock}</Column>}
                   <Suspense>
                     <Column paddingX="16" paddingBottom="16">
@@ -695,6 +697,7 @@ export function RaceMapLayout({
         {seriesBlock}
         {descriptionBlock}
         {actionsBlock}
+        <Column padding="16"><RaceFaq /></Column>
       </Panel>
 
       {/* Right: planning. */}

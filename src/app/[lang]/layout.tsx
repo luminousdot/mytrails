@@ -1,6 +1,7 @@
 import "@once-ui-system/core/css/styles.css";
 import "@once-ui-system/core/css/tokens.css";
 import "../../resources/custom.css";
+import { CookieNotice } from "../../components/CookieNotice";
 
 import { Column } from "@once-ui-system/core/components/Column";
 import { Row } from "@once-ui-system/core/components/Row";
@@ -69,6 +70,7 @@ export default async function RootLayout({
           <Column as="body" background="page" fillWidth margin="0" padding="0" minHeight="100vh">
             <PageBackground effects={effects} fixed />
             {children}
+            <CookieNotice />
             {/* The footer and tab bar read the address (to hide on full-screen pages, to mark the
                 current tab), so they stream in after the prerender. */}
             <Suspense fallback={null}>

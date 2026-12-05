@@ -1,4 +1,4 @@
-import { Button, Column, Heading, Row, Text } from "@once-ui-system/core";
+import { Button, Column, Heading, Icon, Row, Text } from "@once-ui-system/core";
 import { CancelRegistration } from "./CancelRegistration";
 import { fill, getDictionary, localePath, type Locale } from "../i18n";
 import { getSession } from "../lib/auth/session";
@@ -10,7 +10,7 @@ import { cancelRunnerRegistration } from "../server/registration-actions";
 export async function MyRegistrations({ races, lang }: { races: Race[]; lang: Locale }) {
   const session = await getSession();
   if (!session) return null;
-  const t = getDictionary(lang).registration;
+  const { registration: t, raceBlocks: blocks } = getDictionary(lang);
   const [entries, submissions] = await Promise.all([
     entriesForRunner(session.user.id),
     listSubmissions("approved"),
@@ -37,6 +37,21 @@ export async function MyRegistrations({ races, lang }: { races: Race[]; lang: Lo
           </Row>
         );
       })}
+      {entries.length > 0 && (
+        <Column padding="16" background="surface" radius="m" gap="8">
+          <Heading as="h3" textVariant="heading-strong-s">{blocks.milestones}</Heading>
+          {[[1, blocks.first], [3, blocks.three], [5, blocks.five]].map(([threshold, label]) => {
+            const reached = entries.length >= Number(threshold);
+            return (
+              <Row key={threshold} gap="8" vertical="center">
+                <Icon name={reached ? "medal" : "lock"} onBackground={reached ? "brand-strong" : "neutral-weak"} />
+                <Text textVariant={reached ? "label-strong-s" : "label-default-s"}>{label}</Text>
+                <Text textVariant="label-default-s" onBackground="neutral-weak">{Math.min(entries.length, Number(threshold))} / {threshold}</Text>
+              </Row>
+            );
+          })}
+        </Column>
+      )}
       {managed.map((race) => (
         <Row key={race.id} padding="12" background="surface" radius="m" gap="8" wrap vertical="center" horizontal="between">
           <Text>{race.name}</Text>
