@@ -11,6 +11,16 @@
   border-width: 0 !important;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .race-filter-field > [data-surface="field"]:hover {
+    background-color: var(--neutral-alpha-medium);
+  }
+}
+
+.race-filter-field > [data-surface="field"]:has([aria-expanded="true"]) {
+  background-color: var(--neutral-alpha-medium);
+}
+
 /* Distances, climbs and dates line up in columns. */
 table,
 [data-tabular] {

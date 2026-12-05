@@ -161,6 +161,8 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
   const search = (where: Place) => (
     <Input
       id={`race-search-${where}`}
+      className="race-filter-field"
+      focusRing
       label={t.filters.search}
       prefix={<Icon name="search" size="s" onBackground="neutral-weak" />}
       value={filters.search}
@@ -170,6 +172,8 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
   const countrySelect = (where: Place) => (
     <Select
       id={`race-country-${where}`}
+      className="race-filter-field"
+      focusRing
       label={t.filters.country}
       searchable
       value={filters.country}
@@ -180,6 +184,8 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
   const seriesSelect = (where: Place) => (
     <Select
       id={`race-series-${where}`}
+      className="race-filter-field"
+      focusRing
       label={t.filters.series}
       value={filters.series}
       onValueChange={(v) => set({ series: v as string })}
