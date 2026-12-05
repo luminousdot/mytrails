@@ -10,6 +10,10 @@ export const en = {
     description: "Trail and mountain races across Southeast Europe, in one calendar.",
   },
   nav: {
+    calendar: "Race calendar",
+    region: "Southeast Europe",
+    notifications: "Notifications",
+    noNotifications: "No notifications yet.",
     races: "Races",
     main: "Main",
     organizers: "For organisers",

@@ -1,12 +1,15 @@
 "use client";
 
-import { IconButton, Kbar, type KbarItem } from "@once-ui-system/core";
+import { Button, Row, IconButton, Kbar, type KbarItem } from "@once-ui-system/core";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { useRaceIndex } from "../lib/race-index";
 import { countryName, fold, formatDates, place, seriesName } from "../lib/race-utils";
+
+const subscribePlatform = () => () => {};
+const platformShortcut = () => /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
 
 /** The home page's filter bar; the header search hides while it is on screen. */
 export const FILTERS_ID = "race-filters";
@@ -26,10 +29,11 @@ function search(items: KbarItem[], query: string): KbarItem[] {
  * races, series and the main pages. ⌘K / Ctrl+K opens it too. On the home page
  * it appears once the filter bar has scrolled away, so two searches never show.
  */
-export function HeaderSearch() {
+export function HeaderSearch({ expanded = false }: { expanded?: boolean }) {
   const { lang, t } = useI18n();
   const { races, series } = useRaceIndex();
   const pathname = usePathname();
+  const shortcut = useSyncExternalStore(subscribePlatform, platformShortcut, () => "Ctrl K");
   const [open, setOpen] = useState(false);
   // Which page the filter bar was last seen on; another page has none.
   const [seen, setSeen] = useState<{ path: string; visible: boolean } | null>(null);
@@ -79,16 +83,30 @@ export function HeaderSearch() {
   return (
     <>
       {!filtersVisible && (
-        <IconButton
-          variant="tertiary"
-          size="s"
-          icon="search"
-          tooltip={`${t.search.open} (⌘K)`}
-          tooltipPosition="bottom"
-          aria-label={t.search.open}
-          aria-keyshortcuts="Meta+K Control+K"
-          onClick={() => setOpen(true)}
-        />
+        <>
+          {expanded && <Row m={{ hide: true }}>
+            <Button size="s" variant="secondary" data-border="rounded" weight="default" onClick={() => setOpen(true)}>
+              <Row gap="8" vertical="center">
+                <Row background="neutral-alpha-medium" paddingX="8" paddingY="2" radius="full" textVariant="body-default-xs">
+                  {shortcut}
+                </Row>
+                {t.search.open}
+              </Row>
+            </Button>
+          </Row>}
+          <Row hide={expanded} m={{ hide: false }}>
+            <IconButton
+              variant="tertiary"
+              size="s"
+              icon="search"
+              tooltip={`${t.search.open} (${shortcut})`}
+              tooltipPosition="bottom"
+              aria-label={t.search.open}
+              aria-keyshortcuts="Meta+K Control+K"
+              onClick={() => setOpen(true)}
+            />
+          </Row>
+        </>
       )}
       <Kbar
         items={items}

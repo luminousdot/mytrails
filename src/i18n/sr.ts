@@ -7,6 +7,10 @@ export const sr: Dictionary = {
     description: "Trail i planinske trke u Srbiji i jugoistočnoj Evropi, u jednom kalendaru.",
   },
   nav: {
+    calendar: "Kalendar trka",
+    region: "Jugoistočna Evropa",
+    notifications: "Obaveštenja",
+    noNotifications: "Još nema obaveštenja.",
     races: "Trke",
     main: "Glavna navigacija",
     organizers: "Za organizatore",

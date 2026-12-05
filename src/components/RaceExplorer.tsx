@@ -75,7 +75,9 @@ type ExplorerProps = { races: Race[]; series: RaceSeries[] };
  */
 export function RaceExplorer(props: ExplorerProps) {
   const params = useSearchParams();
-  return <Explorer key={params.toString()} params={params} {...props} />;
+  const resetKey = new URLSearchParams(params);
+  resetKey.delete("country");
+  return <Explorer key={resetKey.toString()} params={params} {...props} />;
 }
 
 function filtersFrom(params: URLSearchParams, races: Race[], series: RaceSeries[]): RaceFilters {
@@ -93,7 +95,17 @@ function filtersFrom(params: URLSearchParams, races: Race[], series: RaceSeries[
 function Explorer({ races, series, params }: ExplorerProps & { params: URLSearchParams }) {
   const { lang, t } = useI18n();
   const view = useSyncExternalStore(subscribeView, readView, () => "list" as View);
-  const [filters, setFilters] = useState<RaceFilters>(() => filtersFrom(params, races, series));
+  const [localFilters, setFilters] = useState<RaceFilters>(() => filtersFrom(params, races, series));
+  const country = params.get("country");
+  const filters = useMemo(() => ({
+    ...localFilters, country: country && races.some((race) => race.country === country) ? country : "all",
+  }), [localFilters, country, races]);
+  function setCountry(value: string) {
+    const url = new URL(window.location.href);
+    if (value === "all") url.searchParams.delete("country");
+    else url.searchParams.set("country", value);
+    window.history.replaceState(null, "", url);
+  }
   // ?month=2027-04 narrows to that month.
   const monthParam = /^(\d{4})-(\d{2})$/.exec(params.get("month") ?? "");
   const [month, setMonth] = useState<Date>(() => {
@@ -136,6 +148,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
   const filtered =
     monthOnly || filters.country !== "all" || filters.series !== "all" || filters.distance !== "all" || filters.itraOnly || filters.search !== "";
   const clearAll = () => {
+    setCountry("all");
     setFilters(defaultFilters);
     setMonthOnly(false);
   };
@@ -160,7 +173,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
       label={t.filters.country}
       searchable
       value={filters.country}
-      onValueChange={(v) => set({ country: v as string })}
+      onValueChange={(v) => setCountry(v as string)}
       options={[{ value: "all", label: t.filters.allCountries }, ...countries]}
     />
   );
