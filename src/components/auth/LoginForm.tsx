@@ -148,52 +148,49 @@ export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boole
             {error && <Feedback tone="danger" description={error} />}
 
             {step === "email" && (strava || google) && (
-              <Column fillWidth gap="8">
-                {google && (
-                  <Button type="button" fillWidth size="l" variant="secondary" prefixIcon="google" loading={pending} onClick={() => social("google")}>
-                    {a.google}
+              <Column fillWidth gap="24">
+                <Column fillWidth radius="l" background="neutral-alpha-weak">
+                  {google && (
+                    <Button type="button" fillWidth size="l" variant="tertiary" prefixIcon="google" loading={pending} onClick={() => social("google")}>
+                      {a.google}
+                    </Button>
+                  )}
+                  {google && <Line background="neutral-alpha-medium" />}
+                  {strava && (
+                    <>
+                      <Row as="button" type="button" fillWidth center paddingY="4" radius="m"
+                        className="focus-ring" cursor="interactive" disabled={pending} aria-label={a.strava}
+                        onClick={() => social("strava")} style={{ opacity: pending ? 0.6 : 1 }}>
+                        <Image src="/brand/strava/connect-orange.svg" alt="" width={237} height={48} unoptimized priority />
+                      </Row>
+                      <Line background="neutral-alpha-medium" />
+                    </>
+                  )}
+                  <Button type="button" fillWidth size="l" variant="tertiary" prefixIcon="mail"
+                    onClick={() => document.getElementById("login-email")?.focus()}>
+                    {a.continueEmail}
                   </Button>
-                )}
-                {strava && (
-                  <Column fillWidth gap="8">
-                    {/* Strava's own "Connect with Strava" artwork, unchanged, as their brand rules ask. */}
-                    <Row
-                      as="button"
-                      type="button"
-                      fillWidth
-                      center
-                      paddingY="4"
-                      radius="m"
-                      cursor="interactive"
-                      disabled={pending}
-                      aria-label={a.strava}
-                      onClick={() => social("strava")}
-                      style={{ opacity: pending ? 0.6 : 1 }}
-                    >
-                      <Image src="/brand/strava/connect-orange.svg" alt="" width={237} height={48} unoptimized priority />
-                    </Row>
-                    <Text textVariant="label-default-xs" onBackground="neutral-weak" align="center" wrap="balance">
-                      {a.stravaLead}
-                    </Text>
-                  </Column>
-                )}
+                </Column>
                 <Row fillWidth vertical="center" gap="12" paddingTop="8">
-                  <Line flex={1} />
+                  <Line flex={1} background="neutral-alpha-medium" />
                   <Text textVariant="label-default-xs" onBackground="neutral-weak">
-                    {a.orEmail}
+                    /
                   </Text>
-                  <Line flex={1} />
+                  <Line flex={1} background="neutral-alpha-medium" />
                 </Row>
               </Column>
             )}
 
-            {step !== "done" && <Steps step={step} labels={[a.stepEmail, a.stepCode]} />}
+            {step === "code" && <Steps step={step} labels={[a.stepEmail, a.stepCode]} />}
 
             {step === "email" && (
               <form onSubmit={send} noValidate>
                 <Column fillWidth gap="12">
                   <Input
                     id="login-email"
+                    size="l"
+                    className="interactive-field"
+                    focusRing
                     type="email"
                     label={a.email}
                     placeholder={a.emailPlaceholder}
@@ -206,12 +203,6 @@ export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boole
                   <Button type="submit" fillWidth size="l" loading={pending} disabled={!email.trim()}>
                     {a.sendCode}
                   </Button>
-                  <Button type="button" fillWidth size="l" variant="secondary" prefixIcon="key" disabled>
-                    {a.passkey}
-                  </Button>
-                  <Text textVariant="label-default-xs" onBackground="neutral-weak" align="center">
-                    {a.passkeySoon}
-                  </Text>
                 </Column>
               </form>
             )}

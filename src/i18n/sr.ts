@@ -755,6 +755,7 @@ export const sr: Dictionary = {
     mailBody: "Tvoj kod za prijavu je {code}. Važi 10 minuta. Ako ga nisi tražio/la, zanemari ovaj mejl.",
     google: "Nastavi preko Google naloga",
     strava: "Nastavi preko Strave",
+    continueEmail: "Nastavi preko mejla",
     stravaLead: "Trkači: tvoja stranica, trke koje si istrčao i procena cilja iz tvojih treninga.",
     orEmail: "Ili kodom na email",
     signIn: "Prijava",
