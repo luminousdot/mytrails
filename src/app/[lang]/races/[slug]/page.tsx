@@ -128,6 +128,50 @@ export default async function RacePage({ params }: { params: Params }) {
               Below the m breakpoint the sidebar hides and the plan sits after the stats instead. */}
           <Row fillWidth gap="40" vertical="start" m={{ direction: "column" }}>
             <Column flex={1} fillWidth gap="40" style={{ minWidth: 0 }}>
+              <Grid columns="4" gap="12" m={{ columns: "2" }}>
+                <Stat label={r.starts} value={<StartsIn date={race.date_start} />} />
+                <Stat label={r.longestDistance} value={formatKm(top?.distance_km, lang)} />
+                <Stat label={t.common.climb} hint={t.hints.climb} value={formatGain(top?.elevation_gain_m, lang)} />
+                <Stat label={r.itraPoints} hint={t.hints.itra} value={race.itra_points ? String(race.itra_points) : "–"} />
+              </Grid>
+
+              <Column gap="12">
+                {race.description && (
+                  <Text textVariant="body-default-m" onBackground="neutral-medium" wrap="pretty">
+                    {race.description}
+                  </Text>
+                )}
+                <Column as="section" aria-label={r.info} background="surface" border radius="l">
+                  <Row paddingX="16" paddingY="12" gap="8" vertical="center" wrap>
+                    {race.itra_url && (
+                      <Button variant="secondary" suffixIcon="arrowUpRight" href={race.itra_url}>
+                        ITRA
+                      </Button>
+                    )}
+                    {race.website && race.website !== race.registration_url && (
+                      <Button variant="secondary" suffixIcon="arrowUpRight" href={race.website}>
+                        {r.website}
+                      </Button>
+                    )}
+                    <RegistrationCTA race={race} />
+                    <SaveShare race={race} />
+                  </Row>
+                  <InfoRow label={r.date} value={when} />
+                  {race.organizer && <InfoRow label={r.organiser} value={race.organizer.name} />}
+                  <Row paddingX="16" paddingY="12" gap="8" wrap>
+                    <Button variant="secondary" size="s" prefixIcon="map" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
+                      {r.directions}
+                    </Button>
+                    <Button variant="secondary" size="s" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
+                      {r.addToCalendar}
+                    </Button>
+                  </Row>
+                </Column>
+                <Row>
+                  <ReportError slug={race.slug} raceName={race.name} />
+                </Row>
+              </Column>
+
               <Column gap="12">
                 <Heading as="h2" textVariant="display-strong-xs">
                   {plural(lang, race.distances.length, r.distancesTitle)}
@@ -200,52 +244,8 @@ export default async function RacePage({ params }: { params: Params }) {
                 )}
               </Column>
 
-              <Grid columns="4" gap="12" m={{ columns: "2" }}>
-                <Stat label={r.starts} value={<StartsIn date={race.date_start} />} />
-                <Stat label={r.longestDistance} value={formatKm(top?.distance_km, lang)} />
-                <Stat label={t.common.climb} hint={t.hints.climb} value={formatGain(top?.elevation_gain_m, lang)} />
-                <Stat label={r.itraPoints} hint={t.hints.itra} value={race.itra_points ? String(race.itra_points) : "–"} />
-              </Grid>
-
               <Column hide m={{ hide: false }}>
                 <FuelPlan race={race} />
-              </Column>
-
-              <Column gap="12">
-                {race.description && (
-                  <Text textVariant="body-default-m" onBackground="neutral-medium" wrap="pretty">
-                    {race.description}
-                  </Text>
-                )}
-                <Column as="section" aria-label={r.info} background="surface" border radius="l">
-                  <Row paddingX="16" paddingY="12" gap="8" vertical="center" wrap>
-                    {race.itra_url && (
-                      <Button variant="secondary" suffixIcon="arrowUpRight" href={race.itra_url}>
-                        ITRA
-                      </Button>
-                    )}
-                    {race.website && race.website !== race.registration_url && (
-                      <Button variant="secondary" suffixIcon="arrowUpRight" href={race.website}>
-                        {r.website}
-                      </Button>
-                    )}
-                    <RegistrationCTA race={race} />
-                    <SaveShare race={race} />
-                  </Row>
-                  <InfoRow label={r.date} value={when} />
-                  {race.organizer && <InfoRow label={r.organiser} value={race.organizer.name} />}
-                  <Row paddingX="16" paddingY="12" gap="8" wrap>
-                    <Button variant="secondary" size="s" prefixIcon="map" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
-                      {r.directions}
-                    </Button>
-                    <Button variant="secondary" size="s" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
-                      {r.addToCalendar}
-                    </Button>
-                  </Row>
-                </Column>
-                <Row>
-                  <ReportError slug={race.slug} raceName={race.name} />
-                </Row>
               </Column>
 
               {race.photos && race.photos.length > 0 && (
