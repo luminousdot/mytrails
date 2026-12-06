@@ -11,6 +11,11 @@
   border-width: 0 !important;
 }
 
+.header-search-trigger,
+[data-role="dropdown-portal"] > [role="none"] {
+  border: 1px solid var(--neutral-border-medium) !important;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .interactive-field [data-surface="field"]:hover:not(:has(:disabled)) {
     background-color: var(--neutral-alpha-medium);

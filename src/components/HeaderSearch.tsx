@@ -85,7 +85,7 @@ export function HeaderSearch({ expanded = false }: { expanded?: boolean }) {
       {!filtersVisible && (
         <>
           {expanded && <Row m={{ hide: true }}>
-            <Button size="s" variant="secondary" data-border="rounded" weight="default" onClick={() => setOpen(true)}>
+            <Button className="header-search-trigger" size="s" variant="secondary" data-border="rounded" weight="default" onClick={() => setOpen(true)}>
               <Row gap="8" vertical="center">
                 <Row background="neutral-alpha-medium" paddingX="8" paddingY="2" radius="full" textVariant="body-default-xs">
                   {shortcut}
@@ -96,6 +96,7 @@ export function HeaderSearch({ expanded = false }: { expanded?: boolean }) {
           </Row>}
           <Row hide={expanded} m={{ hide: false }}>
             <IconButton
+              className="header-search-trigger"
               variant="tertiary"
               size="s"
               icon="search"
