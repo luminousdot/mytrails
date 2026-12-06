@@ -4,7 +4,7 @@ import { Mascot, useTheme } from "@once-ui-system/core";
 import type { ComponentProps } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 
-// Summi (Sami in Serbian, from summit), the My Trails mascot: Once UI's Mascot shaped as a mountain.
+// Summi (Sami in Serbian, from summit), the mytrail.run mascot: Once UI's Mascot shaped as a mountain.
 // A soft triangle in the Mascot's 200 × 200 box, with a snow cap as a layer
 // clipped to the body, so it moves and squashes with it.
 const BODY =

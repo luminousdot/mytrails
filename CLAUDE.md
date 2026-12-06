@@ -1,8 +1,8 @@
-# My Trails
+# mytrail.run (repo: mytrails)
 
 Trail race calendar for SE Europe. Next.js (App Router) + Once UI (`@once-ui-system/core`), race data crawled from ITRA with Crawl4AI.
 
-Live at https://www.getmytrail.run (Vercel project `mytrails`; the apex redirects to www, and mytrails-nu.vercel.app still works). `NEXT_PUBLIC_SITE_URL` in Vercel production sets canonical links, social cards and structured data.
+Brand name since 6 Dec 2026: **mytrail.run**, lowercase with the dot (renamed from My Trails because an Android app called MyTrails exists). Live at https://www.getmytrail.run (Vercel project `mytrails`; the apex redirects to www, and mytrails-nu.vercel.app still works). `NEXT_PUBLIC_SITE_URL` in Vercel production sets canonical links, social cards and structured data.
 
 ## Layout
 

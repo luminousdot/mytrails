@@ -75,7 +75,7 @@ export async function getPublished(): Promise<Race[]> {
 async function geocode(city: string, country: string): Promise<[number, number] | null> {
   try {
     const url = `https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q: `${city}, ${country}`, format: "json", limit: "1" })}`;
-    const res = await fetch(url, { headers: { "User-Agent": "MyTrails/0.1 (trail race calendar prototype)" } });
+    const res = await fetch(url, { headers: { "User-Agent": "mytrail.run/0.1 (trail race calendar; https://www.getmytrail.run)" } });
     const hits = (await res.json()) as { lat: string; lon: string }[];
     return hits[0] ? [Number(hits[0].lon), Number(hits[0].lat)] : null;
   } catch {

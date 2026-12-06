@@ -20,7 +20,7 @@ import { app } from "../../resources/app";
 import { dataStyle, effects, style } from "../../resources/once-ui.config";
 
 // Once UI reads these four variables. Inter Tight sets the titles and the
-// "My Trails" wordmark; Geist for reading, Geist Mono for numbers.
+// "mytrail.run" wordmark; Geist for reading, Geist Mono for numbers.
 // latin-ext carries č, ć, š, ž and đ for Serbian.
 const heading = Inter_Tight({
   variable: "--font-heading",

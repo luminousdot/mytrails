@@ -259,7 +259,7 @@ export const sr: Dictionary = {
       "Popunili smo ovo onim što trenutno imamo. Ispravi šta nije tačno, dodaj fajlove staze, okrepne i fotografije, a mi ćemo stranicu prebaciti na tvoje podatke kad potvrdimo da je trka tvoja.",
     thanksTitle: "Poslato na proveru",
     thanksText:
-      "Hvala. Proverićemo podatke i javiti se mejlom, obično za nekoliko dana. Do tada se ništa ne menja na My Trails.",
+      "Hvala. Proverićemo podatke i javiti se mejlom, obično za nekoliko dana. Do tada se ništa ne menja na mytrail.run.",
     reference: "Tvoj broj prijave: ",
     referenceTail: ". Navedi ga ako nam pišeš.",
     backToCalendar: "Nazad na kalendar",
@@ -311,7 +311,7 @@ export const sr: Dictionary = {
     proofLabel: "Kako možemo da potvrdimo da organizuješ ovu trku?",
     proofHelp: "Na primer: piši sa mejla na domenu sajta trke, ili nam reci gde se tvoje ime vodi kao organizator.",
     youTitle: "Ti",
-    youText: "Ovo vidi samo tim My Trails. Koristimo ga da potvrdimo trku i javimo ti se.",
+    youText: "Ovo vidi samo tim mytrail.run. Koristimo ga da potvrdimo trku i javimo ti se.",
     yourName: "Tvoje ime",
     email: "Mejl",
     role: "Tvoja uloga",
@@ -564,7 +564,7 @@ export const sr: Dictionary = {
   },
   themeLab: {
     title: "Laboratorija teme",
-    lead: "Isprobaj podešavanja My Trails teme na pravim ekranima, pa ih izvezi u once-ui.config.ts.",
+    lead: "Isprobaj podešavanja mytrail.run teme na pravim ekranima, pa ih izvezi u once-ui.config.ts.",
     onlyYou: "Ovu stranicu vidiš samo ti. Posetiocima se ništa ne menja dok izvezena tema ne bude ubačena u kod.",
     light: "Svetla",
     dark: "Tamna",
@@ -651,7 +651,7 @@ export const sr: Dictionary = {
     next: "Uskoro: tvoje istrčane trke, procene vremena i spremnost za sačuvane trke.",
   },
   auth: {
-    mailSubject: "Tvoj My Trails kod: {code}",
+    mailSubject: "Tvoj mytrail.run kod: {code}",
     mailBody: "Tvoj kod za prijavu je {code}. Važi 10 minuta. Ako ga nisi tražio/la, zanemari ovaj mejl.",
     google: "Nastavi preko Google naloga",
     strava: "Nastavi preko Strave",
@@ -662,7 +662,7 @@ export const sr: Dictionary = {
     signedInAs: "Prijavljen kao",
     superadminOnly: "Ovu stranicu otvara samo superadmin.",
     title: "Prijava",
-    heading: "Prijavi se na My Trails",
+    heading: "Prijavi se na mytrail.run",
     lead: "Upiši email i poslaćemo ti šestocifreni kod. Lozinka nije potrebna.",
     checkHeading: "Proveri poštu",
     checkLead: "Poslali smo šestocifreni kod na {email}. Važi 10 minuta.",
@@ -691,11 +691,11 @@ export const sr: Dictionary = {
   blog: {
     nav: "Blog",
     title: "Blog",
-    lead: "Novosti sa My Trails, vodiči za trail trke i šta pravimo sledeće.",
+    lead: "Novosti sa mytrail.run, vodiči za trail trke i šta pravimo sledeće.",
     featured: "Izdvojeno",
     recent: "Najnovije",
     related: "Još tekstova",
-    by: "My Trails tim",
+    by: "mytrail.run tim",
     readMore: "Pročitaj",
     calendarTitle: "Kalendar trka",
     calendarText: "Sve trail trke u regionu, po mesecu, dužini i usponu.",
@@ -712,7 +712,7 @@ export const sr: Dictionary = {
   },
   landing: {
     nav: "O nama",
-    metaTitle: "O My Trails",
+    metaTitle: "O mytrail.run",
     metaDescription: "Sve trail i planinske trke u jugoistočnoj Evropi u jednom kalendaru, sa mapom staze, usponima i planom ishrane za svaku trku.",
     badge: "Novo",
     badgeText: "Stranica trke sa mapom staze",
@@ -754,7 +754,7 @@ export const sr: Dictionary = {
     faqCount: "{n} pitanja",
     faq: [
       { id: "runners", label: "Trkači", icon: "shoe", items: [
-        { q: "Da li je My Trails besplatan?", a: "Jeste. Kalendar, stranice trka i plan ishrane su besplatni, bez naloga." },
+        { q: "Da li je mytrail.run besplatan?", a: "Jeste. Kalendar, stranice trka i plan ishrane su besplatni, bez naloga." },
         { q: "Koje zemlje pokriva?", a: "Prvo Srbiju i susede, i trke širom jugoistočne Evrope: zasad {n} zemalja." },
         { q: "Šta su ITRA bodovi?", a: "Ocena od 0 do 6 koliko je trka zahtevna. Neke velike trke ih traže za prijavu. Na blogu je vodič." },
       ] },
