@@ -16,7 +16,7 @@
 }
 
 [data-role="dropdown-portal"] > [role="none"] {
-  --surface-background: color-mix(in srgb, var(--neutral-background-medium) 86%, black);
+  --surface-background: color-mix(in srgb, var(--neutral-background-medium) 80%, black);
   background-color: var(--surface-background);
   box-shadow: 0 4px 16px rgb(0 0 0 / 18%);
 }
