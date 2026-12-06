@@ -12,6 +12,10 @@ const g = globalThis as { __mytrailsPool?: Pool };
 export function getPool(): Pool | null {
   const url = process.env.DATABASE_URL;
   if (!url) return null;
-  g.__mytrailsPool ??= new Pool({ connectionString: url, max: 3 });
+  // pg already treats sslmode=require as verify-full but logs a warning on every
+  // cold start (it shows up as an error in Vercel's logs). Saying verify-full
+  // keeps the same, stricter behaviour without the noise.
+  const connectionString = url.replace(/([?&]sslmode=)(prefer|require|verify-ca)\b/, "$1verify-full");
+  g.__mytrailsPool ??= new Pool({ connectionString, max: 3 });
   return g.__mytrailsPool;
 }

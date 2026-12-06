@@ -2,6 +2,8 @@
 
 Trail race calendar for SE Europe. Next.js (App Router) + Once UI (`@once-ui-system/core`), race data crawled from ITRA with Crawl4AI.
 
+Live at https://www.getmytrail.run (Vercel project `mytrails`; the apex redirects to www, and mytrails-nu.vercel.app still works). `NEXT_PUBLIC_SITE_URL` in Vercel production sets canonical links, social cards and structured data.
+
 ## Layout
 
 - `src/` — Next.js app (Once UI). Pages live under `src/app/[lang]/` (`/sr` default, `/en`); `src/proxy.ts` sends bare paths to a language. Data layer in `src/lib/`, the UI never reads JSON directly.
