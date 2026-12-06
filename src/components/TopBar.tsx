@@ -22,7 +22,7 @@ function CalendarMenu() {
       <Row hide s={{ hide: false }}>
         <NavIcon active={open} aria-label={t.nav.main} onClick={() => setOpen(true)} />
       </Row>
-      <Logo href={home} size="s" aria-label={app.name}
+      <Logo href={home} text={app.name} size="s" aria-label={app.name}
         icon={{ light: "/brand/mark-compact-light.svg", dark: "/brand/mark-compact-dark.svg" }} />
       <Drawer side="left" open={open} onClose={() => setOpen(false)} title={t.nav.main}>
         <Column fillWidth gap="4">
