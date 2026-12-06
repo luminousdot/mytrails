@@ -176,7 +176,7 @@ export async function reviewSubmission(
   if (decision === "approved") {
     const published = await readDoc<Race[]>("published", []);
     const existing = s.claim ? (published.find((r) => r.id === s.claim?.raceId) ?? (await findListed(s.claim.raceId))) : undefined;
-    if (existing?.registration && existing.registration.submissionId !== s.id) throw new Error("This race already has My Trails registration");
+    if (existing?.registration && existing.registration.submissionId !== s.id) throw new Error("This race already has mytrail.run registration");
     const race = await toRace(s, existing);
     const taken = new Set(published.filter((r) => r.id !== race.id).map((r) => r.slug));
     if (!existing && taken.has(race.slug)) race.slug = `${race.slug}-${race.date_start.slice(0, 4)}`;

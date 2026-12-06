@@ -31,7 +31,7 @@ export async function submitRegistration(lang: string, slug: string, courseId: s
   if (key) {
     try {
       const { error } = await new Resend(key).emails.send({
-        from: process.env.MAIL_FROM ?? "My Trails <onboarding@resend.dev>",
+        from: process.env.MAIL_FROM ?? "mytrail.run <onboarding@resend.dev>",
         to: user.email,
         subject: t.confirmationSubject,
         text: `${t.registered}\n\n${race.name} · ${course.name || `${course.km} km`}\n${race.date_start}\n\n${app.baseURL}${localePath(lang, "/my-races")}`,
