@@ -4,8 +4,8 @@ import { RaceHeader } from "../../components/RaceHeader";
 import { RaceExplorer } from "../../components/RaceExplorer";
 import { ALL_RACES_ID } from "../../components/HomeSections";
 import { TopBar } from "../../components/TopBar";
-import { getCourseRaces, getHeroCourse, getRaces } from "../../lib/races";
-import { CourseRaces } from "../../components/CourseRaces";
+import { getHeroCourse, getRaces } from "../../lib/races";
+import { LandingShowcase } from "../../components/landing/LandingSections";
 import { Suspense } from "react";
 import Loading from "./loading";
 import type { Metadata } from "next";
@@ -25,7 +25,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const { races, series, crawled_at } = await getRaces();
   // The hero map: the soonest race whose course we have (Velenje trail for now).
   const course = await getHeroCourse();
-  const courseRaces = await getCourseRaces();
 
   return (
     <>
@@ -39,12 +38,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80" s={{ paddingTop: "24" }}>
         {/* Kept short on purpose: the next course, then every race. The list's view switch covers cards, map and calendar. */}
         <Column maxWidth="l" gap="80" fillWidth s={{ gap: "32" }}>
-          {/* Races with a course map, promoted above the full list. */}
-          {/* Wide screens only: phones go straight from the next start to the list. */}
-          <Column fillWidth s={{ hide: true }}>
-            <CourseRaces races={courseRaces} skip={course?.race.id} />
-          </Column>
-          {/* Search and filters come first; the season's slices follow. */}
           <Column as="section" id={ALL_RACES_ID} gap="24" fillWidth style={{ scrollMarginTop: "var(--static-space-80)" }}>
             <Row fillWidth wrap gap="16" vertical="center" horizontal="between">
             <Heading as="h2" textVariant="heading-strong-xl">
@@ -56,6 +49,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <Suspense fallback={<Loading />}>
               <RaceExplorer races={races} series={series} />
             </Suspense>
+          </Column>
+          <Column as="section" fillWidth gap="24">
+            <Heading as="h2" textVariant="heading-strong-xl">{t.landing.runnerFeatureTitle}</Heading>
+            <LandingShowcase lang={lang} t={t} />
           </Column>
         </Column>
       </Column>

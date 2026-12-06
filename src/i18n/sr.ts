@@ -842,6 +842,14 @@ export const sr: Dictionary = {
       { icon: "trophy", title: "Serije", text: "Trke koje se boduju zajedno kroz sezonu, sa svim trkama serije na jednom mestu." },
       { icon: "chat", title: "Pitaj Samija", text: "Pitaj običnim rečima, npr. „polumaraton u maju kod Niša“, i dobij trke." },
     ],
+    runnerFeatureTitle: "Upoznaj stazu pre prijave",
+    publishTitle: "Kako da objaviš trku",
+    publishLead: "Na primeru stranice trke vidi šta će trkači moći da istraže.",
+    publishSteps: [
+      { title: "Unesi detalje i staze", text: "Dodaj naziv trke, datum, mesto starta i distance." },
+      { title: "Izaberi način prijave", text: "Dodaj svoj link za prijavu ili otvori besplatne prijave preko mytrail.run i vodi startnu listu." },
+      { title: "Pošalji trku na pregled", text: "Proveri podatke i pošalji ih našem timu. Kada ih odobrimo, trka se pojavljuje u kalendaru." },
+    ],
     showcase: [
       { tag: "Novo", title: "Mapa trke", text: "Staza preko celog ekrana, usponi obojeni po strmini i visinski profil ispod.", cta: "Pogledaj Velenje trail" },
       { title: "Plan ishrane", text: "Koliko da jedeš i piješ svakog sata, i šta da poneseš od okrepe do okrepe.", cta: "Isplaniraj trku" },

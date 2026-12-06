@@ -24,8 +24,9 @@ export function RaceSheet({
   tabs: { value: string; label: string; content: ReactNode }[];
 }) {
   const { t } = useI18n();
-  const [snap, setSnap] = useState<SheetSnap>("peek");
-  const [tab, setTab] = useState(tabs[0]?.value);
+  const openFuel = typeof window !== "undefined" && window.location.hash === "#fuel-plan";
+  const [snap, setSnap] = useState<SheetSnap>(openFuel ? "full" : "peek");
+  const [tab, setTab] = useState(openFuel ? "fuel" : tabs[0]?.value);
   const [drag, setDrag] = useState<number | null>(null);
   const startY = useRef(0);
   const moved = useRef(false);

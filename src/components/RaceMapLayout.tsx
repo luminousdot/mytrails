@@ -702,7 +702,7 @@ export function RaceMapLayout({
 
       {/* Right: planning. */}
       <Panel side="right" bare>
-        <Column gap="16">
+        <Column id={phone ? undefined : "fuel-plan"} gap="16">
           {!phone && <FuelPlan race={race} titleVariant="heading-strong-s" distanceIndex={selected} />}
           {sameMonthBlock}
         </Column>

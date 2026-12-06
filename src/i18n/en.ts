@@ -845,6 +845,14 @@ export const en = {
       { icon: "trophy" as const, title: "Series", text: "Races scored together across a season, with every race of the series in one list." },
       { icon: "chat" as const, title: "Ask Summi", text: "Ask in plain words, like ‘a half marathon in May near Niš’, and get races back." },
     ],
+    runnerFeatureTitle: "Explore the course before you enter",
+    publishTitle: "How to publish your race",
+    publishLead: "See what runners can explore on a published race page.",
+    publishSteps: [
+      { title: "Add your race and courses", text: "Enter the race name, date, start location and distances." },
+      { title: "Choose how runners enter", text: "Link to your registration form or take free entries through mytrail.run and manage your start list." },
+      { title: "Submit your race for review", text: "Check the details and send them to our team. Once approved, your race appears in the calendar." },
+    ],
     showcase: [
       { tag: "New", title: "The race map", text: "The course across the whole screen, climbs coloured by steepness and the elevation underneath.", cta: "See Velenje Trail" },
       { title: "The fuel plan", text: "How much to eat and drink each hour, and what to carry from each aid station to the next.", cta: "Plan a race" },
