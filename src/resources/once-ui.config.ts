@@ -1,6 +1,6 @@
 import type { OnceUIDataStyleConfig, OnceUIStyleConfig, Opacity, StaticSpacingToken } from "@once-ui-system/core";
 
-// The My Trails palette (4 Dec 2026, picked in the theme lab): black ink on
+// The mytrail.run palette (4 Dec 2026, picked in the theme lab): black ink on
 // chalk paper, sand for the solids, links and the one accent, and greys warmed
 // by sand. No blue, red or orange anywhere.
 export const style: OnceUIStyleConfig = {

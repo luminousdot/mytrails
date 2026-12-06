@@ -262,7 +262,7 @@ export const en = {
       "We filled this in from what we list today. Correct anything that’s wrong, add your course files, aid stations and photos, and we’ll switch the page to your details once we’ve confirmed it’s yours.",
     thanksTitle: "Sent for review",
     thanksText:
-      "Thanks. We’ll check the details and reply by email, usually within a few days. Nothing changes on My Trails until then.",
+      "Thanks. We’ll check the details and reply by email, usually within a few days. Nothing changes on mytrail.run until then.",
     reference: "Your reference: ",
     referenceTail: ". Mention it if you write to us.",
     backToCalendar: "Back to the calendar",
@@ -314,7 +314,7 @@ export const en = {
     proofLabel: "How can we confirm you organise this race?",
     proofHelp: "For example: write from an email on the race’s own website, or tell us where your name appears as organiser.",
     youTitle: "You",
-    youText: "Only the My Trails team sees this. We use it to confirm the race and reach you.",
+    youText: "Only the mytrail.run team sees this. We use it to confirm the race and reach you.",
     yourName: "Your name",
     email: "Email",
     role: "Your role",
@@ -567,7 +567,7 @@ export const en = {
   },
   themeLab: {
     title: "Theme lab",
-    lead: "Try settings for the My Trails theme on real screens, then export them to once-ui.config.ts.",
+    lead: "Try settings for the mytrail.run theme on real screens, then export them to once-ui.config.ts.",
     onlyYou: "Only you see this page. Nothing changes for visitors until the exported theme is committed.",
     light: "Light",
     dark: "Dark",
@@ -654,7 +654,7 @@ export const en = {
     next: "Coming next: the races you ran, your own finish estimates and readiness for saved races.",
   },
   auth: {
-    mailSubject: "Your My Trails code: {code}",
+    mailSubject: "Your mytrail.run code: {code}",
     mailBody: "Your sign-in code is {code}. It works for 10 minutes. If you didn't ask for it, ignore this email.",
     google: "Continue with Google",
     strava: "Continue with Strava",
@@ -665,7 +665,7 @@ export const en = {
     signedInAs: "Signed in as",
     superadminOnly: "Only the superadmin can open this page.",
     title: "Sign in",
-    heading: "Sign in to My Trails",
+    heading: "Sign in to mytrail.run",
     lead: "Enter your email and we'll send you a 6-digit code. No password needed.",
     checkHeading: "Check your inbox",
     checkLead: "We sent a 6-digit code to {email}. It works for 10 minutes.",
@@ -694,11 +694,11 @@ export const en = {
   blog: {
     nav: "Blog",
     title: "Blog",
-    lead: "News from My Trails, guides to trail racing and what we're building next.",
+    lead: "News from mytrail.run, guides to trail racing and what we're building next.",
     featured: "Featured",
     recent: "Recent posts",
     related: "More posts",
-    by: "My Trails team",
+    by: "mytrail.run team",
     readMore: "Read more",
     calendarTitle: "Race calendar",
     calendarText: "Every trail race in the region, by month, distance and climb.",
@@ -715,7 +715,7 @@ export const en = {
   },
   landing: {
     nav: "About",
-    metaTitle: "About My Trails",
+    metaTitle: "About mytrail.run",
     metaDescription: "Every trail and mountain race in Southeast Europe in one calendar, with course maps, climbs and a fuel plan for each race.",
     badge: "New",
     badgeText: "Race pages with a course map",
@@ -757,7 +757,7 @@ export const en = {
     faqCount: "{n} questions",
     faq: [
       { id: "runners", label: "Runners", icon: "shoe" as const, items: [
-        { q: "Is My Trails free?", a: "Yes. The calendar, the race pages and the fuel plan are free, with no account." },
+        { q: "Is mytrail.run free?", a: "Yes. The calendar, the race pages and the fuel plan are free, with no account." },
         { q: "Which countries are in it?", a: "Serbia and its neighbours first, and races across Southeast Europe: {n} countries so far." },
         { q: "What are ITRA points?", a: "A score from 0 to 6 for how hard a race is. Some big races ask for points to sign up. There's a guide on the blog." },
       ] },

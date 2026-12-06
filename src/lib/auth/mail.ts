@@ -21,8 +21,8 @@ export async function sendSignInCode(email: string, code: string): Promise<void>
     throw new Error("No email sender configured for sign-in codes");
   }
   const { error } = await new Resend(key).emails.send({
-    // A verified sending domain in Resend, e.g. "My Trails <prijava@mytrails.rs>".
-    from: process.env.MAIL_FROM ?? "My Trails <onboarding@resend.dev>",
+    // A verified sending domain in Resend, e.g. "mytrail.run <prijava@getmytrail.run>".
+    from: process.env.MAIL_FROM ?? "mytrail.run <onboarding@resend.dev>",
     to: email,
     subject: fill(sr.auth.mailSubject, { code }),
     text: [fill(sr.auth.mailBody, { code }), fill(en.auth.mailBody, { code })].join("\n\n"),

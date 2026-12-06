@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * The landing page that presents My Trails, built from Once UI blocks:
+ * The landing page that presents mytrail.run, built from Once UI blocks:
  * Hero 12, Features 2, Features 16, Features 13, FAQ 6, Newsletter 2 and Cta 1.
  */
 export default async function About({ params }: Props) {

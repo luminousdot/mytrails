@@ -40,10 +40,10 @@ export function raceIcs(race: Race, opts: { url: string; place: string; descript
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//My Trails//Race calendar//EN",
+    "PRODID:-//mytrail.run//Race calendar//EN",
     "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
-    `UID:${race.id}@mytrails`,
+    `UID:${race.id}@getmytrail.run`,
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
     ...when,
     `SUMMARY:${escape(race.name)}`,
