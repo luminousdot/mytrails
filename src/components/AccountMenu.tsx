@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, Column, User, VisuallyHidden, Icon, Line, Option, Row, SegmentedControl, Text, ThemeSwitcher } from "@once-ui-system/core";
+import { Button, Dropdown, IconButton, Avatar, Column, User, VisuallyHidden, Icon, Line, Option, Row, SegmentedControl, Text, ThemeSwitcher } from "@once-ui-system/core";
 import { usePathname, useRouter } from "next/navigation";
 import { localePath, locales, switchLocale, type Locale } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
@@ -40,6 +40,40 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
       router.replace(value === "organizer" ? `${pathname}?as=organizer` : pathname, { scroll: false });
     }
   };
+
+  const preferences = (
+    <>
+          <Row paddingX="12" paddingY="4" vertical="center" horizontal="between" gap="12">
+            <Text textVariant="label-default-s">{t.nav.language}</Text>
+            <SegmentedControl
+              fillWidth={false}
+              compact
+              sliding={false}
+              semantics="radio"
+              aria-label={t.nav.language}
+              value={lang}
+              // Keep the race page's ?as=organizer view across the switch.
+              onValueChange={(v) => router.push(switchLocale(pathname, v as Locale) + window.location.search)}
+              buttons={locales.map((l) => ({ value: l, label: l.toUpperCase() }))}
+            />
+          </Row>
+          <Row paddingX="12" paddingY="4" vertical="center" horizontal="between" gap="12">
+            <Text textVariant="label-default-s">{t.nav.theme}</Text>
+            <ThemeSwitcher labels={{ system: t.nav.themeSystem, light: t.nav.themeLight, dark: t.nav.themeDark }} />
+          </Row>
+    </>
+  );
+
+  if (!session) return (
+    <Row gap="4" vertical="center">
+      <Dropdown placement="bottom-end" trigger={
+        <IconButton icon="settings" size="s" variant="ghost" aria-label={t.nav.preferences} tooltip={t.nav.preferences} />
+      }>
+        <Column padding="4">{preferences}</Column>
+      </Dropdown>
+      <Button size="s" href={localePath(lang, "/login") + "?next=" + encodeURIComponent(pathname)}>{t.auth.signIn}</Button>
+    </Row>
+  );
 
   return (
     <User
@@ -90,24 +124,7 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
           )}
 
           <Line marginY="4" />
-          <Row paddingX="12" paddingY="4" vertical="center" horizontal="between" gap="12">
-            <Text textVariant="label-default-s">{t.nav.language}</Text>
-            <SegmentedControl
-              fillWidth={false}
-              compact
-              sliding={false}
-              semantics="radio"
-              aria-label={t.nav.language}
-              value={lang}
-              // Keep the race page's ?as=organizer view across the switch.
-              onValueChange={(v) => router.push(switchLocale(pathname, v as Locale) + window.location.search)}
-              buttons={locales.map((l) => ({ value: l, label: l.toUpperCase() }))}
-            />
-          </Row>
-          <Row paddingX="12" paddingY="4" vertical="center" horizontal="between" gap="12">
-            <Text textVariant="label-default-s">{t.nav.theme}</Text>
-            <ThemeSwitcher labels={{ system: t.nav.themeSystem, light: t.nav.themeLight, dark: t.nav.themeDark }} />
-          </Row>
+          {preferences}
 
           {session && (
             <>

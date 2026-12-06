@@ -1,5 +1,5 @@
 import { LandingNewsletter } from "../../components/landing/LandingNewsletter";
-import { Column, Heading } from "@once-ui-system/core";
+import { Column, Heading, Row, SmartLink } from "@once-ui-system/core";
 import { RaceHeader } from "../../components/RaceHeader";
 import { RaceExplorer } from "../../components/RaceExplorer";
 import { ALL_RACES_ID } from "../../components/HomeSections";
@@ -9,7 +9,7 @@ import { CourseRaces } from "../../components/CourseRaces";
 import { Suspense } from "react";
 import Loading from "./loading";
 import type { Metadata } from "next";
-import { intlLocale, locales } from "../../i18n";
+import { intlLocale, locales, localePath } from "../../i18n";
 import { pageLang } from "../../i18n/server";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 }
 
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
-  const { t } = await pageLang(params);
+  const { lang, t } = await pageLang(params);
   const { races, series, crawled_at } = await getRaces();
   // The hero map: the soonest race whose course we have (Velenje trail for now).
   const course = await getHeroCourse();
@@ -46,9 +46,12 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </Column>
           {/* Search and filters come first; the season's slices follow. */}
           <Column as="section" id={ALL_RACES_ID} gap="24" fillWidth style={{ scrollMarginTop: "var(--static-space-80)" }}>
+            <Row fillWidth wrap gap="16" vertical="center" horizontal="between">
             <Heading as="h2" textVariant="heading-strong-xl">
               {t.sections.allTitle}
             </Heading>
+            <Row gap="16" wrap><SmartLink href={localePath(lang, "/series")}>{t.series.nav}</SmartLink><SmartLink href={localePath(lang, "/my-races")}>{t.nav.savedRaces}</SmartLink></Row>
+            </Row>
             {/* The explorer reads filters from the address, which needs a Suspense boundary. */}
             <Suspense fallback={<Loading />}>
               <RaceExplorer races={races} series={series} />

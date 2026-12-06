@@ -14,6 +14,10 @@ export const en = {
     browse: "View calendar",
   },
   nav: {
+    raceOrganizers: "For race organizers",
+    preferences: "Preferences",
+    savedRaces: "Saved races",
+
     calendar: "Race calendar",
     region: "Southeast Europe",
     notifications: "Notifications",

@@ -135,8 +135,8 @@ export function RaceHeader({
             <Button size="m" href={`#${ALL_RACES_ID}`}>
               {t.home.browse}
             </Button>
-            <Button size="m" variant="secondary" href={localePath(lang, "/series")}>
-              {t.series.nav}
+            <Button size="m" variant="secondary" href={localePath(lang, "/calendar")}>
+              {t.nav.calendar}
             </Button>
           </Row>
         </Column>

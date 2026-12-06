@@ -11,6 +11,10 @@ export const sr: Dictionary = {
     browse: "Pogledaj kalendar",
   },
   nav: {
+    raceOrganizers: "Za organizatore trka",
+    preferences: "Podešavanja",
+    savedRaces: "Sačuvane trke",
+
     calendar: "Kalendar trka",
     region: "Jugoistočna Evropa",
     notifications: "Obaveštenja",
