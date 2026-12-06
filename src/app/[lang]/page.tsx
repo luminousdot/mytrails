@@ -1,5 +1,4 @@
 import { LandingNewsletter } from "../../components/landing/LandingNewsletter";
-import { LandingCta } from "../../components/landing/LandingSections";
 import { Column, Heading } from "@once-ui-system/core";
 import { RaceHeader } from "../../components/RaceHeader";
 import { RaceExplorer } from "../../components/RaceExplorer";
@@ -22,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 }
 
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
-  const { lang, t } = await pageLang(params);
+  const { t } = await pageLang(params);
   const { races, series, crawled_at } = await getRaces();
   // The hero map: the soonest race whose course we have (Velenje trail for now).
   const course = await getHeroCourse();
@@ -58,7 +57,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </Column>
       </Column>
       <LandingNewsletter />
-      <LandingCta lang={lang} t={t} races={races.length} />
     </>
   );
 }
