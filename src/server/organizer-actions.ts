@@ -25,7 +25,7 @@ export async function submitRace(form: FormData): Promise<SubmitResult> {
   const { kind, race, organizer, claimNote } = payload;
   const errors = validate(race, organizer, kind, claimNote);
 
-  const organizerSession = race.registration_mode === "mytrails" ? await getSession() : null;
+  const organizerSession = await getSession();
   if (race.registration_mode === "mytrails" && !organizerSession) errors.registration = "registrationSignIn";
 
   const claimed = kind === "claim" && payload.claimSlug ? await getRace(payload.claimSlug) : null;

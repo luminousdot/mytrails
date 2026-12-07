@@ -1,7 +1,8 @@
-import { Button, Column, Heading, Input, Row, Text } from "@once-ui-system/core";
+import { Button, Column, Heading, Row, Text } from "@once-ui-system/core";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CancelRegistration } from "../../../../../../components/CancelRegistration";
+import { DashboardTable } from "../../../../../../components/DashboardTable";
 import { TopBar } from "../../../../../../components/TopBar";
 import { fill, localePath } from "../../../../../../i18n";
 import { pageLang } from "../../../../../../i18n/server";
@@ -14,7 +15,7 @@ import { manageRegistration } from "../../../../../../server/registration-action
 export const metadata = { robots: { index: false, follow: false } };
 type Props = {
   params: Promise<{ lang: string; slug: string }>;
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; course?: string }>;
 };
 
 export default function ManagePage(props: Props) {
@@ -22,7 +23,7 @@ export default function ManagePage(props: Props) {
 }
 
 async function Manage({ params, searchParams }: Props) {
-  const [{ lang, t }, { slug }, { q }] = await Promise.all([pageLang(params), params, searchParams]);
+  const [{ lang, t }, { slug }, { q, course: selectedCourse }] = await Promise.all([pageLang(params), params, searchParams]);
   const race = await getRace(slug);
   if (!race?.registration || !await registrationOrganizer(race)) notFound();
 
@@ -30,7 +31,9 @@ async function Manage({ params, searchParams }: Props) {
   const url = localePath(lang, `/races/${slug}/registration`);
   const [entries, snapshot] = await Promise.all([entriesForRace(race.id), registrationSnapshot(race.id)]);
   const search = typeof q === "string" ? q.trim().toLowerCase() : "";
-  const shown = entries.filter((entry) => `${entry.name} ${entry.email}`.toLowerCase().includes(search));
+  const courses = race.registration.courses;
+  const selected = courses.find(c => c.id === selectedCourse);
+  const shown = entries.filter(e => !selected || e.course_id === selected.id).filter((entry) => `${entry.name} ${entry.email}`.toLowerCase().includes(search));
   const status = snapshot.paused ? "closed" : registrationStatus(race.registration);
 
   return (
@@ -45,36 +48,21 @@ async function Manage({ params, searchParams }: Props) {
         <Button variant="secondary" href={`${url}/manage/export`} download>{text.download}</Button>
       </Row>
       <Heading as="h2" textVariant="heading-strong-l">{text.startList}</Heading>
-      <form action={`${url}/manage`}>
-        <Row gap="8" vertical="center">
-          <Input id="entry-search" name="q" label={text.search} defaultValue={typeof q === "string" ? q : ""}
-            className="interactive-field" focusRing />
-          <Button type="submit" variant="secondary">{text.searchAction}</Button>
-        </Row>
-      </form>
-      {race.registration.courses.map((course) => {
-        const total = snapshot.counts[course.id] ?? 0;
-        const runners = shown.filter((entry) => entry.course_id === course.id);
-        return (
-          <Column key={course.id} gap="8" background="surface" radius="l" padding="16">
-            <Heading as="h3" textVariant="heading-strong-s">{course.name || fill(text.km, { n: course.km ?? "" })}</Heading>
-            <Text onBackground="neutral-weak">{total}{course.capacity == null ? "" : ` / ${course.capacity}`}</Text>
-            {runners.length === 0 && <Text onBackground="neutral-weak">{search ? t.table.noResults : text.none}</Text>}
-            {runners.map((entry) => (
-              <Row key={entry.user_id} paddingY="8" gap="8" vertical="center" horizontal="between" wrap>
-                <Column>
-                  <Text>{entry.name}</Text>
-                  <Text textVariant="body-default-s" onBackground="neutral-weak">{entry.email}</Text>
-                </Column>
-                <CancelRegistration action={manageRegistration.bind(null, lang, slug, "cancel")}>
-                  <input type="hidden" name="runner" value={entry.user_id} />
-                  <input type="hidden" name="course" value={course.id} />
-                </CancelRegistration>
-              </Row>
-            ))}
-          </Column>
-        );
-      })}
+      <Row gap="8" wrap>
+        <Button variant={selected ? "tertiary" : "secondary"} href={url+"/manage"}>{text.startList} · {entries.length}</Button>
+        {courses.map(c => <Button key={c.id} variant={selected?.id===c.id?"secondary":"tertiary"}
+          href={url+"/manage?course="+encodeURIComponent(c.id)}>{c.name || fill(text.km,{n:c.km ?? ""})} · {snapshot.counts[c.id] ?? 0}{c.capacity === null ? "" : " / "+c.capacity}</Button>)}
+      </Row>
+      <DashboardTable title={text.startList} headers={[t.dashboard.runner,text.course,text.cancel]} rows={shown.map(entry => {
+        const course = courses.find(c=>c.id===entry.course_id);
+        const label = course?.name || fill(text.km,{n:course?.km ?? ""});
+        return {id:JSON.stringify([entry.user_id,entry.course_id]),search:[entry.name,entry.email,label].join(" "),cells:[
+          <Column><Text>{entry.name}</Text><Text onBackground="neutral-weak">{entry.email}</Text></Column>,label,
+          <CancelRegistration action={manageRegistration.bind(null,lang,slug,"cancel")}>
+            <input type="hidden" name="runner" value={entry.user_id}/><input type="hidden" name="course" value={entry.course_id}/>
+          </CancelRegistration>
+        ]};
+      })} />
     </Column>
   );
 }

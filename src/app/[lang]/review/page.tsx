@@ -1,4 +1,4 @@
-import { Column, EmptyState, Row, SmartLink, Tag, Text } from "@once-ui-system/core";
+import { Button, Column, Grid, Heading, SmartLink, Text } from "@once-ui-system/core";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requireSuperadmin } from "../../../lib/auth/session";
@@ -6,8 +6,11 @@ import { OrganizerShell } from "../../../components/organizer/OrganizerShell";
 import { PageIntro } from "../../../components/organizer/PageIntro";
 import { listReports, listSubmissions } from "../../../lib/organizer";
 import { ReportDone } from "../../../components/organizer/ReportDone";
-import type { DataReport, Submission } from "../../../lib/organizer-types";
-import { fill, intlLocale, localePath, type Dictionary, type Locale } from "../../../i18n";
+import { DashboardTable } from "../../../components/DashboardTable";
+import { getRaces } from "../../../lib/races";
+import { daysUntil } from "../../../lib/race-utils";
+import type { Submission } from "../../../lib/organizer-types";
+import { intlLocale, localePath, type Dictionary } from "../../../i18n";
 import { pageLang } from "../../../i18n/server";
 
 type Props = { params: Promise<{ lang: string }> };
@@ -35,116 +38,38 @@ export default function ReviewPage({ params }: Props) {
 async function Review({ params }: Props) {
   const { lang, t } = await pageLang(params);
   await requireSuperadmin(lang, localePath(lang, "/review"));
-  const all = await listSubmissions();
-  const pending = all.filter((s) => s.status === "pending");
-  const done = all.filter((s) => s.status !== "pending");
-  const reports = await listReports();
-
-  return (
-    <OrganizerShell>
-      <PageIntro
-        crumbs={[{ label: t.common.allRaces, href: localePath(lang, "/") }, { label: t.review.title }]}
-        title={t.review.title}
-        lead={t.review.lead}
-      />
-      <Queue lang={lang} t={t} title={fill(t.review.waiting, { n: pending.length })} items={pending} empty={t.review.emptyText} />
-      <Reports lang={lang} t={t} items={reports} />
-      {done.length > 0 && <Queue lang={lang} t={t} title={t.review.decided} items={done} />}
-    </OrganizerShell>
-  );
-}
-
-function Queue({
-  lang,
-  t,
-  title,
-  items,
-  empty,
-}: {
-  lang: Locale;
-  t: Dictionary;
-  title: string;
-  items: Submission[];
-  empty?: string;
-}) {
-  const when = new Intl.DateTimeFormat(intlLocale[lang], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  return (
-    <Column gap="12">
-      <Text as="h2" textVariant="heading-strong-m">
-        {title}
-      </Text>
-      {items.length === 0 ? (
-        <Column background="surface" border radius="l" padding="32">
-          <EmptyState icon="inbox" title={t.review.allClear} description={empty} />
-        </Column>
-      ) : (
-        <Column as="ul" background="surface" border radius="l">
-          {items.map((s, i) => (
-            <Row as="li" key={s.id} borderTop={i > 0} paddingX="20" paddingY="16" gap="16" vertical="center" horizontal="between" s={{ direction: "column", horizontal: "start" }}>
-              <Column gap="4" minWidth="0">
-                <SmartLink href={localePath(lang, `/review/${s.id}`)}>
-                  <Text textVariant="label-strong-m" onBackground="neutral-strong">
-                    {s.race.name || t.review.untitled}
-                  </Text>
-                </SmartLink>
-                <Text textVariant="body-default-s" onBackground="neutral-weak" data-tabular>
-                  {s.id} · {s.kind === "claim" ? fill(t.review.claimOf, { name: s.claim?.name ?? "" }) : t.review.newRace} ·{" "}
-                  {s.organizer.name} ·{" "}
-                  {when.format(new Date(s.submitted_at))}
-                </Text>
-              </Column>
-              <Tag size="s" tone={statusTag[s.status].tone}>
-                {t.review[statusTag[s.status].label] as string}
-              </Tag>
-            </Row>
-          ))}
-        </Column>
-      )}
-    </Column>
-  );
-}
-
-function Reports({ lang, t, items }: { lang: Locale; t: Dictionary; items: DataReport[] }) {
-  const when = new Intl.DateTimeFormat(intlLocale[lang], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  const open = items.filter((r) => r.status === "open");
-  return (
-    <Column gap="12">
-      <Text as="h2" textVariant="heading-strong-m">
-        {fill(t.review.reports, { n: open.length })}
-      </Text>
-      {items.length === 0 ? (
-        <Column background="surface" border radius="l" padding="32">
-          <EmptyState icon="inbox" title={t.review.allClear} description={t.review.reportsEmpty} />
-        </Column>
-      ) : (
-        <Column as="ul" background="surface" border radius="l">
-          {items.map((r, i) => (
-            <Row as="li" key={r.id} borderTop={i > 0} paddingX="20" paddingY="16" gap="16" vertical="start" horizontal="between" s={{ direction: "column", horizontal: "start" }}>
-              <Column gap="4" minWidth="0">
-                <SmartLink href={localePath(lang, `/races/${r.race.slug}`)}>
-                  <Text textVariant="label-strong-m" onBackground="neutral-strong">
-                    {r.race.name}
-                  </Text>
-                </SmartLink>
-                <Text textVariant="body-default-m" wrap="pretty">
-                  {r.message}
-                </Text>
-                <Text textVariant="body-default-s" onBackground="neutral-weak" data-tabular>
-                  {r.id} · {r.email ? `${r.email} · ` : ""}
-                  {when.format(new Date(r.sent_at))}
-                </Text>
-              </Column>
-              {r.status === "open" ? (
-                <ReportDone id={r.id} />
-              ) : (
-                <Tag size="s" tone="success">
-                  {t.review.reportDone}
-                </Tag>
-              )}
-            </Row>
-          ))}
-        </Column>
-      )}
-    </Column>
-  );
+  const [all, reports, { races }] = await Promise.all([listSubmissions(), listReports(), getRaces()]);
+  const pending = all.filter(s => s.status === "pending");
+  const open = reports.filter(r => r.status === "open");
+  const upcoming = races.filter(r => daysUntil(r.date_start) >= 0 && daysUntil(r.date_start) < 30);
+  const d = t.dashboard;
+  const date = (iso: string) => new Intl.DateTimeFormat(intlLocale[lang], { dateStyle: "medium" }).format(new Date(iso));
+  const queues = [[d.waiting, pending.length, "#pending"], [d.reports, open.length, "#reports"], [d.month, upcoming.length, "#starts"]] as const;
+  const submissionRows = (items: Submission[]) => items.map(s => {
+    const name = s.claim?.name || s.race.name;
+    const kind = s.kind === "claim" ? t.org.claim : t.org.addRace;
+    const status = String(t.review[statusTag[s.status].label]);
+    return { id: s.id, search: [name, kind, status, s.id].join(" "), cells: [
+      <SmartLink href={localePath(lang, `/review/${s.id}`)}>{name}</SmartLink>, kind, date(s.submitted_at), status
+    ] };
+  });
+  return <OrganizerShell width="l">
+    <PageIntro crumbs={[{ label: d.admin }]} title={d.admin} lead={t.review.lead} />
+    <Grid columns="3" gap="16" s={{ columns: "1" }}>{queues.map(([label, count, href]) =>
+      <Column key={href} background="surface" radius="l" padding="20" gap="8">
+        <SmartLink href={href}>{label}</SmartLink><Text textVariant="display-strong-xs">{count}</Text>
+      </Column>)}</Grid>
+    <Button variant="secondary" href={localePath(lang, "/theme")}>{t.themeLab.title}</Button>
+    <Column id="pending" gap="12"><Heading as="h2">{d.waiting}</Heading>
+      <DashboardTable title={d.waiting} headers={[t.list.race,d.type,t.list.date,d.status]} rows={submissionRows(pending.sort((a,b) => a.submitted_at.localeCompare(b.submitted_at)))} /></Column>
+    <Column id="reports" gap="12"><Heading as="h2">{d.reports}</Heading>
+      <DashboardTable title={d.reports} headers={[t.list.race,d.issue,t.list.date,d.status]} rows={reports.map(r => ({
+        id:r.id, search:[r.race.name,r.message,r.email,r.status].join(" "), cells:[
+          <SmartLink href={localePath(lang,`/races/${r.race.slug}`)}>{r.race.name}</SmartLink>,
+          <Column><Text>{r.message}</Text><Text>{r.email}</Text></Column>,date(r.sent_at),r.status === "open" ? <ReportDone id={r.id}/> : t.review.reportDone]
+      }))}/></Column>
+    <Column id="starts" gap="12"><Heading as="h2">{d.month}</Heading>
+      <DashboardTable title={d.month} headers={[t.list.race,t.list.date]} rows={upcoming.map(r => ({id:r.id,search:r.name,cells:[<SmartLink href={localePath(lang,`/races/${r.slug}`)}>{r.name}</SmartLink>,date(r.date_start)]}))}/></Column>
+    <Column gap="12"><Heading as="h2">{t.review.decided}</Heading><DashboardTable title={t.review.decided} headers={[t.list.race,d.type,t.list.date,d.status]} rows={submissionRows(all.filter(s=>s.status !== "pending"))}/></Column>
+  </OrganizerShell>;
 }

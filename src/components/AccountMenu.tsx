@@ -105,7 +105,7 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
           {superadmin && (
             <>
               <Line marginY="4" />
-              <Option value="review" label={t.review.title} prefix={<Icon name="inbox" size="s" />} />
+              <Option value="review" label={t.dashboard.admin} prefix={<Icon name="inbox" size="s" />} />
               <Option value="theme" label={t.nav.themeLab} prefix={<Icon name="swatch" size="s" />} />
             </>
           )}

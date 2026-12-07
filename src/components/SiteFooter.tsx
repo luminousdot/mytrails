@@ -56,6 +56,7 @@ export function SiteFooter() {
               href={localePath(lang, "/")}
               style={{ "--font-weight-heading-strong": 700, letterSpacing: "-0.03em" } as React.CSSProperties}
             />
+            <SmartLink href="https://www.instagram.com/getmytrail.run/">@getmytrail.run</SmartLink>
             <Column maxWidth="20rem">
               <Text textVariant="body-default-s" onBackground="neutral-weak" wrap="pretty">
                 {t.meta.description}

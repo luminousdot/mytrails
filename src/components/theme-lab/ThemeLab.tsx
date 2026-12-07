@@ -40,7 +40,9 @@ import {
 import { PageBackground } from "../PageBackground";
 import { ElevationProfile } from "../ElevationProfile";
 import { FuelPlan } from "../FuelPlan";
-import { RaceCards } from "../RaceCards";
+import { RaceList } from "../RaceList";
+import { SaveShare } from "../RaceMapHeader";
+import { app } from "../../resources/app";
 import { EffectsPanel } from "./EffectsPanel";
 import { HexField } from "./HexField";
 
@@ -193,6 +195,8 @@ export function ThemeLab({
 }) {
   const { t } = useI18n();
   const l = t.themeLab;
+  const [previewQuery, setPreviewQuery] = useState("");
+  const filteredCards = cards.filter(card => card.name.toLowerCase().includes(previewQuery.trim().toLowerCase()));
   const [value, setValue] = useState<StylePanelValue>(CURRENT);
   const [fonts, setFonts] = useState<string>("live");
   const [fx, setFx] = useState<PageEffects>(EFFECTS_NOW);
@@ -552,7 +556,12 @@ export function ThemeLab({
               <PageBackground effects={fx} />
               <Column gap="24" padding="24" style={{ zIndex: 1 }}>
                 <Tag size="s">{theme === "light" ? l.light : l.dark}</Tag>
-                <RaceCards races={cards} />
+                <Row gap="12" wrap horizontal="between" vertical="center">
+                  <Text textVariant="heading-strong-m">{app.name}</Text>
+                  <Input id={`preview-search-${theme}`} size="s" type="search" label={t.search.open} value={previewQuery} onValueChange={setPreviewQuery} />
+                </Row>
+                <Column id={`preview-races-${theme}`}><RaceList races={filteredCards} paginated={false} /></Column>
+                {race && <Row gap="12" vertical="center" wrap><Text>{race.name}</Text><SaveShare race={race} /></Row>}
                 <Row gap="24" s={{ direction: "column" }} vertical="start">
                   {race && (
                     <Column
