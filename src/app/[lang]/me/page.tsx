@@ -2,6 +2,7 @@ import { Button, Column, Grid, Heading, Row, SmartLink, Text } from "@once-ui-sy
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { OrganizerShell } from "../../../components/organizer/OrganizerShell";
+import { DemoSeason } from "../../../components/DemoSeason";
 import { MyRaces } from "../../../components/MyRaces";
 import { MyRegistrations } from "../../../components/MyRegistrations";
 import { pageLang } from "../../../i18n/server";
@@ -64,6 +65,7 @@ async function Dashboard({params,searchParams}: Props) {
         </Column>;
       }))}</Grid>
     </> : <>
+      {process.env.NODE_ENV === "development" && session.user.email === "vlada-preview@example.test" && <DemoSeason lang={lang}/>}
       <Column padding="24" background="surface" radius="l" gap="12">
         <Heading as="h2">{d.next}</Heading>
         {next ? <><SmartLink href={path("/races/"+next.slug)}>{next.name}</SmartLink><Text>{[formatDates(next,lang),...(courseNames ?? [])].join(" · ")}</Text></> : <><Text>{d.empty}</Text><Button href={path("/calendar")}>{t.nav.calendar}</Button></>}

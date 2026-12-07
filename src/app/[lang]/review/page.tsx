@@ -2,7 +2,6 @@ import { Button, Column, Grid, Heading, SmartLink, Text } from "@once-ui-system/
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requireSuperadmin } from "../../../lib/auth/session";
-import { OrganizerShell } from "../../../components/organizer/OrganizerShell";
 import { PageIntro } from "../../../components/organizer/PageIntro";
 import { listReports, listSubmissions } from "../../../lib/organizer";
 import { ReportDone } from "../../../components/organizer/ReportDone";
@@ -53,7 +52,7 @@ async function Review({ params }: Props) {
       <SmartLink href={localePath(lang, `/review/${s.id}`)}>{name}</SmartLink>, kind, date(s.submitted_at), status
     ] };
   });
-  return <OrganizerShell width="l">
+  return <Column gap="32">
     <PageIntro crumbs={[{ label: d.admin }]} title={d.admin} lead={t.review.lead} />
     <Grid columns="3" gap="16" s={{ columns: "1" }}>{queues.map(([label, count, href]) =>
       <Column key={href} background="surface" radius="l" padding="20" gap="8">
@@ -71,5 +70,5 @@ async function Review({ params }: Props) {
     <Column id="starts" gap="12"><Heading as="h2">{d.month}</Heading>
       <DashboardTable title={d.month} headers={[t.list.race,t.list.date]} rows={upcoming.map(r => ({id:r.id,search:r.name,cells:[<SmartLink href={localePath(lang,`/races/${r.slug}`)}>{r.name}</SmartLink>,date(r.date_start)]}))}/></Column>
     <Column gap="12"><Heading as="h2">{t.review.decided}</Heading><DashboardTable title={t.review.decided} headers={[t.list.race,d.type,t.list.date,d.status]} rows={submissionRows(all.filter(s=>s.status !== "pending"))}/></Column>
-  </OrganizerShell>;
+  </Column>;
 }

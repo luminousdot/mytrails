@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireSuperadmin } from "../../../../lib/auth/session";
 import { ElevationProfile } from "../../../../components/ElevationProfile";
-import { OrganizerShell } from "../../../../components/organizer/OrganizerShell";
 import { PageIntro } from "../../../../components/organizer/PageIntro";
 import { ReviewActions } from "../../../../components/organizer/ReviewActions";
 import { getSubmission, readUploadedTrack } from "../../../../lib/organizer";
@@ -48,7 +47,7 @@ async function ReviewItem({ params }: Props) {
   const track = withGpx?.gpx_url ? await readUploadedTrack(withGpx.gpx_url) : null;
 
   return (
-    <OrganizerShell>
+    <Column gap="32">
       <PageIntro
         crumbs={[{ label: v.title, href: localePath(lang, "/review") }, { label: s.id }]}
         title={r.name || v.untitled}
@@ -184,7 +183,7 @@ async function ReviewItem({ params }: Props) {
           )}
         </Panel>
       )}
-    </OrganizerShell>
+    </Column>
   );
 }
 
