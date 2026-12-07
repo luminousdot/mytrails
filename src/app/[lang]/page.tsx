@@ -2,6 +2,7 @@ import { LandingNewsletter } from "../../components/landing/LandingNewsletter";
 import { Column, Heading, Row, SmartLink } from "@once-ui-system/core";
 import { RaceHeader } from "../../components/RaceHeader";
 import { RaceExplorer } from "../../components/RaceExplorer";
+import { RaceExplorerSkeleton } from "../../components/RaceExplorerSkeleton";
 import { ALL_RACES_ID } from "../../components/HomeSections";
 import { TopBar } from "../../components/TopBar";
 import { HomeStats } from "../../components/HomeStats";
@@ -9,7 +10,6 @@ import { HomeSeriesStrip } from "../../components/HomeSeriesStrip";
 import { getCourseRaces, getHeroCourse, getRaces } from "../../lib/races";
 import { LandingShowcase } from "../../components/landing/LandingSections";
 import { Suspense } from "react";
-import Loading from "./loading";
 import type { Metadata } from "next";
 import { intlLocale, locales, localePath } from "../../i18n";
 import { pageLang } from "../../i18n/server";
@@ -65,7 +65,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                 <SmartLink href={localePath(lang, "/my-races")}>{t.nav.savedRaces}</SmartLink>
               </Row>
             </Row>
-            <Suspense fallback={<Loading />}>
+            <Suspense fallback={<RaceExplorerSkeleton />}>
               <RaceExplorer races={races} series={series} />
             </Suspense>
           </Column>
