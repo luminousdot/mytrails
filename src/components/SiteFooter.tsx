@@ -1,6 +1,6 @@
 "use client";
 
-import { Column, Grid, Line, Logo, Row, SmartLink, Text } from "@once-ui-system/core";
+import { Column, Grid, IconButton, Line, Logo, Row, SmartLink, Text } from "@once-ui-system/core";
 import { usePathname } from "next/navigation";
 import { localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
@@ -36,13 +36,6 @@ export function SiteFooter() {
         { label: f.addRace, href: localePath(lang, "/organizers/new") },
       ],
     },
-    {
-      title: f.data,
-      links: [
-        { label: "ITRA", href: "https://itra.run" },
-        { label: "mountain-race.rs", href: "https://mountain-race.rs" },
-      ],
-    },
   ];
 
   return (
@@ -56,14 +49,24 @@ export function SiteFooter() {
               href={localePath(lang, "/")}
               style={{ "--font-weight-heading-strong": 700, letterSpacing: "-0.03em" } as React.CSSProperties}
             />
-            <SmartLink href="https://www.instagram.com/getmytrail.run/">@getmytrail.run</SmartLink>
+            <Row gap="4" vertical="center">
+              <IconButton
+                icon="instagram"
+                size="s"
+                variant="ghost"
+                href="https://www.instagram.com/getmytrail.run/"
+                aria-label="Instagram @getmytrail.run"
+                tooltip="@getmytrail.run"
+              />
+              <SmartLink href="https://www.instagram.com/getmytrail.run/">@getmytrail.run</SmartLink>
+            </Row>
             <Column maxWidth="20rem">
               <Text textVariant="body-default-s" onBackground="neutral-weak" wrap="pretty">
                 {t.meta.description}
               </Text>
             </Column>
           </Column>
-          <Grid columns="3" gap="32" style={{ flex: 2 }} s={{ columns: "2" }}>
+          <Grid columns="2" gap="32" style={{ flex: 2 }} s={{ columns: "2" }}>
             {columns.map((col) => (
               <Column as="nav" key={col.title} gap="12" aria-label={col.title}>
                 <Text textVariant="label-strong-s" onBackground="neutral-strong">

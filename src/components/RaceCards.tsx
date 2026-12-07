@@ -1,7 +1,7 @@
 "use client";
 
 import { BucketTag, ItraTag } from "./RaceTags";
-import { Card, Column, Grid, Row, Text } from "@once-ui-system/core";
+import { Card, Column, Grid, Row, Scroller, Text } from "@once-ui-system/core";
 import { daysUntil, formatDate, formatGain, formatKm, longest, place, raceBucket, toDate } from "../lib/race-utils";
 import { localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
@@ -11,8 +11,9 @@ import { RaceCover } from "./RaceCover";
 
 
 /**
- * Race cards in a grid. With `swipe`, phones get one row to swipe through
- * instead of a tall stack (home sections, where the full list follows).
+ * Race cards in a grid. With `swipe`, phones get a Scroller track instead of
+ * a tall stack — touch-draggable, edge-faded, one card at a time (home page
+ * featured strip).
  */
 export function RaceCards({ races, swipe }: { races: Race[]; swipe?: boolean }) {
   const grid = (
@@ -28,22 +29,20 @@ export function RaceCards({ races, swipe }: { races: Race[]; swipe?: boolean }) 
   return (
     <>
       {grid}
-      <Row
-        as="ul"
+      {/* Phone: Scroller track — draggable, snapping, edge-faded. */}
+      <Scroller
         hide
         s={{ hide: false }}
         gap="12"
-        overflowX="auto"
-        scrollbar="minimal"
+        draggable
+        tile={{ width: "82%" }}
+        style={{ marginInline: "calc(-1 * var(--static-space-24))", paddingInline: "var(--static-space-24)" }}
         paddingBottom="8"
-        style={{ scrollSnapType: "x mandatory", marginInline: "calc(-1 * var(--static-space-24))", paddingInline: "var(--static-space-24)" }}
       >
         {races.map((race) => (
-          <Column as="li" key={race.id} style={{ flex: "0 0 82%", scrollSnapAlign: "center" }}>
-            <RaceCard race={race} />
-          </Column>
+          <RaceCard key={race.id} race={race} />
         ))}
-      </Row>
+      </Scroller>
     </>
   );
 }

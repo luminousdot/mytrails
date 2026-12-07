@@ -1,13 +1,14 @@
 import "@once-ui-system/core/css/styles.css";
 import "@once-ui-system/core/css/tokens.css";
 import "../../resources/custom.css";
+import { ScrollToTop } from "@once-ui-system/blocks";
 import { CookieNotice } from "../../components/CookieNotice";
 
 import { Column } from "@once-ui-system/core/components/Column";
 import { Row } from "@once-ui-system/core/components/Row";
 import { ThemeInit } from "@once-ui-system/core/components/ThemeInit";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter_Tight } from "next/font/google";
+import { Geist_Mono, Manrope } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RaceIndexLoader } from "../../components/RaceIndexLoader";
@@ -23,14 +24,14 @@ import { dataStyle, effects, style } from "../../resources/once-ui.config";
 // Once UI reads these four variables. Inter Tight sets the titles and the
 // "mytrail.run" wordmark; Geist for reading, Geist Mono for numbers.
 // latin-ext carries č, ć, š, ž and đ for Serbian.
-const heading = Inter_Tight({
+const heading = Manrope({
   variable: "--font-heading",
   subsets: ["latin", "latin-ext"],
   weight: ["500", "600", "700", "800"],
   display: "swap",
 });
-const body = Geist({ variable: "--font-body", subsets: ["latin", "latin-ext"], display: "swap" });
-const label = Geist({ variable: "--font-label", subsets: ["latin", "latin-ext"], display: "swap" });
+const body = Manrope({ variable: "--font-body", subsets: ["latin", "latin-ext"], display: "swap" });
+const label = Manrope({ variable: "--font-label", subsets: ["latin", "latin-ext"], display: "swap" });
 const code = Geist_Mono({ variable: "--font-code", subsets: ["latin"], display: "swap" });
 
 export function generateStaticParams() {
@@ -70,6 +71,7 @@ export default async function RootLayout({
           <Column as="body" background="page" fillWidth margin="0" padding="0" minHeight="100vh">
             <PageBackground effects={effects} fixed />
             {children}
+            <ScrollToTop offset={400} position="fixed" bottom={96} right={24} zIndex={10} />
             <CookieNotice />
             {/* The footer and tab bar read the address (to hide on full-screen pages, to mark the
                 current tab), so they stream in after the prerender. */}

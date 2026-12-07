@@ -50,7 +50,7 @@ import { HexField } from "./HexField";
 const FONT_PAIRS = [
   {
     value: "live",
-    label: "Inter Tight · Geist",
+    label: "Manrope",
     heading: "var(--font-heading)",
     body: "var(--font-body)",
   },
@@ -72,21 +72,14 @@ const FONT_PAIRS = [
     heading: "var(--lab-fraunces)",
     body: "var(--font-body)",
   },
-  {
-    value: "manrope",
-    label: "Manrope",
-    heading: "var(--lab-manrope)",
-    body: "var(--lab-manrope)",
-  },
 ] as const;
 
 /** next/font's family names, for the export. */
 const FONT_NAMES: Record<string, { heading: string; body: string }> = {
-  live: { heading: "Inter_Tight", body: "Geist" },
+  live: { heading: "Manrope", body: "Manrope" },
   barlow: { heading: "Barlow_Condensed", body: "Geist" },
   grotesk: { heading: "Space_Grotesk", body: "Inter" },
   fraunces: { heading: "Fraunces", body: "Geist" },
-  manrope: { heading: "Manrope", body: "Manrope" },
 };
 
 /** The theme as it is in once-ui.config.ts: where the lab starts and what Reset goes back to. */
@@ -123,9 +116,10 @@ const PRESETS_KEY = "mytrails:theme-lab:presets";
  * dark surfaces don't turn brown.
  */
 const CHALK = { light: "#F4F1EA", dark: "#141413" };
+const CHALK_STYLE = { solid: "color" as const, solidStyle: "flat" as const };
 const quiet = (name: string, seed: string): Preset => ({
   name,
-  value: { ...CURRENT, brand: "custom", brandSeed: seed, accent: "custom", accentSeed: seed, neutral: "custom", neutralSeed: "#9D9B95" },
+  value: { ...CURRENT, ...CHALK_STYLE, brand: "custom", brandSeed: seed, accent: "custom", accentSeed: seed, neutral: "custom", neutralSeed: "#9D9B95" },
   fonts: "live",
   page: CHALK,
 });
@@ -133,10 +127,9 @@ const BUILT_IN: Preset[] = [
   quiet("Olive", "#6F7046"),
   quiet("Sage", "#9BAA8E"),
   quiet("Sand", "#CDBF9F"),
-  // Pure ink on paper, like a race map: no accent at all, colour comes from photos and routes.
   {
     name: "Black & chalk",
-    value: { ...CURRENT, brand: "custom", brandSeed: "#1A1917", accent: "custom", accentSeed: "#1A1917", neutral: "custom", neutralSeed: "#8A8780" },
+    value: { ...CURRENT, ...CHALK_STYLE, brand: "custom", brandSeed: "#1A1917", accent: "custom", accentSeed: "#1A1917", neutral: "custom", neutralSeed: "#8A8780" },
     fonts: "live",
     page: { light: "#F4F1EA", dark: "#111111" },
   },
@@ -680,7 +673,7 @@ function exportConfig(
   const lines = [
     "export const style: OnceUIStyleConfig = {",
     `  theme: "system",`,
-    `  defaultTheme: "system",`,
+    `  defaultTheme: ${q(style.defaultTheme ?? "system")},`,
     `  neutral: ${q(v.neutral)},`,
     ...(v.neutral === "custom" && v.neutralSeed
       ? [`  neutralSeed: ${q(v.neutralSeed)},`]

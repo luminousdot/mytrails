@@ -849,6 +849,9 @@ export const sr: Dictionary = {
     statRaces: { one: "trka", few: "trke", other: "trka" },
     statCountries: { one: "zemlja", few: "zemlje", other: "zemalja" },
     statSeries: { one: "serija", few: "serije", other: "serija" },
+    statCourses: { one: "trka sa mapom staze", few: "trke sa mapom staze", other: "trka sa mapom staze" },
+    seriesStripTitle: "Serije trka",
+    seriesStripLead: "Prati seriju i sezona se sama posloži.",
     featuresTitle: "Napravljeno za trkače",
     featuresLead: "Sve što ti treba da izabereš trku i spremiš se za nju",
     features: [

@@ -852,6 +852,9 @@ export const en = {
     statRaces: p({ one: "race", other: "races" }),
     statCountries: p({ one: "country", other: "countries" }),
     statSeries: p({ one: "series", other: "series" }),
+    statCourses: p({ one: "race with course map", other: "races with course maps" }),
+    seriesStripTitle: "Race series",
+    seriesStripLead: "Follow a series and your season plans itself.",
     featuresTitle: "Made for runners",
     featuresLead: "What you need to pick a race and get ready for it",
     features: [

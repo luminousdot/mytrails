@@ -224,3 +224,35 @@ export async function markReportDone(id: string): Promise<void> {
   report.status = "done";
   await writeDoc("reports", all);
 }
+
+/**
+ * Removes a race from the published list (organiser-submitted races).
+ * For crawled races that are not in the published list this has no effect;
+ * use hideRace instead.
+ */
+export async function deletePublishedRace(raceId: string): Promise<void> {
+  const published = await readDoc<Race[]>("published", []);
+  await writeDoc("published", published.filter((r) => r.id !== raceId));
+}
+
+/**
+ * Hides a crawled race from the calendar by adding its id to a blocklist.
+ * Organisers' own races (source === "organiser") are removed from the
+ * published list instead; this only applies to crawled ones.
+ */
+export async function hideRace(raceId: string): Promise<void> {
+  const hidden = await readDoc<string[]>("hidden-races", []);
+  if (!hidden.includes(raceId)) {
+    await writeDoc("hidden-races", [...hidden, raceId]);
+  }
+}
+
+export async function unhideRace(raceId: string): Promise<void> {
+  const hidden = await readDoc<string[]>("hidden-races", []);
+  await writeDoc("hidden-races", hidden.filter((id) => id !== raceId));
+}
+
+export async function getHiddenRaceIds(): Promise<Set<string>> {
+  const hidden = await readDoc<string[]>("hidden-races", []);
+  return new Set(hidden);
+}

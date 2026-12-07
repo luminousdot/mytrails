@@ -5,7 +5,7 @@ import path from "node:path";
 
 import dataset from "../../data/races.json";
 import { cacheLife, cacheTag } from "next/cache";
-import { getPublished, PUBLISHED_TAG } from "./organizer";
+import { getPublished, getHiddenRaceIds, PUBLISHED_TAG } from "./organizer";
 import { readDoc } from "./store";
 import { daysUntil } from "./race-utils";
 import type { AidStation, Race, RaceDataset } from "./types";
@@ -15,12 +15,13 @@ import type { AidStation, Race, RaceDataset } from "./types";
 // database means changing this function, not the screens.
 export async function getRaces(): Promise<RaceDataset> {
   const data = dataset as RaceDataset;
-  const [published, tracks] = await Promise.all([getPublished(), getTracks()]);
+  const [published, tracks, hiddenIds] = await Promise.all([getPublished(), getTracks(), getHiddenRaceIds()]);
   const byId = new Map<string, Race>(data.races.map((r) => [r.id, r]));
   for (const race of published) byId.set(race.id, race);
   return {
     ...data,
     races: [...byId.values()]
+      .filter((r) => !hiddenIds.has(r.id))
       .map((r) => (tracks.has(r.id) ? { ...r, track: tracks.get(r.id) } : r))
       .sort((a, b) => a.date_start.localeCompare(b.date_start)),
   };

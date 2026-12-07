@@ -4,7 +4,9 @@ import { RaceHeader } from "../../components/RaceHeader";
 import { RaceExplorer } from "../../components/RaceExplorer";
 import { ALL_RACES_ID } from "../../components/HomeSections";
 import { TopBar } from "../../components/TopBar";
-import { getHeroCourse, getRaces } from "../../lib/races";
+import { HomeStats } from "../../components/HomeStats";
+import { HomeSeriesStrip } from "../../components/HomeSeriesStrip";
+import { getCourseRaces, getHeroCourse, getRaces } from "../../lib/races";
 import { LandingShowcase } from "../../components/landing/LandingSections";
 import { Suspense } from "react";
 import Loading from "./loading";
@@ -23,37 +25,57 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { lang, t } = await pageLang(params);
   const { races, series, crawled_at } = await getRaces();
-  // The hero map: the soonest race whose course we have (Velenje trail for now).
   const course = await getHeroCourse();
+  const courseRaces = await getCourseRaces();
+
+  // Stats for the tile strip.
+  const countryCount = new Set(races.map((r) => r.country)).size;
+  const courseCount = courseRaces.length;
 
   return (
     <>
       <TopBar />
       <RaceHeader
         races={races}
-        countries={new Set(races.map((r) => r.country)).size}
+        countries={countryCount}
         crawledAt={crawled_at}
         course={course}
       />
       <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80" s={{ paddingTop: "24" }}>
-        {/* Kept short on purpose: the next course, then every race. The list's view switch covers cards, map and calendar. */}
-        <Column maxWidth="l" gap="80" fillWidth s={{ gap: "32" }}>
+        <Column maxWidth="l" gap="64" fillWidth s={{ gap: "40" }}>
+
+          {/* 1. Stat tiles — immediate sense of scale, no interaction needed. */}
+          <HomeStats
+            raceCount={races.length}
+            countryCount={countryCount}
+            seriesCount={series.length}
+            courseCount={courseCount}
+          />
+
+          {/* 2. Series strip — one-click entry for runners following a circuit. */}
+          {series.length > 0 && <HomeSeriesStrip series={series} />}
+
+          {/* 3. Full race explorer with filters and view toggle. */}
           <Column as="section" id={ALL_RACES_ID} gap="24" fillWidth style={{ scrollMarginTop: "var(--static-space-80)" }}>
             <Row fillWidth wrap gap="16" vertical="center" horizontal="between">
-            <Heading as="h2" textVariant="heading-strong-xl">
-              {t.sections.allTitle}
-            </Heading>
-            <Row gap="16" wrap><SmartLink href={localePath(lang, "/series")}>{t.series.nav}</SmartLink><SmartLink href={localePath(lang, "/my-races")}>{t.nav.savedRaces}</SmartLink></Row>
+              <Heading as="h2" textVariant="heading-strong-xl">
+                {t.sections.allTitle}
+              </Heading>
+              <Row gap="16" wrap>
+                <SmartLink href={localePath(lang, "/my-races")}>{t.nav.savedRaces}</SmartLink>
+              </Row>
             </Row>
-            {/* The explorer reads filters from the address, which needs a Suspense boundary. */}
             <Suspense fallback={<Loading />}>
               <RaceExplorer races={races} series={series} />
             </Suspense>
           </Column>
+
+          {/* 4. Feature showcase — after the explorer, for runners who want to know more. */}
           <Column as="section" fillWidth gap="24">
             <Heading as="h2" textVariant="heading-strong-xl">{t.landing.runnerFeatureTitle}</Heading>
             <LandingShowcase lang={lang} t={t} />
           </Column>
+
         </Column>
       </Column>
       <LandingNewsletter />
