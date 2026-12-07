@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { Button, Column, Heading, SmartLink } from "@once-ui-system/core";
+import { RaceCover } from "../../../../../components/RaceCover";
+import type { Race } from "../../../../../lib/types";
 import { DashboardTable } from "../../../../../components/DashboardTable";
 import { localePath } from "../../../../../i18n";
 import { pageLang } from "../../../../../i18n/server";
@@ -13,7 +15,7 @@ import { getRaces } from "../../../../../lib/races";
 import { readDoc, writeDoc } from "../../../../../lib/store";
 
 type Props = {params: Promise<{lang:string; kind:string}>};
-type Item = {id:string; name:string; detail:string; href?:string};
+type Item = {id:string; name:string; detail:string; href?:string; race?:Race};
 
 async function accounts(): Promise<Item[]> {
   const {adapter} = await (await getAuth()).$context;
@@ -42,7 +44,7 @@ async function Directory({params}: Props) {
   let title: string;
   if (kind === "races") {
     title = sr ? "Sve trke" : "All races";
-    items = (await getRaces()).races.map(r=>({id:r.id,name:r.name,detail:[r.city,r.country].filter(Boolean).join(", "),href:localePath(lang,"/races/"+r.slug)}));
+    items = (await getRaces()).races.map(r=>({id:r.id,name:r.name,race:r,detail:[r.city,r.country].filter(Boolean).join(", "),href:localePath(lang,"/races/"+r.slug)}));
   } else if (kind === "users") {
     title = sr ? "Korisnici" : "Users";
     items = await accounts();
@@ -66,11 +68,12 @@ async function Directory({params}: Props) {
       revalidatePath(path);
     }
     const status = flagged ? (sr ? "Za proveru" : "Flagged") : (sr ? "Bez oznake" : "Unflagged");
-    return {id:item.id,search:[item.name,item.detail,status].join(" "),cells:[
+    const cover = item.race && <Column fillWidth height="128" overflow="hidden" radius="m"><RaceCover race={item.race} /></Column>;
+    return {id:item.id,cover,search:[item.name,item.detail,status].join(" "),cells:[
       item.href ? <SmartLink href={item.href}>{item.name}</SmartLink> : item.name,item.detail,status,
       <form action={update}><Button type="submit" size="s" variant="secondary">{flagged ? (sr ? "Ukloni oznaku" : "Clear flag") : (sr ? "Označi za proveru" : "Flag for review")}</Button></form>
     ]};
   }));
-  return <Column gap="20"><Heading as="h1">{title}</Heading><DashboardTable title={title}
+  return <Column gap="20"><Heading as="h1">{title}</Heading><DashboardTable cardView title={title}
     headers={[sr?"Naziv":"Name",kind==="races"?(sr?"Mesto":"Location"):"Email","Status",sr?"Radnja":"Action"]} rows={rows}/></Column>;
 }

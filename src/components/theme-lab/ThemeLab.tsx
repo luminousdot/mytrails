@@ -273,8 +273,6 @@ export function ThemeLab({
       style={solidVars(value) as React.CSSProperties}
     >
     <Column
-      as="main"
-      id="main"
       fillWidth
       paddingX="24"
       paddingTop="32"
