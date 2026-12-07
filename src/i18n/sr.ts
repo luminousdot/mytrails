@@ -92,6 +92,8 @@ export const sr: Dictionary = {
     browse: "Pregledaj trke",
     mapOpen: "Otvori mapu staze",
     mapEyebrow: "Sledeća staza",
+    mapCourse: "Staza",
+    mapAll: "Sve trke",
   },
   sections: {
     courseTitle: "Staze na mapi",

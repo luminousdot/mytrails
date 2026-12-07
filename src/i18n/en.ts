@@ -95,6 +95,8 @@ export const en = {
     browse: "Browse races",
     mapOpen: "Open the course map",
     mapEyebrow: "Next course",
+    mapCourse: "Course",
+    mapAll: "All races",
   },
   sections: {
     courseTitle: "Courses on the map",

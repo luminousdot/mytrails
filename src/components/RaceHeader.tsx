@@ -7,7 +7,7 @@ import { daysUntil, formatDate, formatNumber, place } from "../lib/race-utils";
 import type { Race } from "../lib/types";
 import { ALL_RACES_ID } from "./HomeSections";
 import type { RoutePoint } from "../lib/climbs";
-import { HeroCourseMap } from "./HeroCourseMap";
+import { HeroMap } from "./HeroMap";
 import { RaceCover } from "./RaceCover";
 
 /**
@@ -144,7 +144,6 @@ export function RaceHeader({
       </Column>
 
       {course ? (
-        // The course of the next race we have a track for, with its climbs.
         <Column fillWidth horizontal="center">
           <Row
             maxWidth="xl"
@@ -157,7 +156,7 @@ export function RaceHeader({
             aspectRatio="21 / 9"
             s={{ height: "28rem" }}
           >
-            <HeroCourseMap race={course.race} route={course.route} points={course.points} />
+            <HeroMap course={course} races={races.filter((r) => daysUntil(r.date_start) >= 0)} />
           </Row>
         </Column>
       ) : (
