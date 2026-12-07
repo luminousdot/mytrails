@@ -3,12 +3,13 @@ import { Column, Heading, Row, SmartLink } from "@once-ui-system/core";
 import { RaceHeader } from "../../components/RaceHeader";
 import { RaceExplorer } from "../../components/RaceExplorer";
 import { RaceExplorerSkeleton } from "../../components/RaceExplorerSkeleton";
+import { RaceCards } from "../../components/RaceCards";
 import { ALL_RACES_ID } from "../../components/HomeSections";
 import { TopBar } from "../../components/TopBar";
 import { HomeStats } from "../../components/HomeStats";
 import { HomeSeriesStrip } from "../../components/HomeSeriesStrip";
 import { getCourseRaces, getHeroCourse, getRaces } from "../../lib/races";
-import { LandingShowcase } from "../../components/landing/LandingSections";
+import { daysUntil } from "../../lib/race-utils";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { intlLocale, locales, localePath } from "../../i18n";
@@ -28,9 +29,11 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const course = await getHeroCourse();
   const courseRaces = await getCourseRaces();
 
-  // Stats for the tile strip.
   const countryCount = new Set(races.map((r) => r.country)).size;
   const courseCount = courseRaces.length;
+
+  // 3 nearest upcoming races for the preview strip.
+  const upcoming3 = races.filter((r) => daysUntil(r.date_end ?? r.date_start) >= 0).slice(0, 3);
 
   return (
     <>
@@ -44,7 +47,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80" s={{ paddingTop: "24" }}>
         <Column maxWidth="l" gap="64" fillWidth s={{ gap: "40" }}>
 
-          {/* 1. Stat tiles — immediate sense of scale, no interaction needed. */}
+          {/* 1. Stat tiles */}
           <HomeStats
             raceCount={races.length}
             countryCount={countryCount}
@@ -52,10 +55,27 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             courseCount={courseCount}
           />
 
-          {/* 2. Series strip — one-click entry for runners following a circuit. */}
+          {/* 2. 3 upcoming race cards — real content, no interaction needed */}
+          {upcoming3.length > 0 && (
+            <Column as="section" gap="20" fillWidth aria-label={t.sections.nextTitle}>
+              <Row fillWidth vertical="center" horizontal="between" gap="16">
+                <Column gap="2">
+                  <Heading as="h2" textVariant="heading-strong-xl">
+                    {t.sections.nextTitle}
+                  </Heading>
+                </Column>
+                <SmartLink href={`#${ALL_RACES_ID}`} suffixIcon="arrowDown">
+                  {t.sections.seeAll}
+                </SmartLink>
+              </Row>
+              <RaceCards races={upcoming3} />
+            </Column>
+          )}
+
+          {/* 3. Series strip */}
           {series.length > 0 && <HomeSeriesStrip series={series} />}
 
-          {/* 3. Full race explorer with filters and view toggle. */}
+          {/* 4. Full race explorer */}
           <Column as="section" id={ALL_RACES_ID} gap="24" fillWidth style={{ scrollMarginTop: "var(--static-space-80)" }}>
             <Row fillWidth wrap gap="16" vertical="center" horizontal="between">
               <Heading as="h2" textVariant="heading-strong-xl">
@@ -68,12 +88,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <Suspense fallback={<RaceExplorerSkeleton />}>
               <RaceExplorer races={races} series={series} />
             </Suspense>
-          </Column>
-
-          {/* 4. Feature showcase — after the explorer, for runners who want to know more. */}
-          <Column as="section" fillWidth gap="24">
-            <Heading as="h2" textVariant="heading-strong-xl">{t.landing.runnerFeatureTitle}</Heading>
-            <LandingShowcase lang={lang} t={t} />
           </Column>
 
         </Column>

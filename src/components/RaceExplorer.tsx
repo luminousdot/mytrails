@@ -239,8 +239,8 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
   const viewTabDefs = [
     { value: "list" as View,     label: t.filters.list,     prefixIcon: "list"     },
     { value: "cards" as View,    label: t.filters.cards,    prefixIcon: "grid"     },
-    { value: "map" as View,      label: t.filters.map,      prefixIcon: "map"      },
     { value: "calendar" as View, label: t.filters.calendar, prefixIcon: "calendar" },
+    { value: "map" as View,      label: t.filters.map,      prefixIcon: "map"      },
   ] as const;
 
   /**
