@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Column, Grid, Input, Row, Table, Text, ToggleButton } from "@once-ui-system/core";
+import { Button, Column, Grid, Input, Row, SegmentedControl, Table, Text } from "@once-ui-system/core";
 import { useId, useState, type ReactNode } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import { plural } from "../i18n";
@@ -20,32 +20,41 @@ export function DashboardTable({ title, headers, rows, cardView = false }: { tit
   const currentPage = Math.min(page, lastPage);
   return (
     <Column gap="12" fillWidth>
-      <Input id={id} label={t.search.open + " · " + title} type="search" value={query} onValueChange={value => { setQuery(value); setPage(0); }} />
+      <Input id={id} className="interactive-field" focusRing label={t.search.open + " · " + title} type="search" value={query} onValueChange={value => { setQuery(value); setPage(0); }} />
       {cardView && (
-        <Row role="group" aria-label={t.filters.view} gap="4">
-          <ToggleButton label={t.filters.list} selected={!showCards} onClick={() => setShowCards(false)} />
-          <ToggleButton label={t.filters.cards} selected={showCards} onClick={() => setShowCards(true)} />
+        <Row>
+          <SegmentedControl
+            aria-label={t.filters.view}
+            fillWidth={false}
+            sliding={false}
+            value={showCards ? "cards" : "list"}
+            onValueChange={(v) => setShowCards(v === "cards")}
+            buttons={[
+              { value: "list", label: t.filters.list, prefixIcon: "list", size: "m" },
+              { value: "cards", label: t.filters.cards, prefixIcon: "grid", size: "m" },
+            ]}
+          />
         </Row>
       )}
       {cardView && showCards ? (
         matches.length === 0 ? <Text role="status">{t.table.noResults}</Text> : <>
           <Grid columns="3" m={{ columns: "2" }} s={{ columns: "1" }} gap="12">
             {matches.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map(({ id, cells, cover }) => (
-              <Column as="article" key={id} minWidth="0" background="surface" radius="l" padding="20" gap="12"
+              <Column as="article" key={id} minWidth="0" background="surface" border radius="l" padding="20" gap="12" s={{ padding: "16" }}
                 style={{ overflowWrap: "anywhere" }}>
                 {cover}
-                <Text textVariant="heading-strong-m">{cells[0]}</Text>
-                <Text onBackground="neutral-weak">{cells[1]}</Text>
-                <Text textVariant="label-default-s">{cells[2]}</Text>
+                <Column textVariant="heading-strong-m">{cells[0]}</Column>
+                {cells[1] != null && <Column onBackground="neutral-weak" textVariant="body-default-s">{cells[1]}</Column>}
+                {cells[2] != null && <Column textVariant="label-default-s">{cells[2]}</Column>}
                 {cells[3]}
               </Column>
             ))}
           </Grid>
           {lastPage > 0 && (
             <Row as="nav" aria-label={t.table.pagination} gap="8" vertical="center" wrap>
-              <Button size="s" variant="secondary" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>{t.table.previous}</Button>
+              <Button size="m" variant="secondary" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>{t.table.previous}</Button>
               <Text aria-live="polite">{currentPage + 1} / {lastPage + 1}</Text>
-              <Button size="s" variant="secondary" disabled={currentPage === lastPage} onClick={() => setPage(currentPage + 1)}>{t.table.next}</Button>
+              <Button size="m" variant="secondary" disabled={currentPage === lastPage} onClick={() => setPage(currentPage + 1)}>{t.table.next}</Button>
             </Row>
           )}
         </>

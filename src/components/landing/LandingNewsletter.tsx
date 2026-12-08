@@ -70,7 +70,7 @@ export function LandingNewsletter() {
                           errorMessage={state === "invalid" ? l.newsInvalid : undefined}
                         />
                       </Column>
-                      <Button type="submit" variant="primary" size="l" style={{ flexShrink: 0, whiteSpace: "nowrap" }} loading={state === "sending"}>{l.newsButton}</Button>
+                      <Button type="submit" variant="primary" size="xl" className="newsletter-submit" style={{ flexShrink: 0, whiteSpace: "nowrap" }} loading={state === "sending"}>{l.newsButton}</Button>
                     </Row>
                     {/* Honeypot for automated submissions. */}
                     <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden

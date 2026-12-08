@@ -67,11 +67,11 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
   if (!session) return (
     <Row gap="4" vertical="center">
       <Dropdown placement="bottom-end" trigger={
-        <IconButton icon="settings" size="s" variant="ghost" aria-label={t.nav.preferences} tooltip={t.nav.preferences} />
+        <IconButton icon="settings" size="m" variant="ghost" aria-label={t.nav.preferences} tooltip={t.nav.preferences} />
       }>
         <Column padding="4">{preferences}</Column>
       </Dropdown>
-      <Button size="s" href={localePath(lang, "/login") + "?next=" + encodeURIComponent(pathname)}>{t.auth.signIn}</Button>
+      <Button size="m" href={localePath(lang, "/login") + "?next=" + encodeURIComponent(pathname)}>{t.auth.signIn}</Button>
     </Row>
   );
 

@@ -11,5 +11,5 @@ export function ThemeLabBack({ fallback, label }: { fallback: string; label: str
     else router.push(fallback);
   }
 
-  return <Button size="s" variant="secondary" onClick={goBack}>{label}</Button>;
+  return <Button size="m" variant="secondary" prefixIcon="chevronLeft" onClick={goBack}>{label}</Button>;
 }

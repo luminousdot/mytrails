@@ -15,7 +15,7 @@ export function RegistrationCTA({ race, map = false, compact = false }: { race: 
     : race.registration_url ?? (map ? race.website : undefined);
   if (!href) return null;
   return (
-    <Button fillWidth={compact} size={compact ? "s" : map ? "m" : undefined} suffixIcon={race.registration ? "chevronRight" : "arrowUpRight"} href={href}>
+    <Button fillWidth={compact} size={compact || map ? "m" : undefined} suffixIcon={race.registration ? "chevronRight" : "arrowUpRight"} href={href}>
       {map ? t.raceHeader.signUp : t.race.register}
     </Button>
   );

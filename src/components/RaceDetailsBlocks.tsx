@@ -38,7 +38,7 @@ export function CourseComparison({ distances }: Pick<Race, "distances">) {
 
   return (
     <Accordion title={labels.comparison} size="s">
-      <Column gap="16">
+      <Column gap="16" className="course-comparison">
         {distance.length > 1 && <BarChart data={distance} xKey="course" series={{ key: "km" }} title={labels.distance} orientation="horizontal" height={Math.max(180, distance.length * 36)} />}
         {climb.length > 1 && <BarChart data={climb} xKey="course" series={{ key: "climb" }} title={labels.climb} orientation="horizontal" height={Math.max(180, climb.length * 36)} />}
       </Column>

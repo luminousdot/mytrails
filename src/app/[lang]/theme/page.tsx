@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Barlow_Condensed, Fraunces, Inter, Manrope, Space_Grotesk } from "next/font/google";
@@ -25,6 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t.themeLab.title, robots: { index: false, follow: false } };
 }
 
+export const prefetch = "force-disabled";
+
 export default function ThemeLabPage({ params }: Props) {
   return (
     <Suspense fallback={null}>
@@ -34,6 +37,7 @@ export default function ThemeLabPage({ params }: Props) {
 }
 
 async function AuthorizedThemeLab({ params }: Props) {
+  await connection();
   const { lang } = await pageLang(params);
   // A tool for the superadmin only.
   await requireSuperadmin(lang, localePath(lang, "/theme"));

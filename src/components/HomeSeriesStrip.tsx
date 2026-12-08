@@ -31,7 +31,7 @@ export function HomeSeriesStrip({ series }: { series: RaceSeries[] }) {
           {t.series.nav}
         </SmartLink>
       </Row>
-      <Row as="ul" gap="8" wrap>
+      <Row as="ul" gap="8" wrap className="series-rail">
         {series.map((s) => (
           <li key={s.slug} style={{ listStyle: "none" }}>
             <SmartLink
@@ -46,7 +46,7 @@ export function HomeSeriesStrip({ series }: { series: RaceSeries[] }) {
                 background="surface"
                 vertical="center"
                 gap="8"
-                style={{ transition: "var(--transition-micro-medium)" }}
+                style={{ transition: "var(--transition-micro-medium)", whiteSpace: "nowrap" }}
               >
                 {s.logo_url && (
                   // eslint-disable-next-line @next/next/no-img-element

@@ -1,7 +1,7 @@
 "use client";
 
 import { BucketTag, ItraTag } from "./RaceTags";
-import { Card, Column, Grid, Row, Scroller, Text } from "@once-ui-system/core";
+import { Card, Column, Grid, Row, Text } from "@once-ui-system/core";
 import { daysUntil, formatDate, formatGain, formatKm, longest, place, raceBucket, toDate } from "../lib/race-utils";
 import { localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
@@ -29,20 +29,20 @@ export function RaceCards({ races, swipe }: { races: Race[]; swipe?: boolean }) 
   return (
     <>
       {grid}
-      {/* Phone: Scroller track — draggable, snapping, edge-faded. */}
-      <Scroller
+      {/* Phone: native horizontal snap rail. */}
+      <Row
         hide
         s={{ hide: false }}
         gap="12"
-        draggable
-        tile={{ width: "82%" }}
-        style={{ marginInline: "calc(-1 * var(--static-space-24))", paddingInline: "var(--static-space-24)" }}
         paddingBottom="8"
+        className="race-card-rail"
       >
         {races.map((race) => (
-          <RaceCard key={race.id} race={race} />
+          <Column key={race.id} className="race-card-rail-item">
+            <RaceCard race={race} />
+          </Column>
         ))}
-      </Scroller>
+      </Row>
     </>
   );
 }

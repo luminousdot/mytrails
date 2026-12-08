@@ -110,7 +110,7 @@ export type RaceDataset = {
 };
 
 /** Distance buckets runners actually plan around. */
-export type DistanceBucket = "short" | "marathon" | "long" | "ultra";
+export type DistanceBucket = "short" | "half" | "marathon" | "long" | "ultra";
 
 export type RaceFilters = {
   country: string; // "all" or a country name

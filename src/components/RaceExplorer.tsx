@@ -274,7 +274,6 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
       key={`view-${view}-icons`}
       sliding={false}
       fillWidth={false}
-      compact
       aria-label={t.filters.view}
       value={view}
       onValueChange={(v) => {
@@ -285,7 +284,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
         value: v.value,
         prefixIcon: v.prefixIcon,
         "aria-label": v.label,
-        size: "s" as const,
+        size: "m" as const,
       }))}
     />
   );
@@ -310,6 +309,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
 
       {/* Phone sticky bar */}
       <Column
+        className="sticky-filter-bar"
         hide
         s={{ hide: false }}
         position="sticky"
@@ -319,7 +319,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
         gap="8"
         paddingY="8"
         paddingX="24"
-        style={{ top: "67px", marginInline: "calc(-1 * var(--static-space-24))" }}
+        style={{ top: "var(--static-space-56)", marginInline: "calc(-1 * var(--static-space-24))" }}
       >
         <Row gap="8" vertical="center">
           <Row flex={1} minWidth="0">
@@ -345,7 +345,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
           {(["all", ...bucketKeys] as RaceFilters["distance"][]).map((b) => (
             <Button
               key={b}
-              size="s"
+              size="m"
               rounded
               role="radio"
               aria-checked={filters.distance === b}

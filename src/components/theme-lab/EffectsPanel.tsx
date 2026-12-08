@@ -85,7 +85,7 @@ export function EffectsPanel({
       />
       {gradient.display && (
         <Column gap="8" paddingLeft="8">
-          <Row gap="8">
+          <Row gap="8" s={{ direction: "column" }}>
             <ColorSelect
               label={f.colorStart}
               value={gradient.colorStart}

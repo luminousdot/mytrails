@@ -4,6 +4,7 @@ import { Column, Icon, Row, SmartLink, Text } from "@once-ui-system/core";
 import { usePathname } from "next/navigation";
 import { localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
+import { useFullMap } from "../lib/full-map";
 
 /**
  * Phones: the main sections as a bar along the bottom, in thumb reach.
@@ -12,6 +13,7 @@ import { useI18n } from "../i18n/I18nProvider";
 export function TabBar() {
   const { lang, t } = useI18n();
   const pathname = usePathname();
+  const fullMap = useFullMap();
   const tabs = [
     { href: "/calendar", icon: "calendar", label: t.nav.calendar },
     { href: "/my-races", icon: "bookmark", label: t.myRaces.nav },
@@ -26,7 +28,7 @@ export function TabBar() {
   return (
     <>
       {/* Keeps the end of every page clear of the bar. */}
-      <Row hide s={{ hide: false }} height="80" aria-hidden />
+      {!fullMap && <Row hide s={{ hide: false }} height="80" aria-hidden />}
       <Row
         as="nav"
         aria-label={t.nav.main}

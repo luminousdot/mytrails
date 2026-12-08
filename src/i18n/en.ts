@@ -68,8 +68,9 @@ export const en = {
     retry: "Retry",
   },
   buckets: {
-    short: { label: "Short", range: "under 21 km" },
-    marathon: { label: "Marathon", range: "21–44 km" },
+    short: { label: "Short", range: "under 20 km" },
+    half: { label: "Half marathon", range: "20–34 km" },
+    marathon: { label: "Marathon", range: "35–44 km" },
     long: { label: "Long", range: "45–79 km" },
     ultra: { label: "Ultra", range: "80 km+" },
   },
@@ -165,6 +166,7 @@ export const en = {
   map: {
     hint: "Pins are coloured by the longest distance at the event. Pick one to open the race.",
     cluster: "{n} races, zoom in",
+    zoomIn: "Zoom in",
   },
   agenda: {
     none: "No races in this view.",

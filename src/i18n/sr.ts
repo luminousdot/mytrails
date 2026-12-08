@@ -65,8 +65,9 @@ export const sr: Dictionary = {
     retry: "Pokušaj ponovo",
   },
   buckets: {
-    short: { label: "Kratka", range: "do 21 km" },
-    marathon: { label: "Maraton", range: "21–44 km" },
+    short: { label: "Kratka", range: "do 20 km" },
+    half: { label: "Polumaraton", range: "20–34 km" },
+    marathon: { label: "Maraton", range: "35–44 km" },
     long: { label: "Duga", range: "45–79 km" },
     ultra: { label: "Ultra", range: "80 km i više" },
   },
@@ -162,6 +163,7 @@ export const sr: Dictionary = {
   map: {
     hint: "Boja oznake pokazuje najdužu stazu na trci. Izaberi jednu da otvoriš trku.",
     cluster: "{n} trka, približi",
+    zoomIn: "Približi",
   },
   agenda: {
     none: "Nema trka u ovom prikazu.",

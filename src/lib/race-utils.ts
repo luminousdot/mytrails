@@ -6,6 +6,7 @@ type Tone = "neutral" | "brand" | "accent" | "info" | "success" | "warning" | "d
 /** Distance buckets and their fixed colours; the words are in the dictionaries (t.buckets). */
 export const buckets: Record<DistanceBucket, { tone: Tone }> = {
   short: { tone: "success" },
+  half: { tone: "info" },
   marathon: { tone: "accent" },
   long: { tone: "warning" },
   ultra: { tone: "danger" },
@@ -18,7 +19,8 @@ export function longest(race: Race) {
 }
 
 export function bucketOf(km?: number): DistanceBucket {
-  if (!km || km < 21) return "short";
+  if (!km || km < 20) return "short";
+  if (km < 35) return "half";
   if (km < 45) return "marathon";
   if (km < 80) return "long";
   return "ultra";

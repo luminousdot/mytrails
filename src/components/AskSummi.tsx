@@ -19,7 +19,7 @@ import { fill, localePath, plural } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { answer, summiGroups, type SummiAnswer, type SummiGroup, type SummiQuestion, type SummiRace } from "../lib/ask-summi";
 import { formatDates, formatKm, place } from "../lib/race-utils";
-import { ALL_RACES_ID } from "./HomeSections";
+import { ALL_RACES_ID } from "../lib/anchors";
 import { Summi } from "./Summi";
 
 type Turn = { id: number; question: SummiQuestion; answer: SummiAnswer | null };

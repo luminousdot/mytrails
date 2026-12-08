@@ -7,7 +7,7 @@ import { CookieNotice } from "../../components/CookieNotice";
 import { Column } from "@once-ui-system/core/components/Column";
 import { Row } from "@once-ui-system/core/components/Row";
 import { ThemeInit } from "@once-ui-system/core/components/ThemeInit";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Manrope } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -37,6 +37,12 @@ const code = Geist_Mono({ variable: "--font-code", subsets: ["latin"], display: 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 // Static on purpose: routes with request-time params (review ids) can't prerender a
 // layout whose metadata reads params. Pages set their own title and description.

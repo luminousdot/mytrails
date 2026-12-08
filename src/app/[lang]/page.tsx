@@ -4,7 +4,7 @@ import { RaceHeader } from "../../components/RaceHeader";
 import { RaceExplorer } from "../../components/RaceExplorer";
 import { RaceExplorerSkeleton } from "../../components/RaceExplorerSkeleton";
 import { RaceCards } from "../../components/RaceCards";
-import { ALL_RACES_ID } from "../../components/HomeSections";
+import { ALL_RACES_ID } from "../../lib/anchors";
 import { TopBar } from "../../components/TopBar";
 import { HomeStats } from "../../components/HomeStats";
 import { HomeSeriesStrip } from "../../components/HomeSeriesStrip";
@@ -68,7 +68,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                   {t.sections.seeAll}
                 </SmartLink>
               </Row>
-              <RaceCards races={upcoming3} />
+              <RaceCards races={upcoming3} swipe />
             </Column>
           )}
 

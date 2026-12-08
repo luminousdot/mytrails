@@ -1,5 +1,6 @@
-import { Button, Column, Grid, Heading, SmartLink, Text } from "@once-ui-system/core";
+import { Button, Column, Grid, Heading, Row, SmartLink, Text } from "@once-ui-system/core";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { requireSuperadmin } from "../../../lib/auth/session";
 import { PageIntro } from "../../../components/organizer/PageIntro";
@@ -35,6 +36,7 @@ export default function ReviewPage({ params }: Props) {
 }
 
 async function Review({ params }: Props) {
+  await connection();
   const { lang, t } = await pageLang(params);
   await requireSuperadmin(lang, localePath(lang, "/review"));
   const [all, reports, { races }] = await Promise.all([listSubmissions(), listReports(), getRaces()]);
@@ -49,26 +51,28 @@ async function Review({ params }: Props) {
     const kind = s.kind === "claim" ? t.org.claim : t.org.addRace;
     const status = String(t.review[statusTag[s.status].label]);
     return { id: s.id, search: [name, kind, status, s.id].join(" "), cells: [
-      <SmartLink href={localePath(lang, `/review/${s.id}`)}>{name}</SmartLink>, kind, date(s.submitted_at), status
+      <SmartLink key="name" href={localePath(lang, `/review/${s.id}`)}>{name}</SmartLink>, kind, date(s.submitted_at), status
     ] };
   });
-  return <Column gap="32">
+  return <Column gap="32" fillWidth s={{ gap: "24" }}>
     <PageIntro crumbs={[{ label: d.admin }]} title={d.admin} lead={t.review.lead} />
     <Grid columns="3" gap="16" s={{ columns: "1" }}>{queues.map(([label, count, href]) =>
-      <Column key={href} background="surface" radius="l" padding="20" gap="8">
+      <Column key={href} background="surface" border radius="l" padding="20" gap="8" s={{ padding: "16" }}>
         <SmartLink href={href}>{label}</SmartLink><Text textVariant="display-strong-xs">{count}</Text>
       </Column>)}</Grid>
-    <Button variant="secondary" href={localePath(lang, "/theme")}>{t.themeLab.title}</Button>
-    <Column id="pending" gap="12"><Heading as="h2">{d.waiting}</Heading>
-      <DashboardTable title={d.waiting} headers={[t.list.race,d.type,t.list.date,d.status]} rows={submissionRows(pending.sort((a,b) => a.submitted_at.localeCompare(b.submitted_at)))} /></Column>
-    <Column id="reports" gap="12"><Heading as="h2">{d.reports}</Heading>
-      <DashboardTable title={d.reports} headers={[t.list.race,d.issue,t.list.date,d.status]} rows={reports.map(r => ({
+    <Row>
+      <Button variant="secondary" size="m" href={localePath(lang, "/theme")}>{t.themeLab.title}</Button>
+    </Row>
+    <Column id="pending" gap="12" fillWidth><Heading as="h2" textVariant="heading-strong-l">{d.waiting}</Heading>
+      <DashboardTable cardView title={d.waiting} headers={[t.list.race,d.type,t.list.date,d.status]} rows={submissionRows(pending.sort((a,b) => a.submitted_at.localeCompare(b.submitted_at)))} /></Column>
+    <Column id="reports" gap="12" fillWidth><Heading as="h2" textVariant="heading-strong-l">{d.reports}</Heading>
+      <DashboardTable cardView title={d.reports} headers={[t.list.race,d.issue,t.list.date,d.status]} rows={reports.map(r => ({
         id:r.id, search:[r.race.name,r.message,r.email,r.status].join(" "), cells:[
-          <SmartLink href={localePath(lang,`/races/${r.race.slug}`)}>{r.race.name}</SmartLink>,
-          <Column><Text>{r.message}</Text><Text>{r.email}</Text></Column>,date(r.sent_at),r.status === "open" ? <ReportDone id={r.id}/> : t.review.reportDone]
+          <SmartLink key="race" href={localePath(lang,`/races/${r.race.slug}`)}>{r.race.name}</SmartLink>,
+          <Column key="issue" gap="2" style={{ overflowWrap: "anywhere" }}><Text textVariant="body-default-s">{r.message}</Text><Text textVariant="body-default-xs" onBackground="neutral-weak">{r.email}</Text></Column>,date(r.sent_at),r.status === "open" ? <ReportDone key="action" id={r.id}/> : t.review.reportDone]
       }))}/></Column>
-    <Column id="starts" gap="12"><Heading as="h2">{d.month}</Heading>
-      <DashboardTable title={d.month} headers={[t.list.race,t.list.date]} rows={upcoming.map(r => ({id:r.id,search:r.name,cells:[<SmartLink href={localePath(lang,`/races/${r.slug}`)}>{r.name}</SmartLink>,date(r.date_start)]}))}/></Column>
-    <Column gap="12"><Heading as="h2">{t.review.decided}</Heading><DashboardTable title={t.review.decided} headers={[t.list.race,d.type,t.list.date,d.status]} rows={submissionRows(all.filter(s=>s.status !== "pending"))}/></Column>
+    <Column id="starts" gap="12" fillWidth><Heading as="h2" textVariant="heading-strong-l">{d.month}</Heading>
+      <DashboardTable cardView title={d.month} headers={[t.list.race,t.list.date]} rows={upcoming.map(r => ({id:r.id,search:r.name,cells:[<SmartLink key="race" href={localePath(lang,`/races/${r.slug}`)}>{r.name}</SmartLink>,date(r.date_start)]}))}/></Column>
+    <Column gap="12" fillWidth><Heading as="h2" textVariant="heading-strong-l">{t.review.decided}</Heading><DashboardTable cardView title={t.review.decided} headers={[t.list.race,d.type,t.list.date,d.status]} rows={submissionRows(all.filter(s=>s.status !== "pending"))}/></Column>
   </Column>;
 }

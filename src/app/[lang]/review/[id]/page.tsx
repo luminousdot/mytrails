@@ -2,6 +2,7 @@ import {Button, Column, Grid, Heading, Media, Row, SmartLink, Text } from "@once
 import { BucketTag } from "../../../../components/RaceTags";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { requireSuperadmin } from "../../../../lib/auth/session";
 import { ElevationProfile } from "../../../../components/ElevationProfile";
@@ -33,6 +34,7 @@ export default function ReviewItemPage({ params }: Props) {
 }
 
 async function ReviewItem({ params }: Props) {
+  await connection();
   const { lang, t } = await pageLang(params);
   const { id } = await params;
   await requireSuperadmin(lang, localePath(lang, `/review/${id}`));

@@ -78,7 +78,7 @@ export function HeaderSearch({ expanded = false }: { expanded?: boolean }) {
         <IconButton
           className="header-search-trigger"
           variant="tertiary"
-          size="s"
+          size="m"
           icon="search"
           tooltip={`${t.search.open} (${shortcut})`}
           tooltipPosition="bottom"

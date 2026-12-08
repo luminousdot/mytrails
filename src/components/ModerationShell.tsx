@@ -9,8 +9,8 @@ export function ModerationShell({ children, toolbar }: { children: React.ReactNo
       <Sidebar collapsible="offcanvas" background="surface">
         <SidebarContent padding="12"><Suspense><ModerationNav/></Suspense></SidebarContent>
       </Sidebar>
-      <Column as="main" id="main" flex={1} minWidth="0" padding="24" gap="20" s={{padding:"12"}}>
-        <Row gap="8" vertical="center"><SidebarTrigger/>{toolbar}</Row>{children}
+      <Column as="main" id="main" flex={1} minWidth="0" padding="24" gap="20" s={{padding:"16"}}>
+        <Row gap="8" vertical="center" wrap><SidebarTrigger/>{toolbar}</Row>{children}
       </Column>
     </Row>
   </SidebarProvider></>;

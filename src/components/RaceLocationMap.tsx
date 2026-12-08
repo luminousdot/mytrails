@@ -11,7 +11,7 @@ export function RaceLocationMap({ race }: { race: Race }) {
   const { t } = useI18n();
   const position: [number, number] = [race.lng, race.lat];
   return (
-    <Column height="24rem" radius="l" border overflow="hidden">
+    <Column height="24rem" s={{ height: "16rem" }} radius="l" border overflow="hidden">
       <TrailMap fill controls cooperativeGestures defaultViewport={{ center: position, zoom: 9 }}>
         <MapMarkers
           items={[{ id: race.id, position }]}

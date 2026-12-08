@@ -100,6 +100,100 @@ table,
 }
 
 
+/* MapPopup renders its close IconButton before children without a z-index;
+   Once UI layout children default to position: relative and otherwise stack
+   above the close button and intercept pointer events. */
+.race-map-popup > button[aria-label] {
+  z-index: 1;
+}
+
+/* Lift open map popups above Once UI's zoom controls (.controls sits at z-index: 2
+   after .canvas in DOM order, which otherwise covers the popup's close button). */
+.maplibregl-marker:has(.race-map-popup) {
+  z-index: 3 !important;
+}
+
+/* Give the mobile sheet drag handle a 44px touch area without adding blank height. */
+.sheet-handle::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -20px 0;
+}
+
+/* Native touch & scroll polish across interactive controls and bottom sheets. */
+button,
+a,
+[role="button"],
+[role="tab"],
+[role="radio"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[role="dialog"] {
+  overscroll-behavior-y: contain;
+}
+
+.sticky-topbar,
+.sticky-filter-bar {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Keep modal dialogs solid over maps and content. */
+[role="dialog"][aria-modal="true"] {
+  background-color: var(--neutral-background-medium) !important;
+}
+
+/* Native horizontal snap rail for mobile RaceCards. */
+.race-card-rail {
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  margin-inline: calc(-1 * var(--static-space-24));
+  padding-inline: var(--static-space-24);
+  scroll-padding-inline: var(--static-space-24);
+}
+
+.race-card-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.race-card-rail-item {
+  flex: 0 0 84%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* Give horizontal BarChart plots right padding so the end axis label never clips. */
+.course-comparison .overflow-hidden {
+  padding-inline-end: var(--static-space-12);
+}
+
+@media (max-width: 768px) {
+  .newsletter-submit {
+    width: 100%;
+  }
+
+  .series-rail {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    margin-inline: calc(-1 * var(--static-space-24));
+    padding-inline: var(--static-space-24);
+  }
+
+  .series-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .series-rail > li {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .calendar-hero-shine {
     animation: calendar-hero-shine 3s ease-in-out infinite;

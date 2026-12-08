@@ -267,13 +267,13 @@ export function ThemeLab({
     >
     <Column
       fillWidth
-      paddingX="24"
-      paddingTop="32"
-      paddingBottom="80"
-      gap="32"
+      paddingTop="8"
+      paddingBottom="48"
+      gap="24"
+      s={{ gap: "16", paddingBottom: "32" }}
       horizontal="center"
     >
-      <Column maxWidth="xl" gap="8">
+      <Column maxWidth="xl" fillWidth gap="8">
         <Heading as="h1" textVariant="display-strong-s">
           {l.title}
         </Heading>
@@ -289,7 +289,7 @@ export function ThemeLab({
         </Text>
       </Column>
 
-      <Row maxWidth="xl" gap="24" vertical="start" m={{ direction: "column" }}>
+      <Row maxWidth="xl" fillWidth gap="24" vertical="start" m={{ direction: "column", gap: "16" }}>
         {/* The controls: Once UI's panel, our fonts, presets and the export. */}
         <Column
           style={{
@@ -402,15 +402,18 @@ export function ThemeLab({
                   </Button>
                 ))}
               </Row>
-              <Row gap="8" vertical="end">
-                <Input
-                  id="preset-name"
-                  label={l.presetName}
-                  value={name}
-                  onValueChange={setName}
-                />
+              <Row gap="8" vertical="start" fillWidth s={{ direction: "column" }}>
+                <Column flex={1} minWidth="0" fillWidth>
+                  <Input
+                    id="preset-name"
+                    label={l.presetName}
+                    value={name}
+                    onValueChange={setName}
+                  />
+                </Column>
                 <Button
                   variant="secondary"
+                  size="xl"
                   disabled={!name.trim()}
                   onClick={() => {
                     savePresets([
@@ -526,7 +529,7 @@ export function ThemeLab({
         </Column>
 
         {/* The previews: the same screens, light and dark, in the panel's theme. */}
-        <Column flex={1} minWidth="0" gap="16">
+        <Column flex={1} minWidth="0" fillWidth gap="16">
           <Feedback tone="info" description={l.rootOnly} />
           {(["light", "dark"] as const).map((theme) => (
             <StyleScope
@@ -537,6 +540,7 @@ export function ThemeLab({
                 body: pair.body,
                 label: pair.body,
               }}
+              fillWidth
               overflow="hidden"
               radius="xl"
               border
@@ -545,19 +549,20 @@ export function ThemeLab({
               style={{ "--page-background": page[theme], ...solidVars(value) } as React.CSSProperties}
             >
               <PageBackground effects={fx} />
-              <Column gap="24" padding="24" style={{ zIndex: 1 }}>
+              <Column fillWidth gap="24" padding="24" s={{ padding: "16", gap: "16" }} style={{ zIndex: 1 }}>
                 <Tag size="s">{theme === "light" ? l.light : l.dark}</Tag>
-                <Row gap="12" wrap horizontal="between" vertical="center">
+                <Row gap="12" wrap horizontal="between" vertical="center" fillWidth>
                   <Text textVariant="heading-strong-m">{app.name}</Text>
                   <Input id={`preview-search-${theme}`} size="s" type="search" label={t.search.open} value={previewQuery} onValueChange={setPreviewQuery} />
                 </Row>
-                <Column id={`preview-races-${theme}`}><RaceList races={filteredCards} paginated={false} /></Column>
+                <Column id={`preview-races-${theme}`} fillWidth minWidth="0"><RaceList races={filteredCards} paginated={false} /></Column>
                 {race && <Row gap="12" vertical="center" wrap><Text>{race.name}</Text><SaveShare race={race} /></Row>}
-                <Row gap="24" s={{ direction: "column" }} vertical="start">
+                <Row gap="24" m={{ direction: "column" }} vertical="start" fillWidth>
                   {race && (
                     <Column
                       flex={1}
                       minWidth="0"
+                      fillWidth
                       background="surface"
                       border
                       radius="l"
@@ -566,7 +571,7 @@ export function ThemeLab({
                       <FuelPlan race={race} titleVariant="heading-strong-s" />
                     </Column>
                   )}
-                  <Column flex={1} minWidth="0" gap="16">
+                  <Column flex={1} minWidth="0" fillWidth gap="16">
                     {race?.profile && profile && (
                       <ElevationProfile
                         points={profile}
