@@ -46,6 +46,9 @@ export const sr: Dictionary = {
     themeLight: "Svetla tema",
     themeDark: "Tamna tema",
     themeLab: "Laboratorija tema",
+    palette: "Boje",
+    paletteAqua: "Akva",
+    paletteSand: "Pesak",
   },
   common: {
     allRaces: "Sve trke",

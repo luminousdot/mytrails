@@ -1,10 +1,11 @@
 "use client";
 
-import { Button, Dropdown, IconButton, Avatar, Column, User, VisuallyHidden, Icon, Line, Option, Row, SegmentedControl, Text, ThemeSwitcher } from "@once-ui-system/core";
+import { Button, Dropdown, IconButton, Avatar, Column, User, VisuallyHidden, Icon, Line, Option, Row, SegmentedControl, Text, ThemeSwitcher, useStyle } from "@once-ui-system/core";
 import { usePathname, useRouter } from "next/navigation";
 import { localePath, locales, switchLocale, type Locale } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { authClient } from "../lib/auth/client";
+import { palettes, type Palette } from "../resources/once-ui.config";
 
 export type Viewer = "runner" | "organizer";
 
@@ -20,6 +21,8 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
+  const { brand, setStyle } = useStyle();
+  const palette: Palette = brand === "custom" ? "sand" : "aqua";
 
   if (isPending) return <Avatar size="m" loading aria-hidden />;
 
@@ -60,6 +63,22 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
           <Row paddingX="12" paddingY="4" vertical="center" horizontal="between" gap="12">
             <Text textVariant="label-default-s">{t.nav.theme}</Text>
             <ThemeSwitcher labels={{ system: t.nav.themeSystem, light: t.nav.themeLight, dark: t.nav.themeDark }} />
+          </Row>
+          <Row paddingX="12" paddingY="4" vertical="center" horizontal="between" gap="12">
+            <Text textVariant="label-default-s">{t.nav.palette}</Text>
+            <SegmentedControl
+              fillWidth={false}
+              compact
+              sliding={false}
+              semantics="radio"
+              aria-label={t.nav.palette}
+              value={palette}
+              onValueChange={(v) => setStyle(palettes[v as Palette])}
+              buttons={[
+                { value: "aqua", label: t.nav.paletteAqua },
+                { value: "sand", label: t.nav.paletteSand },
+              ]}
+            />
           </Row>
     </>
   );

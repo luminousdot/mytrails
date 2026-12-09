@@ -18,7 +18,26 @@ export const style: OnceUIStyleConfig = {
   surface: "translucent",
   transition: "all",
   scaling: "110",
+  density: "normal",
+  // The sand palette's seeds (4 Dec 2026), always loaded so the palette
+  // switch in the account menu can flip to it without a flash. They only
+  // apply while brand/accent/neutral are "custom" (see `palettes` below).
+  brandSeed: "#CDBF9F",
+  accentSeed: "#CDBF9F",
+  neutralSeed: "#9D9B95",
 };
+
+/**
+ * The colour palettes a visitor can pick in the account menu (9 Dec 2026, so
+ * Vlada can compare). "aqua" is the site's own; "sand" is the 4 Dec palette:
+ * warm stone greys with sand solids, flat buttons and spacious controls.
+ * Once UI stores the choice with the rest of the style, in localStorage.
+ */
+export const palettes = {
+  aqua: { brand: "aqua", accent: "aqua", neutral: "mint", solidStyle: "glow", density: "normal" },
+  sand: { brand: "custom", accent: "custom", neutral: "custom", solidStyle: "flat", density: "spacious" },
+} as const satisfies Record<string, Partial<OnceUIStyleConfig>>;
+export type Palette = keyof typeof palettes;
 
 export const dataStyle: OnceUIDataStyleConfig = {
   variant: "gradient",

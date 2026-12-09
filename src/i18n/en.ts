@@ -49,6 +49,9 @@ export const en = {
     themeLight: "Light theme",
     themeDark: "Dark theme",
     themeLab: "Theme lab",
+    palette: "Colours",
+    paletteAqua: "Aqua",
+    paletteSand: "Sand",
   },
   common: {
     allRaces: "All races",
