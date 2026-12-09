@@ -100,7 +100,12 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
       placement="bottom-end"
       minWidth={264}
       onSelect={onSelect}
-      avatarProps={{ src: session?.user.image ?? undefined, value: session ? initials(session.user.name || session.user.email) : undefined }}
+      // Once UI's Avatar throws if it gets both a photo and initials, so pass only one.
+      avatarProps={
+        session?.user.image
+          ? { src: session.user.image }
+          : { value: session ? initials(session.user.name || session.user.email) : undefined }
+      }
       dropdown={
         <Column padding="4" gap="2">
           {session ? (
