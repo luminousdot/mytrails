@@ -147,7 +147,7 @@ export function RaceHeader({
         as="section"
         fillWidth
         horizontal="center"
-        paddingX="l"
+        paddingX="24"
         paddingTop="xl"
         paddingBottom="l"
         gap="32"
@@ -173,7 +173,8 @@ export function RaceHeader({
           }}
         />
 
-        <Column maxWidth="xl" gap="32" fillWidth>
+        {/* Same grid as the page content below: maxWidth "l" inside 24px side padding. */}
+        <Column maxWidth="l" gap="32" fillWidth>
           {/* ── Badge + headline + lead + CTAs ── */}
           <Column maxWidth="l" gap="20" horizontal="start">
             {/* Announce badge */}
