@@ -10,6 +10,7 @@ import { pageLang } from "../../../i18n/server";
 import { daysUntil } from "../../../lib/race-utils";
 import { getCourseRaces, getRaces, getUpcomingRaces } from "../../../lib/races";
 import { PUBLISHED_TAG } from "../../../lib/organizer";
+import { placePhoto } from "../../../lib/place-photos";
 import type { Race } from "../../../lib/types";
 
 type Props = { params: Promise<{ lang: string }> };
@@ -34,9 +35,10 @@ async function getLayoutData() {
   const upcoming = await getUpcomingRaces(500);
   const courseRaces = await getCourseRaces();
 
-  // Featured: the next races with a real photo, else with a drawn course.
-  const withPhoto = upcoming.filter((r) => r.cover);
-  const featured = (withPhoto.length >= 3 ? withPhoto : upcoming.filter((r) => r.cover || r.track)).slice(0, 5);
+  // Featured: races that can fill a hero well, a drawn course or a good
+  // photo of the place. Official race visuals are too small for it.
+  const strong = upcoming.filter((r) => (r.track && r.track.length > 1) || placePhoto(r));
+  const featured = [...strong, ...upcoming.filter((r) => !strong.includes(r))].slice(0, 5);
 
   const soon = upcoming.filter((r) => daysUntil(r.date_start) <= 30);
   const courses = courseRaces.filter((r) => daysUntil(r.date_end ?? r.date_start) >= 0);

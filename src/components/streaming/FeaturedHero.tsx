@@ -31,7 +31,7 @@ export function FeaturedHero({ races }: { races: Race[] }) {
           slide: (
             <Column fill>
               <Column fill position="absolute" top="0" left="0">
-                <RaceCover race={race} wide />
+                <RaceCover race={race} big />
               </Column>
               <Fade fillWidth position="absolute" bottom="0" left="0" to="top" height="32rem" pointerEvents="none" />
               <Column

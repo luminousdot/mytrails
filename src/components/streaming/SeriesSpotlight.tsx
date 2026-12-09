@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Column, Fade, Heading, Media, Row, Scroller, SegmentedControl, SmartLink, Text } from "@once-ui-system/core";
+import { Button, Column, Fade, Heading, Row, Scroller, SegmentedControl, SmartLink, Text } from "@once-ui-system/core";
 import { useState } from "react";
 import { fill, localePath } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
@@ -78,13 +78,10 @@ export function SeriesSpotlight({ spotlights, allSeries }: { spotlights: Spotlig
       )}
 
       <Row fillWidth gap="16" s={{ direction: "column" }}>
-        {/* The "player": the series cover, or its next race's. */}
+        {/* The "player": the next race's cover. */}
         <Column flex={3} minWidth="0" radius="l" overflow="hidden" style={{ aspectRatio: "16 / 9" }}>
-          {series.cover_url ? (
-            <Media src={series.cover_url} alt="" unoptimized objectFit="cover" fill style={{ height: "100%" }} />
-          ) : next ? (
-            <Column fill><RaceCover race={next} wide /></Column>
-          ) : null}
+          {/* The series' own artwork is too small for a panel this size: it stays the avatar. */}
+          {next && <Column fill><RaceCover race={next} big /></Column>}
           <Fade fillWidth height="16rem" to="top" position="absolute" bottom="0" left="0" pointerEvents="none" />
           <Row
             fillWidth
