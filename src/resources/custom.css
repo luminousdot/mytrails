@@ -261,3 +261,12 @@ a,
   --function-warning-600-30: var(--scheme-neutral-600-30);
   --function-warning-600-50: var(--scheme-neutral-600-50);
 }
+
+/* Test layout (/home-test): rows and cards lift a step on hover, no borders. */
+.stream-card {
+  transition: background-color var(--transition-duration-micro-medium, 160ms) ease;
+}
+a:hover > .stream-card,
+a:focus-visible > .stream-card {
+  background-color: var(--neutral-alpha-weak);
+}
