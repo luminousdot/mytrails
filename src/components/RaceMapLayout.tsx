@@ -6,6 +6,7 @@ import { Map as TrailMap, MapMarker, MapMarkers, MapPin, MapRoute } from "@once-
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { RaceFaq } from "./RaceDetailsBlocks";
 import { RegistrationCTA } from "./RegistrationCTA";
+import { RaceLogoCover } from "./RaceLogoCover";
 import { fill, localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import {
@@ -352,6 +353,7 @@ export function RaceMapLayout({
   // The race at a glance: in the left panel on wide screens, above the map on phones.
   const summary = (
     <Column gap="16" padding="20" borderBottom>
+      <RaceLogoCover race={race} />
       <Column gap="8">
         <Heading as="h1" textVariant="display-strong-s" wrap="balance">
           {race.name}
@@ -367,6 +369,7 @@ export function RaceMapLayout({
         </Row>
         <SaveShare race={race} />
       </Row>
+      <RegistrationCTA race={race} compact />
       <Suspense>
         <PageCompleteness race={race} sampleAid={sampleAid} />
       </Suspense>
@@ -412,7 +415,7 @@ export function RaceMapLayout({
           {hasTrack && <MapRoute path={path} tone="neutral" width={5} />}
           {hasTrack &&
             sections.map((sec, i) => (
-              <MapRoute key={`${sec.kind}-${i}`} path={sec.path} tone={sec.kind === "steep" ? "danger" : "brand"} width={5} />
+              <MapRoute key={`${sec.kind}-${i}`} path={sec.path} tone={sec.kind === "steep" ? "brand" : "warning"} width={5} />
             ))}
           {hasTrack && sectionShown && !climbShown && (
             <MapRoute key={`section-${sectionShown.id}`} path={sectionShown.path} tone="accent" width={9} />
@@ -602,8 +605,8 @@ export function RaceMapLayout({
                   />
                 </Row>
               )}
-              <Legend solid="brand-strong" label={t.raceMap.legendClimb} />
-              <Legend solid="danger-strong" label={t.raceMap.legendSteep} />
+              <Legend solid="warning-strong" label={t.raceMap.legendClimb} />
+              <Legend solid="brand-strong" label={t.raceMap.legendSteep} />
             </Row>
             <IconButton
               size="s"
@@ -659,8 +662,8 @@ export function RaceMapLayout({
                         )}
                       </Row>
                       <Row paddingX="8" gap="12" vertical="center" wrap>
-                        <Legend solid="brand-strong" label={t.raceMap.legendClimb} />
-                        <Legend solid="danger-strong" label={t.raceMap.legendSteep} />
+                        <Legend solid="warning-strong" label={t.raceMap.legendClimb} />
+                        <Legend solid="brand-strong" label={t.raceMap.legendSteep} />
                       </Row>
                       {pinned && (
                         <Row paddingX="8">
@@ -829,7 +832,7 @@ export function SectionSummary({ section }: { section: Section }) {
   const { lang, t } = useI18n();
   return (
     <Row gap="8" vertical="center">
-      <Row width="12" height="4" radius="full" solid={section.kind === "steep" ? "danger-strong" : "brand-strong"} />
+      <Row width="12" height="4" radius="full" solid={section.kind === "steep" ? "brand-strong" : "warning-strong"} />
       <Text textVariant="label-strong-xs" onBackground="neutral-strong" data-tabular>
         {fill(t.raceMap.section, {
           kind: section.kind === "steep" ? t.raceMap.sectionSteep : t.raceMap.sectionClimb,
@@ -842,7 +845,7 @@ export function SectionSummary({ section }: { section: Section }) {
   );
 }
 
-export function Legend({ solid, label }: { solid: "brand-strong" | "danger-strong"; label: string }) {
+export function Legend({ solid, label }: { solid: "brand-strong" | "warning-strong"; label: string }) {
   return (
     <Row gap="4" vertical="center">
       <Row width="12" height="4" radius="full" solid={solid} />

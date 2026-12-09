@@ -60,6 +60,8 @@ export type Race = {
   };
   /** Where the data came from, organiser's own source first. */
   sources?: string[];
+  /** The race's official logo, when its organiser gave one. */
+  logo_url?: string;
   distances: RaceDistance[];
   source: string;
 };

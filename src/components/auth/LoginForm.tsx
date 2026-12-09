@@ -96,6 +96,10 @@ export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boole
   const verify = (value = code) => {
     setError(null);
     start(async () => {
+      if (value.length < 6) {
+        setError(a.codeWrong);
+        return;
+      }
       const { error: err } = await authClient.signIn.emailOtp({ email: email.trim(), otp: value });
       if (err) {
         setError(err.status && err.status < 500 ? a.codeWrong : a.failed);
@@ -157,7 +161,7 @@ export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boole
                 {strava && (
                   <Button type="button" fillWidth size="l" variant="secondary" aria-label={a.strava}
                     disabled={pending} onClick={() => social("strava")}>
-                    <Image src="/brand/strava/connect-orange.svg" alt="" width={237} height={48} unoptimized priority />
+                    <Image src="/brand/strava/connect-white.svg" alt="" width={237} height={48} unoptimized priority />
                   </Button>
                 )}
               </Column>
@@ -182,7 +186,7 @@ export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boole
                     value={email}
                     onValueChange={setEmail}
                   />
-                  <Button type="submit" fillWidth size="l" loading={pending} disabled={!email.trim()}>
+                  <Button type="submit" fillWidth size="l" loading={pending}>
                     {a.sendCode}
                   </Button>
                 </Column>
@@ -203,7 +207,7 @@ export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boole
                     error={!!error}
                   />
                 </Row>
-                <Button fillWidth size="l" loading={pending} disabled={code.length < 6} onClick={() => verify()}>
+                <Button fillWidth size="l" loading={pending} onClick={() => verify()}>
                   {a.verify}
                 </Button>
                 <Row fillWidth center gap="4" wrap>

@@ -21,7 +21,10 @@ export function HeroCourseMap({
   race,
   route,
   points,
+  eyebrow,
 }: {
+  /** Leads the meta line: "Next course" for the next start, "Course" otherwise. */
+  eyebrow?: string;
   race: Race;
   route: RoutePoint[];
   points: [number, number][];
@@ -77,7 +80,7 @@ export function HeroCourseMap({
       <TrailMap fill radius="none" border={undefined} controls={false} onMapLoad={onLoad} defaultViewport={{ center: path[0], zoom: 11 }}>
         <MapRoute path={path} tone="neutral" width={5} />
         {sections.map((sec, i) => (
-          <MapRoute key={`${sec.kind}-${i}`} path={sec.path} tone={sec.kind === "steep" ? "danger" : "brand"} width={5} />
+          <MapRoute key={`${sec.kind}-${i}`} path={sec.path} tone={sec.kind === "steep" ? "brand" : "warning"} width={5} />
         ))}
         {shown && <MapRoute key={`shown-${shown.id}`} path={shown.path} tone="accent" width={9} />}
       </TrailMap>
@@ -121,7 +124,7 @@ export function HeroCourseMap({
         </Heading>
         {/* "Next course" leads the meta line rather than sitting above the name. */}
         <Text textVariant="body-default-s" onBackground="neutral-medium">
-          {[t.home.mapEyebrow, formatDates(race, lang), race.profile && formatKm(race.profile.distance_km, lang), race.profile && formatGain(race.profile.elevation_gain_m, lang)]
+          {[eyebrow ?? t.home.mapEyebrow, formatDates(race, lang), race.profile && formatKm(race.profile.distance_km, lang), race.profile && formatGain(race.profile.elevation_gain_m, lang)]
             .filter(Boolean)
             .join(" · ")}
         </Text>
@@ -145,8 +148,8 @@ export function HeroCourseMap({
         {/* A pinned climb shows its numbers here; otherwise the card stays to the legend and the way in. */}
         {kept && <SectionSummary section={kept} />}
         <Row gap="12" vertical="center" wrap>
-          <Legend solid="brand-strong" label={t.raceMap.legendClimb} />
-          <Legend solid="danger-strong" label={t.raceMap.legendSteep} />
+          <Legend solid="warning-strong" label={t.raceMap.legendClimb} />
+          <Legend solid="brand-strong" label={t.raceMap.legendSteep} />
           <Button size="s" variant="secondary" rounded href={localePath(lang, `/races/${race.slug}`)} suffixIcon="arrowRight">
             {t.home.mapOpen}
           </Button>

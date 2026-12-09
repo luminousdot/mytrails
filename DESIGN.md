@@ -23,7 +23,7 @@ typography:
 
 # Design System: mytrail.run
 
-Adopted 9 Dec 2026 from the foo redesign, replacing the sand theme (4 Dec) and the earlier "Trail Blaze" orange.
+Adopted 9 Dec 2026 from the foo redesign, replacing the sand theme (4 Dec) and the earlier "Trail Blaze" orange. The sand palette is still selectable in the account menu (Colours: Aqua / Sand, `palettes` in the config) so the two can be compared; every screen should work in both.
 
 ## Overview
 

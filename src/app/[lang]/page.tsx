@@ -8,7 +8,7 @@ import { ALL_RACES_ID } from "../../lib/anchors";
 import { TopBar } from "../../components/TopBar";
 import { HomeStats } from "../../components/HomeStats";
 import { HomeSeriesStrip } from "../../components/HomeSeriesStrip";
-import { getCourseRaces, getHeroCourse, getRaces } from "../../lib/races";
+import { getCourseRaces, getHeroCourses, getRaces } from "../../lib/races";
 import { daysUntil } from "../../lib/race-utils";
 import { Suspense } from "react";
 import type { Metadata } from "next";
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { lang, t } = await pageLang(params);
   const { races, series, crawled_at } = await getRaces();
-  const course = await getHeroCourse();
+  const courses = await getHeroCourses();
   const courseRaces = await getCourseRaces();
 
   const countryCount = new Set(races.map((r) => r.country)).size;
@@ -42,7 +42,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         races={races}
         countries={countryCount}
         crawledAt={crawled_at}
-        course={course}
+        courses={courses}
       />
       <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80" s={{ paddingTop: "24" }}>
         <Column maxWidth="l" gap="64" fillWidth s={{ gap: "40" }}>

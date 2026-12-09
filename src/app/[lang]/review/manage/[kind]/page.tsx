@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { Button, Column, Heading, Row, SmartLink } from "@once-ui-system/core";
 import { RaceCover } from "../../../../../components/RaceCover";
+import { ConfirmSubmit } from "../../../../../components/ConfirmSubmit";
 import type { Race } from "../../../../../lib/types";
 import { DashboardTable } from "../../../../../components/DashboardTable";
 import { localePath } from "../../../../../i18n";
@@ -12,12 +13,13 @@ import { pageLang } from "../../../../../i18n/server";
 import { requireSuperadmin } from "../../../../../lib/auth/session";
 import { getAuth } from "../../../../../lib/auth/server";
 import { listSubmissions } from "../../../../../lib/organizer";
-import { deletePublishedRace, hideRace } from "../../../../../lib/organizer";
+import { deletePublishedRace, getHiddenRaceIds, hideRace, unhideRace } from "../../../../../lib/organizer";
+import { removeRaceRegistrations } from "../../../../../lib/registrations";
 import { getRaces } from "../../../../../lib/races";
 import { readDoc, writeDoc } from "../../../../../lib/store";
 
 type Props = {params: Promise<{lang:string; kind:string}>};
-type Item = {id:string; name:string; detail:string; href?:string; race?:Race};
+type Item = {id:string; name:string; detail:string; href?:string; race?:Race; hidden?:boolean};
 
 async function accounts(): Promise<Item[]> {
   const {adapter} = await (await getAuth()).$context;
@@ -37,22 +39,23 @@ export default function Page(props: Props) {
 
 async function Directory({params}: Props) {
   await connection();
-  const {lang} = await pageLang(params);
+  const {lang, t: dict} = await pageLang(params);
+  const t = dict.manage;
   const {kind} = await params;
   if (!["races","users","organizers"].includes(kind)) notFound();
   const path = localePath(lang,"/review/manage/"+kind);
   await requireSuperadmin(lang,path);
-  const sr = lang === "sr";
   let items: Item[];
   let title: string;
   if (kind === "races") {
-    title = sr ? "Sve trke" : "All races";
-    items = (await getRaces()).races.map(r=>({id:r.id,name:r.name,race:r,detail:[r.city,r.country].filter(Boolean).join(", "),href:localePath(lang,"/races/"+r.slug)}));
+    title = t.allRaces;
+    const [{races}, hiddenIds] = await Promise.all([getRaces({includeHidden:true}), getHiddenRaceIds()]);
+    items = races.map(r=>({id:r.id,name:r.name,race:r,hidden:hiddenIds.has(r.id),detail:[r.city,r.country].filter(Boolean).join(", "),href:hiddenIds.has(r.id)?undefined:localePath(lang,"/races/"+r.slug)}));
   } else if (kind === "users") {
-    title = sr ? "Korisnici" : "Users";
+    title = t.users;
     items = await accounts();
   } else {
-    title = sr ? "Organizatori" : "Organizers";
+    title = t.organizers;
     const organizers = new Map<string,Item>();
     for (const submission of await listSubmissions()) {
       const {name,email} = submission.organizer;
@@ -81,9 +84,17 @@ async function Directory({params}: Props) {
         await requireSuperadmin(lang, path);
         if (isOrganiser) {
           await deletePublishedRace(race.id);
+          await removeRaceRegistrations(race.id);
         } else {
           await hideRace(race.id);
         }
+        revalidatePath(path);
+        revalidatePath(localePath(lang, "/"));
+      }
+      async function restoreRace() {
+        "use server";
+        await requireSuperadmin(lang, path);
+        await unhideRace(race.id);
         revalidatePath(path);
         revalidatePath(localePath(lang, "/"));
       }
@@ -94,18 +105,23 @@ async function Directory({params}: Props) {
             variant="secondary"
             href={localePath(lang, `/organizers/claim/${race.slug}`)}
           >
-            {sr ? "Uredi" : "Edit"}
+            {t.edit}
           </Button>
-          <form action={deleteRace}>
-            <Button type="submit" size="s" variant="secondary">
-              {isOrganiser ? (sr ? "Obriši" : "Delete") : (sr ? "Sakrij" : "Hide")}
-            </Button>
-          </form>
+          {item.hidden ? (
+            <form action={restoreRace}>
+              <Button type="submit" size="s" variant="secondary">{t.restore}</Button>
+            </form>
+          ) : (
+            <form action={deleteRace}>
+              <ConfirmSubmit label={isOrganiser ? t.delete : t.hide}
+                confirmLabel={isOrganiser ? t.confirmDelete : t.confirmHide} cancelLabel={t.cancel} />
+            </form>
+          )}
         </Row>
       );
     }
 
-    const status = flagged ? (sr ? "Za proveru" : "Flagged") : (sr ? "Bez oznake" : "Unflagged");
+    const status = [item.hidden && t.hidden, flagged ? t.flagged : t.unflagged].filter(Boolean).join(" · ");
     const cover = item.race && <Column fillWidth height="128" overflow="hidden" radius="m"><RaceCover race={item.race} /></Column>;
     return {id:item.id,cover,search:[item.name,item.detail,status].join(" "),cells:[
       item.href ? <SmartLink key="name" href={item.href}>{item.name}</SmartLink> : item.name,
@@ -115,14 +131,14 @@ async function Directory({params}: Props) {
         {kind === "races" ? raceActions : (
           <form action={update}>
             <Button type="submit" size="s" variant="secondary">
-              {flagged ? (sr ? "Ukloni oznaku" : "Clear flag") : (sr ? "Označi za proveru" : "Flag for review")}
+              {flagged ? t.clearFlag : t.flag}
             </Button>
           </form>
         )}
         {kind === "races" && (
           <form action={update}>
             <Button type="submit" size="s" variant="ghost">
-              {flagged ? (sr ? "Ukloni oznaku" : "Clear flag") : (sr ? "Označi za proveru" : "Flag for review")}
+              {flagged ? t.clearFlag : t.flag}
             </Button>
           </form>
         )}
@@ -130,5 +146,5 @@ async function Directory({params}: Props) {
     ]};
   }));
   return <Column gap="20" fillWidth><Heading as="h1" textVariant="display-strong-xs">{title}</Heading><DashboardTable cardView title={title}
-    headers={[sr?"Naziv":"Name",kind==="races"?(sr?"Mesto":"Location"):"Email","Status",sr?"Radnja":"Action"]} rows={rows}/></Column>;
+    headers={[t.name,kind==="races"?t.location:t.email,t.status,t.action]} rows={rows}/></Column>;
 }

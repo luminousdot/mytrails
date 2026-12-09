@@ -5,7 +5,7 @@ import { Barlow_Condensed, Fraunces, Inter, Manrope, Space_Grotesk } from "next/
 import { ThemeLab } from "../../../components/theme-lab/ThemeLab";
 import { ModerationShell } from "../../../components/ModerationShell";
 import { ThemeLabBack } from "../../../components/theme-lab/ThemeLabBack";
-import { localePath } from "../../../i18n";
+import { getDictionary, localePath } from "../../../i18n";
 import { pageLang } from "../../../i18n/server";
 import { requireSuperadmin } from "../../../lib/auth/session";
 import { getProfile, getRace, getRaces } from "../../../lib/races";
@@ -48,7 +48,7 @@ async function AuthorizedThemeLab({ params }: Props) {
   const profile = race ? await getProfile(race.id) : null;
 
   return (
-    <ModerationShell toolbar={<ThemeLabBack fallback={localePath(lang, "/review")} label={lang === "sr" ? "Nazad" : "Back"} />}>
+    <ModerationShell toolbar={<ThemeLabBack fallback={localePath(lang, "/review")} label={getDictionary(lang).manage.back} />}>
       <div
         className={[barlow.variable, grotesk.variable, inter.variable, fraunces.variable, manrope.variable].join(" ")}
         style={{ display: "contents" }}
