@@ -47,7 +47,7 @@ export function RaceBrowse({ races }: { races: Race[] }) {
             </Button>
           </Row>
           <Scroller fillWidth fadeColor="page">
-            <Row fitWidth gap="20" paddingY="4">
+            <Row fitWidth gap="20" paddingY="16">
               {saved.map((race) => (
                 <RaceTile key={race.id} race={race} width="16rem" />
               ))}

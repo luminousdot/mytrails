@@ -90,7 +90,7 @@ export function RaceRow({ title, races, href, linkLabel }: { title: string; race
         )}
       </Row>
       <Scroller fillWidth fadeColor="page">
-        <Row fitWidth gap="20" paddingY="4">
+        <Row fitWidth gap="20" paddingY="16">
           {races.map((race) => (
             <RaceTile key={race.id} race={race} />
           ))}
