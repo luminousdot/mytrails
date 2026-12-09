@@ -252,7 +252,13 @@ export async function unhideRace(raceId: string): Promise<void> {
   await writeDoc("hidden-races", hidden.filter((id) => id !== raceId));
 }
 
+/** Cached under PUBLISHED_TAG, since hiding changes what the calendar shows. */
+async function hiddenRaceIdList(): Promise<string[]> {
+  "use cache";
+  cacheTag(PUBLISHED_TAG);
+  return readDoc<string[]>("hidden-races", []);
+}
+
 export async function getHiddenRaceIds(): Promise<Set<string>> {
-  const hidden = await readDoc<string[]>("hidden-races", []);
-  return new Set(hidden);
+  return new Set(await hiddenRaceIdList());
 }
