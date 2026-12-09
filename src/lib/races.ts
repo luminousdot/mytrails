@@ -114,6 +114,29 @@ export async function getHeroCourse(): Promise<{
   return null;
 }
 
+export type HeroCourse = { race: Race; route: [number, number, number][]; points: [number, number][] };
+
+/**
+ * Every race whose course and profile we have, for the home hero's list and
+ * map: upcoming ones first (soonest first), then past ones (latest first).
+ */
+export async function getHeroCourses(): Promise<HeroCourse[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PUBLISHED_TAG);
+  const { races } = await getRaces();
+  const withProfile = races.filter((r) => r.profile);
+  const upcoming = withProfile.filter((r) => daysUntil(r.date_start) >= 0);
+  const past = withProfile.filter((r) => daysUntil(r.date_start) < 0).reverse();
+  const courses = await Promise.all(
+    [...upcoming, ...past].map(async (race) => {
+      const [route, points] = await Promise.all([getRoute(race.id), getProfile(race.id)]);
+      return route && points ? { race, route, points } : null;
+    }),
+  );
+  return courses.filter((c): c is HeroCourse => c !== null);
+}
+
 /** Races whose course we have as a route, so their pages open on the map. */
 export async function getCourseRaces(): Promise<Race[]> {
   "use cache";

@@ -21,7 +21,10 @@ export function HeroCourseMap({
   race,
   route,
   points,
+  eyebrow,
 }: {
+  /** Leads the meta line: "Next course" for the next start, "Course" otherwise. */
+  eyebrow?: string;
   race: Race;
   route: RoutePoint[];
   points: [number, number][];
@@ -121,7 +124,7 @@ export function HeroCourseMap({
         </Heading>
         {/* "Next course" leads the meta line rather than sitting above the name. */}
         <Text textVariant="body-default-s" onBackground="neutral-medium">
-          {[t.home.mapEyebrow, formatDates(race, lang), race.profile && formatKm(race.profile.distance_km, lang), race.profile && formatGain(race.profile.elevation_gain_m, lang)]
+          {[eyebrow ?? t.home.mapEyebrow, formatDates(race, lang), race.profile && formatKm(race.profile.distance_km, lang), race.profile && formatGain(race.profile.elevation_gain_m, lang)]
             .filter(Boolean)
             .join(" · ")}
         </Text>

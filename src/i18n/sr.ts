@@ -98,6 +98,8 @@ export const sr: Dictionary = {
     mapEyebrow: "Sledeća staza",
     mapCourse: "Staza",
     mapAll: "Sve trke",
+    mapPast: "Održana staza",
+    showCourse: "Prikaži {name} na mapi",
   },
   sections: {
     courseTitle: "Staze na mapi",

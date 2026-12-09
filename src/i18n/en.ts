@@ -101,6 +101,8 @@ export const en = {
     mapEyebrow: "Next course",
     mapCourse: "Course",
     mapAll: "All races",
+    mapPast: "Past course",
+    showCourse: "Show {name} on the map",
   },
   sections: {
     courseTitle: "Courses on the map",

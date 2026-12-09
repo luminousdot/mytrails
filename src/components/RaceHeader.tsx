@@ -11,15 +11,17 @@ import {
   Tag,
   Text,
 } from "@once-ui-system/core";
+import { useState } from "react";
 import { fill, localePath, plural } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
-import { daysUntil, formatDate, formatNumber, place } from "../lib/race-utils";
+import { daysUntil, formatDate, formatDates, formatGain, formatKm, formatNumber, place, raceBucket } from "../lib/race-utils";
 import type { Race } from "../lib/types";
 import { ALL_RACES_ID } from "../lib/anchors";
 import type { RoutePoint } from "../lib/climbs";
-import { HeroMap } from "./HeroMap";
+import { HeroMap, type HeroMapMode } from "./HeroMap";
 import { RaceCover } from "./RaceCover";
-import { RaceList } from "./RaceList";
+import { BucketTag } from "./RaceTags";
+import { RaceThumb } from "./RaceThumb";
 
 /**
  * Home hero — Hero14 layout:
@@ -33,19 +35,22 @@ import { RaceList } from "./RaceList";
 export function RaceHeader({
   races,
   countries,
-  crawledAt,
-  course,
+  courses,
 }: {
   races: Race[];
   countries: number;
-  crawledAt: string;
-  course?: { race: Race; route: RoutePoint[]; points: [number, number][] } | null;
+  crawledAt?: string;
+  /** Races with a GPX course, upcoming first: the hero's list, each shown on its map. */
+  courses: { race: Race; route: RoutePoint[]; points: [number, number][] }[];
 }) {
   const { lang, t } = useI18n();
   const upcoming = races.filter((r) => daysUntil(r.date_start) >= 0);
   const next = upcoming[0];
   const pictured = upcoming.find((r) => r.cover) ?? next;
   const days = next ? daysUntil(next.date_start) : null;
+  const [picked, setPicked] = useState(0);
+  const [mapMode, setMapMode] = useState<HeroMapMode>("course");
+  const course = courses[picked] ?? courses[0];
 
   // ── announce badge text ──────────────────────────────────────────────────
   // When there is a next race: "<name> · <date>" (the small tag already says "Next")
@@ -57,35 +62,59 @@ export function RaceHeader({
         countries: plural(lang, countries, t.home.countries),
       });
 
-  // ── left panel: upcoming race list ──────────────────────────────────────
+  // ── left panel: races with a GPX course; a row (the whole row) shows it on the map ──
   const listPanel = (
-    <Column fillWidth gap="0" background="surface" radius="l" border overflow="hidden">
-      <RaceList races={upcoming.slice(0, 8)} paginated={false} />
-      <Row
-        borderTop
-        paddingX="16"
-        paddingY="12"
-        horizontal="end"
-      >
-        <Button
-          size="s"
-          variant="tertiary"
-          href={`#${ALL_RACES_ID}`}
-          suffixIcon="arrowDown"
-        >
-          {t.sections.seeAll}
-        </Button>
+    <Column fillWidth fillHeight background="surface" radius="l" overflow="hidden">
+      <Row paddingX="16" paddingTop="16" paddingBottom="8">
+        <Text textVariant="label-strong-s" onBackground="neutral-medium">{t.sections.courseTitle}</Text>
       </Row>
+      <Column as="ul" fillWidth gap="4" paddingX="8" paddingBottom="8" overflowY="auto" style={{ listStyle: "none", margin: 0 }}>
+        {courses.map((c, i) => (
+          <li key={c.race.id}>
+            <Card
+              fillWidth
+              radius="m"
+              padding="8"
+              gap="12"
+              vertical="center"
+              selected={course?.race.id === c.race.id && mapMode === "course"}
+              onClick={() => {
+                setPicked(i);
+                setMapMode("course");
+              }}
+              aria-label={fill(t.home.showCourse, { name: c.race.name })}
+            >
+              <RaceThumb race={c.race} />
+              <Column flex={1} minWidth="0" gap="4">
+                <Text textVariant="label-strong-m" onBackground="neutral-strong" wrap="balance">
+                  {c.race.name}
+                </Text>
+                <Row gap="8" vertical="center" wrap>
+                  <Text textVariant="body-default-s" onBackground="neutral-weak">
+                    {[formatDates(c.race, lang), c.race.profile && formatKm(c.race.profile.distance_km, lang), c.race.profile && formatGain(c.race.profile.elevation_gain_m, lang)]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </Text>
+                  <BucketTag bucket={raceBucket(c.race)} />
+                </Row>
+              </Column>
+            </Card>
+          </li>
+        ))}
+      </Column>
     </Column>
   );
 
   // ── right panel: map (course toggle or photo) ───────────────────────────
   const mapPanel = (
-    <Column fillWidth radius="l" border overflow="hidden" style={{ minHeight: "400px" }}>
+    <Column fillWidth fillHeight radius="l" overflow="hidden">
       {course ? (
         <HeroMap
           course={course}
+          isNext={course.race.id === next?.id}
           races={upcoming}
+          mode={mapMode}
+          onModeChange={setMapMode}
         />
       ) : pictured ? (
         <RaceCover race={pictured} />
