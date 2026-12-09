@@ -13,7 +13,8 @@ import type { AidStation, Race, RaceDataset } from "./types";
 // The one place the app reads race data: the crawled demo dataset with races
 // organisers published on top (theirs win, by race id). Swapping in a
 // database means changing this function, not the screens.
-export async function getRaces(): Promise<RaceDataset> {
+/** `includeHidden` keeps races a moderator hid, for the screen that can restore them. */
+export async function getRaces({ includeHidden = false }: { includeHidden?: boolean } = {}): Promise<RaceDataset> {
   const data = dataset as RaceDataset;
   const [published, tracks, hiddenIds] = await Promise.all([getPublished(), getTracks(), getHiddenRaceIds()]);
   const byId = new Map<string, Race>(data.races.map((r) => [r.id, r]));
@@ -21,7 +22,7 @@ export async function getRaces(): Promise<RaceDataset> {
   return {
     ...data,
     races: [...byId.values()]
-      .filter((r) => !hiddenIds.has(r.id))
+      .filter((r) => includeHidden || !hiddenIds.has(r.id))
       .map((r) => (tracks.has(r.id) ? { ...r, track: tracks.get(r.id) } : r))
       .sort((a, b) => a.date_start.localeCompare(b.date_start)),
   };

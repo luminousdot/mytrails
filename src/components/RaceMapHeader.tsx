@@ -20,7 +20,6 @@ import { useSavedRaces } from "../lib/saved-races";
 import type { Race } from "../lib/types";
 import { app } from "../resources/app";
 import { AccountMenu, type Viewer } from "./AccountMenu";
-import { RegistrationCTA } from "./RegistrationCTA";
 import { HeaderSearch } from "./HeaderSearch";
 
 // Shared with RaceMapLayout so the panels start under the islands and line up with them.
@@ -90,18 +89,13 @@ export function RaceMapHeader({ race }: { race: Race }) {
         <HeaderSearch />
       </Row>
 
-      {/* What this viewer can do here, then the account menu (with language and theme), as on other pages. */}
+      {/* Organiser tools, then the account menu (with language and theme), as on other pages. Runners sign up from the race panel. */}
       <Row gap="8" vertical="center" paddingRight="8" style={{ flexShrink: 0 }}>
-        {viewer === "organizer" ? <OrganizerActions race={race} /> : <RunnerActions race={race} />}
+        {viewer === "organizer" && <OrganizerActions race={race} />}
         <AccountMenu viewer={viewer} />
       </Row>
     </Row>
   );
-}
-
-/** Runner: sign up. */
-function RunnerActions({ race }: { race: Race }) {
-  return <RegistrationCTA race={race} map />;
 }
 
 /** Save (to My races) and share, for the race panel. */

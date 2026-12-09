@@ -6,6 +6,7 @@ import { Map as TrailMap, MapMarker, MapMarkers, MapPin, MapRoute } from "@once-
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { RaceFaq } from "./RaceDetailsBlocks";
 import { RegistrationCTA } from "./RegistrationCTA";
+import { RaceLogoCover } from "./RaceLogoCover";
 import { fill, localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import {
@@ -352,6 +353,7 @@ export function RaceMapLayout({
   // The race at a glance: in the left panel on wide screens, above the map on phones.
   const summary = (
     <Column gap="16" padding="20" borderBottom>
+      <RaceLogoCover race={race} />
       <Column gap="8">
         <Heading as="h1" textVariant="display-strong-s" wrap="balance">
           {race.name}
@@ -367,6 +369,7 @@ export function RaceMapLayout({
         </Row>
         <SaveShare race={race} />
       </Row>
+      <RegistrationCTA race={race} compact />
       <Suspense>
         <PageCompleteness race={race} sampleAid={sampleAid} />
       </Suspense>

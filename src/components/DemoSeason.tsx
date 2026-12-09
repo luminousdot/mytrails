@@ -1,5 +1,5 @@
 import { Column, Heading, Row, Text } from "@once-ui-system/core";
-import { intlLocale, type Locale } from "../i18n";
+import { getDictionary, intlLocale, plural, type Locale } from "../i18n";
 
 const finishes = [
   ["2026-03-15","Niška Banja",12,380],
@@ -11,14 +11,14 @@ const finishes = [
 ] as const;
 
 export function DemoSeason({lang}: {lang: Locale}) {
-  const sr = lang === "sr";
+  const t = getDictionary(lang).manage;
   const km = finishes.reduce((sum,r)=>sum+r[2],0);
   const climb = finishes.reduce((sum,r)=>sum+r[3],0);
   const locale = intlLocale[lang];
   const date = new Intl.DateTimeFormat(locale,{day:"numeric",month:"short",timeZone:"UTC"});
   return <Column background="surface" padding="24" radius="l" gap="16">
-    <Heading as="h2">{sr?"Moja sezona 2026 · demo":"My 2026 season · demo"}</Heading>
-    <Text>{finishes.length} {sr?"završenih trka":"finishes"} · {km} km · {climb.toLocaleString(locale)} m D+</Text>
+    <Heading as="h2">{t.seasonTitle}</Heading>
+    <Text>{plural(lang, finishes.length, t.finishes)} · {km} km · {climb.toLocaleString(locale)} m D+</Text>
     {[...finishes].reverse().map(([day,place,distance,gain])=><Row key={day} horizontal="between" gap="12" wrap>
       <Text>{date.format(new Date(day))} · {place}</Text><Text>{distance} km · {gain.toLocaleString(locale)} m D+</Text>
     </Row>)}

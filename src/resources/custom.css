@@ -4,11 +4,27 @@
   color: var(--neutral-on-background-strong);
 }
 
-/* Override Once UI borders across components and interaction states. */
-*,
-*::before,
-*::after {
+/* No component borders: separation comes from surface tone and spacing.
+   Controls whose border is the control itself keep it: checkboxes, radios,
+   switches, the loading spinner (inside role="status") and the slider thumb. */
+:where(*:not([role="checkbox"], [role="radio"], [role="switch"], [role="status"] *, :has(> input[type="range"]) *)),
+:where(*:not([role="checkbox"], [role="radio"], [role="switch"], [role="status"] *, :has(> input[type="range"]) *))::before,
+:where(*:not([role="checkbox"], [role="radio"], [role="switch"], [role="status"] *, :has(> input[type="range"]) *))::after {
   border-width: 0 !important;
+}
+
+/* Without a border a field needs a filled background that stands apart from
+   the page and from cards, plus a clear aqua ring when it has focus. */
+[data-surface="field"] {
+  background-color: var(--neutral-alpha-medium) !important;
+}
+[data-theme="light"] [data-surface="field"] {
+  background-color: color-mix(in srgb, var(--neutral-solid-strong) 22%, transparent) !important;
+}
+[data-surface="field"]:has(:focus-visible),
+.focused [data-surface="field"] {
+  outline: var(--static-space-2) solid var(--brand-solid-strong) !important;
+  outline-offset: 2px;
 }
 
 .header-search-trigger {
@@ -22,13 +38,12 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .interactive-field [data-surface="field"]:hover:not(:has(:disabled)) {
-    background-color: var(--neutral-alpha-medium);
+  [data-surface="field"]:hover:not(:has(:disabled)):not(:has(:focus-visible)) {
+    background-color: var(--neutral-alpha-strong) !important;
   }
 }
 
 .interactive-field [data-surface="field"]:has([aria-expanded="true"]) {
-  background-color: var(--neutral-alpha-medium);
   outline: var(--static-space-2) solid var(--brand-solid-strong);
   outline-offset: 2px;
 }

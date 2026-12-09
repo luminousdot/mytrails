@@ -9,12 +9,11 @@ export function ModerationNav() {
   const {lang,t} = useI18n();
   const pathname = usePathname();
   const {setMobileOpen} = useSidebar();
-  const sr = lang === "sr";
   const links = [
-    ["/review", sr ? "Pregled" : "Overview"],
-    ["/review/manage/races", sr ? "Sve trke" : "All races"],
-    ["/review/manage/users", sr ? "Korisnici" : "Users"],
-    ["/review/manage/organizers", sr ? "Organizatori" : "Organizers"],
+    ["/review", t.manage.overview],
+    ["/review/manage/races", t.manage.allRaces],
+    ["/review/manage/users", t.manage.users],
+    ["/review/manage/organizers", t.manage.organizers],
     ["/theme", t.themeLab.title],
   ];
   return <Column as="nav" aria-label={t.dashboard.admin} gap="4" fillWidth>

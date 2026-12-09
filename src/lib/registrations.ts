@@ -137,7 +137,8 @@ export async function registerRunner(race: Race, courseId: string, runner: { id:
   if (!settings || !course) return "closed";
   return change(race.id, async (db) => {
     const args = [race.id, courseId, runner.id];
-    if ((await db("select user_id from race_registrations where race_id = $1 and course_id = $2 and user_id = $3", args)).length)
+    // One entry per runner per race: switching courses means cancelling first.
+    if ((await db("select user_id from race_registrations where race_id = $1 and user_id = $2", [race.id, runner.id])).length)
       return "already";
     const [total] = await db<{ total: string | number }>(
       "select count(*) as total from race_registrations where race_id = $1 and course_id = $2", args.slice(0, 2),
@@ -156,6 +157,14 @@ export function cancelEntry(raceId: string, courseId: string, userId: string) {
   return change(raceId, (db) => db(
     "delete from race_registrations where race_id = $1 and course_id = $2 and user_id = $3", [raceId, courseId, userId],
   ));
+}
+
+/** Drops every entry and the pause flag of a race, for when the race itself is deleted. */
+export function removeRaceRegistrations(raceId: string) {
+  return change(raceId, async (db) => {
+    await db("delete from race_registrations where race_id = $1", [raceId]);
+    await db("delete from race_registration_controls where race_id = $1", [raceId]);
+  });
 }
 
 export function setRegistrationPaused(raceId: string, pause: boolean) {
