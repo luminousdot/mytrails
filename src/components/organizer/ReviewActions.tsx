@@ -54,7 +54,6 @@ export function ReviewActions({ id, kind }: { id: string; kind: "new" | "claim" 
         </Button>
         <Button
           variant="secondary"
-          tone="danger"
           onClick={() => run("rejected")}
           loading={busy === "rejected"}
           disabled={!!busy}

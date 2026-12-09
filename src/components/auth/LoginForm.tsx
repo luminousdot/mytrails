@@ -157,7 +157,7 @@ export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boole
                 {strava && (
                   <Button type="button" fillWidth size="l" variant="secondary" aria-label={a.strava}
                     disabled={pending} onClick={() => social("strava")}>
-                    <Image src="/brand/strava/connect-orange.svg" alt="" width={237} height={48} unoptimized priority />
+                    <Image src="/brand/strava/connect-white.svg" alt="" width={237} height={48} unoptimized priority />
                   </Button>
                 )}
               </Column>

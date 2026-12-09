@@ -204,3 +204,28 @@ a,
     50% { opacity: 1; }
   }
 }
+
+/* No red, orange or blue (brand rule since 9 Dec 2026). Once UI's "warning"
+   tone is yellow, which reads brown on the dark page, so it is remapped to a
+   soft aqua: Once UI's aqua mixed 45/55 with mint, so the
+   brand's lightness with about half its colour. It colours
+   notes and warnings, the "climb" stretches on course maps (steep ones use
+   the brand) and the middle distance groups (buckets in lib/race-utils.ts).
+   "danger" stays red, for real form errors only. */
+:root {
+  --function-warning-100: oklch(0.1410 0.0140 201.01);
+  --function-warning-200: oklch(0.1972 0.0192 193.57);
+  --function-warning-300: oklch(0.3666 0.0349 193.50);
+  --function-warning-400: oklch(0.4631 0.0431 192.33);
+  --function-warning-500: oklch(0.5548 0.0506 188.73);
+  --function-warning-600: oklch(0.6641 0.0598 187.66);
+  --function-warning-700: oklch(0.7610 0.0673 186.90);
+  --function-warning-800: oklch(0.8608 0.0681 185.06);
+  --function-warning-900: oklch(0.9033 0.0618 183.32);
+  --function-warning-1000: oklch(0.9448 0.0449 183.16);
+  --function-warning-1100: oklch(0.9651 0.0292 182.20);
+  --function-warning-1200: oklch(0.9848 0.0171 184.17);
+  --function-warning-600-15: oklch(0.6641 0.0598 187.66 / 0.15);
+  --function-warning-600-30: oklch(0.6641 0.0598 187.66 / 0.30);
+  --function-warning-600-50: oklch(0.6641 0.0598 187.66 / 0.50);
+}
