@@ -48,10 +48,10 @@ export function RaceHeader({
   const days = next ? daysUntil(next.date_start) : null;
 
   // ── announce badge text ──────────────────────────────────────────────────
-  // When there is a next race: "Sledeći start: <name> · <date>"
+  // When there is a next race: "<name> · <date>" (the small tag already says "Next")
   // Otherwise: race count + country count
   const badgeText = next
-    ? `${t.home.nextBadge}: ${next.name} · ${formatDate(lang, new Date(next.date_start), { day: "numeric", month: "short" })}`
+    ? `${next.name} · ${formatDate(lang, new Date(next.date_start), { day: "numeric", month: "short" })}`
     : fill(t.home.lead, {
         races: formatNumber(races.length, lang),
         countries: plural(lang, countries, t.home.countries),
@@ -166,7 +166,7 @@ export function RaceHeader({
             display: true,
             colorStart: "brand-alpha-weak",
             colorEnd: "static-transparent",
-            x: "50%",
+            x: "20%",
             y: "0%",
             width: "80%",
             height: "60%",
@@ -175,7 +175,7 @@ export function RaceHeader({
 
         <Column maxWidth="xl" gap="32" fillWidth>
           {/* ── Badge + headline + lead + CTAs ── */}
-          <Column maxWidth="l" gap="20" horizontal="center" align="center">
+          <Column maxWidth="l" gap="20" horizontal="start">
             {/* Announce badge */}
             <Tag
               variant="announce"
@@ -198,7 +198,6 @@ export function RaceHeader({
             <Heading
               as="h1"
               textVariant="display-strong-l"
-              align="center"
               wrap="balance"
             >
               {t.home.title}
@@ -209,7 +208,6 @@ export function RaceHeader({
               <Text
                 textVariant="body-default-l"
                 onBackground="neutral-medium"
-                align="center"
                 wrap="pretty"
               >
                 {fill(t.home.lead, {
