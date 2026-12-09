@@ -1,6 +1,6 @@
 "use client";
 
-import { Column, HoverCard, IconButton, Row, SmartLink, Text } from "@once-ui-system/core";
+import { Column, IconButton, Row, SmartLink, Text } from "@once-ui-system/core";
 import { localePath } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
 import { formatDates, formatGain, formatKm, longest, place, raceBucket } from "../../lib/race-utils";
@@ -8,7 +8,7 @@ import { useSavedRaces } from "../../lib/saved-races";
 import type { Race } from "../../lib/types";
 import { RaceCover } from "../RaceCover";
 import { RaceThumb } from "../RaceThumb";
-import { BucketTag, ItraTag, SeriesTag } from "../RaceTags";
+import { BucketTag, ItraTag } from "../RaceTags";
 import { StartsIn } from "../StartsIn";
 
 /** "42 km · 2 100 m D+", the longest course of a race. */
@@ -45,88 +45,39 @@ export function SaveButton({ race, size = "m", variant }: { race: Race; size?: "
   );
 }
 
-function Tags({ race }: { race: Race }) {
-  return (
-    <Row gap="8" wrap>
-      {race.itra_points ? <ItraTag points={race.itra_points} /> : <BucketTag bucket={raceBucket(race)} />}
-      {race.series?.slice(0, 1).map((s) => <SeriesTag key={s.slug} title={s.title} />)}
-    </Row>
-  );
-}
-
 /**
- * A 16:9 race tile for a horizontal row (Streaming 1's feed). On hover a
- * larger card opens over it with the course, tags and actions, like the
- * block's episode preview.
+ * A 16:9 race tile for a horizontal row (Streaming 1's feed). It shows the
+ * same facts at rest and on hover; hover only lifts the tile a step.
  */
 export function RaceTile({ race, width = "20rem" }: { race: Race; width?: string }) {
   const { lang } = useI18n();
-  const href = localePath(lang, `/races/${race.slug}`);
-
-  const tile = (
-    <SmartLink href={href} unstyled fillWidth>
-      <Column fillWidth gap="12">
-        <Column fillWidth radius="l" overflow="hidden" style={{ aspectRatio: "16 / 9" }}>
-          <RaceCover race={race} />
-        </Column>
-        <Column gap="2" paddingX="4">
-          <Text textVariant="label-strong-m" onBackground="neutral-strong" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {race.name}
-          </Text>
-          <Text textVariant="label-default-s" onBackground="neutral-weak" suppressHydrationWarning>
-            {formatDates(race, lang)} · {place(race, lang)}
-          </Text>
-        </Column>
-      </Column>
-    </SmartLink>
-  );
-
+  const course = courseLine(race, lang);
   return (
     <Column style={{ width, flexShrink: 0 }}>
-      <HoverCard
-        trigger={tile}
-        placement="cover"
-        scale={0.94}
-        fade={0}
-        duration={160}
-        interactive
-        touch="disable"
-      >
-        <Column
-          background="surface"
-          radius="l-4"
-          padding="8"
-          gap="16"
-          shadow="xl"
-          style={{ width: `calc(${width} * 1.25)` }}
-        >
-          <SmartLink href={href} unstyled fillWidth>
-            <Column fillWidth radius="l" overflow="hidden" style={{ aspectRatio: "16 / 9" }}>
-              <RaceCover race={race} wide />
-            </Column>
-          </SmartLink>
-          <Column fillWidth paddingX="12" paddingBottom="12" gap="12">
+      <SmartLink href={localePath(lang, `/races/${race.slug}`)} unstyled fillWidth>
+        <Column fillWidth gap="12" padding="8" radius="l-4" className="stream-card">
+          <Column fillWidth radius="l" overflow="hidden" style={{ aspectRatio: "16 / 9" }}>
+            <RaceCover race={race} />
+          </Column>
+          <Column gap="4" paddingX="8" paddingBottom="8">
             <Row fillWidth horizontal="between" vertical="center" gap="8">
               <StartsIn date={race.date_start} size="s" />
-              <SaveButton race={race} />
+              <SaveButton race={race} size="s" variant="tertiary" />
             </Row>
-            <SmartLink href={href} unstyled>
-              <Text as="h3" textVariant="heading-strong-m" onBackground="neutral-strong" wrap="balance">
-                {race.name}
-              </Text>
-            </SmartLink>
-            <Text textVariant="body-default-s" onBackground="neutral-weak" suppressHydrationWarning>
-              {formatDates(race, lang, true)} · {place(race, lang)}
+            <Text textVariant="label-strong-m" onBackground="neutral-strong" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {race.name}
             </Text>
-            {courseLine(race, lang) && (
-              <Text textVariant="body-default-s" onBackground="neutral-medium">
-                {courseLine(race, lang)}
+            <Text textVariant="label-default-s" onBackground="neutral-weak" suppressHydrationWarning>
+              {formatDates(race, lang)} · {place(race, lang)}
+            </Text>
+            {course && (
+              <Text textVariant="label-default-s" onBackground="neutral-medium" style={{ whiteSpace: "nowrap" }}>
+                {course}
               </Text>
             )}
-            <Tags race={race} />
           </Column>
         </Column>
-      </HoverCard>
+      </SmartLink>
     </Column>
   );
 }
