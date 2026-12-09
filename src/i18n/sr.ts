@@ -51,6 +51,7 @@ export const sr: Dictionary = {
     paletteSand: "Pesak",
   },
   common: {
+    photoCredit: "Foto: {name}, Unsplash",
     allRaces: "Sve trke",
     km: "km",
     climb: "Uspon",

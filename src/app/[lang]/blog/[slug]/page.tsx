@@ -87,7 +87,7 @@ export default async function BlogPost({ params }: { params: Params }) {
 
         {race && (
           <Column maxWidth="m" aspectRatio="16 / 9" radius="xl" border overflow="hidden" s={{ aspectRatio: "4 / 3" }}>
-            <RaceCover race={race} />
+            <RaceCover race={race} big />
           </Column>
         )}
 

@@ -59,7 +59,7 @@ export default async function BlogIndex({ params }: Props) {
               s={{ aspectRatio: "3 / 4" }}
             >
               <Column position="absolute" top="0" left="0" right="0" bottom="0">
-                <RaceCover race={featured.race} wide />
+                <RaceCover race={featured.race} big />
               </Column>
               {/* The photo fades into the page behind the words, in light and dark alike. */}
               <Column

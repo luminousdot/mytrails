@@ -117,7 +117,7 @@ export function RaceHeader({
           onModeChange={setMapMode}
         />
       ) : pictured ? (
-        <RaceCover race={pictured} />
+        <RaceCover race={pictured} big />
       ) : null}
     </Column>
   );
