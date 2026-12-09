@@ -8,8 +8,7 @@ import { ALL_RACES_ID } from "../../lib/anchors";
 import { TopBar } from "../../components/TopBar";
 import { HomeStats } from "../../components/HomeStats";
 import { HomeSeriesStrip } from "../../components/HomeSeriesStrip";
-import { getCourseRaces, getHeroCourses, getRaces } from "../../lib/races";
-import { daysUntil } from "../../lib/race-utils";
+import { getCourseRaces, getHeroCourses, getRaces, getUpcomingRaces } from "../../lib/races";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { intlLocale, locales, localePath } from "../../i18n";
@@ -33,7 +32,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const courseCount = courseRaces.length;
 
   // 3 nearest upcoming races for the preview strip.
-  const upcoming3 = races.filter((r) => daysUntil(r.date_end ?? r.date_start) >= 0).slice(0, 3);
+  const upcoming3 = await getUpcomingRaces(3);
 
   return (
     <>

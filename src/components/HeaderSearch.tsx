@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Row, IconButton, Kbar, type KbarItem } from "@once-ui-system/core";
+import { IconButton, Kbar, type KbarItem } from "@once-ui-system/core";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
@@ -27,7 +27,7 @@ function search(items: KbarItem[], query: string): KbarItem[] {
  * A search icon in the header that opens Once UI's Kbar over the whole calendar:
  * races, series and the main pages. ⌘K / Ctrl+K opens it too.
  */
-export function HeaderSearch({ expanded = false }: { expanded?: boolean }) {
+export function HeaderSearch() {
   const { lang, t } = useI18n();
   const { races, series } = useRaceIndex();
   const shortcut = useSyncExternalStore(subscribePlatform, platformShortcut, () => "Ctrl K");
@@ -64,29 +64,16 @@ export function HeaderSearch({ expanded = false }: { expanded?: boolean }) {
 
   return (
     <>
-      {expanded && <Row m={{ hide: true }}>
-        <Button className="header-search-trigger" size="s" variant="secondary" data-border="rounded" weight="default" onClick={() => setOpen(true)}>
-          <Row gap="8" vertical="center">
-            <Row background="neutral-alpha-medium" paddingX="8" paddingY="2" radius="full" textVariant="body-default-xs">
-              {shortcut}
-            </Row>
-            {t.search.open}
-          </Row>
-        </Button>
-      </Row>}
-      <Row hide={expanded} m={{ hide: false }}>
-        <IconButton
-          className="header-search-trigger"
-          variant="tertiary"
-          size="m"
-          icon="search"
-          tooltip={`${t.search.open} (${shortcut})`}
-          tooltipPosition="bottom"
-          aria-label={t.search.open}
-          aria-keyshortcuts="Meta+K Control+K"
-          onClick={() => setOpen(true)}
-        />
-      </Row>
+      <IconButton
+        variant="tertiary"
+        size="m"
+        icon="search"
+        tooltip={`${t.search.open} (${shortcut})`}
+        tooltipPosition="bottom"
+        aria-label={t.search.open}
+        aria-keyshortcuts="Meta+K Control+K"
+        onClick={() => setOpen(true)}
+      />
       <Kbar
         items={items}
         open={open}

@@ -90,7 +90,8 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
       }>
         <Column padding="4">{preferences}</Column>
       </Dropdown>
-      <Button size="m" href={localePath(lang, "/login") + "?next=" + encodeURIComponent(pathname)}>{t.auth.signIn}</Button>
+      <Button size="m" variant="tertiary" href={localePath(lang, "/login") + "?next=" + encodeURIComponent(pathname)}>{t.auth.signIn}</Button>
+      <Button size="m" href={localePath(lang, "/login") + "?mode=signup&next=" + encodeURIComponent(pathname)}>{t.auth.signUp}</Button>
     </Row>
   );
 

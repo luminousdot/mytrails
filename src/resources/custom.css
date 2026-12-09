@@ -27,10 +27,6 @@
   outline-offset: 2px;
 }
 
-.header-search-trigger {
-  border: 1px solid var(--neutral-border-medium) !important;
-}
-
 [data-role="dropdown-portal"] > [role="none"] {
   --surface-background: color-mix(in srgb, var(--neutral-background-medium) 80%, black);
   background-color: var(--surface-background);

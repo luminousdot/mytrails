@@ -15,6 +15,9 @@ import type { AidStation, Race, RaceDataset } from "./types";
 // database means changing this function, not the screens.
 /** `includeHidden` keeps races a moderator hid, for the screen that can restore them. */
 export async function getRaces({ includeHidden = false }: { includeHidden?: boolean } = {}): Promise<RaceDataset> {
+  // Cached so every page can prerender; organiser publishes and moderator hides update PUBLISHED_TAG.
+  "use cache";
+  cacheTag(PUBLISHED_TAG);
   const data = dataset as RaceDataset;
   const [published, tracks, hiddenIds] = await Promise.all([getPublished(), getTracks(), getHiddenRaceIds()]);
   const byId = new Map<string, Race>(data.races.map((r) => [r.id, r]));
@@ -136,6 +139,15 @@ export async function getHeroCourses(): Promise<HeroCourse[]> {
     }),
   );
   return courses.filter((c): c is HeroCourse => c !== null);
+}
+
+/** The next `n` races that haven't finished, for the home page strip. Cached so pages can prerender. */
+export async function getUpcomingRaces(n: number): Promise<Race[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PUBLISHED_TAG);
+  const { races } = await getRaces();
+  return races.filter((r) => daysUntil(r.date_end ?? r.date_start) >= 0).slice(0, n);
 }
 
 /** Races whose course we have as a route, so their pages open on the map. */

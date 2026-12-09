@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { Button, Column, Heading, Row, SmartLink } from "@once-ui-system/core";
 import { RaceCover } from "../../../../../components/RaceCover";
 import { ConfirmSubmit } from "../../../../../components/ConfirmSubmit";
@@ -13,7 +13,7 @@ import { pageLang } from "../../../../../i18n/server";
 import { requireSuperadmin } from "../../../../../lib/auth/session";
 import { getAuth } from "../../../../../lib/auth/server";
 import { listSubmissions } from "../../../../../lib/organizer";
-import { deletePublishedRace, getHiddenRaceIds, hideRace, unhideRace } from "../../../../../lib/organizer";
+import { deletePublishedRace, getHiddenRaceIds, hideRace, PUBLISHED_TAG, unhideRace } from "../../../../../lib/organizer";
 import { removeRaceRegistrations } from "../../../../../lib/registrations";
 import { getRaces } from "../../../../../lib/races";
 import { readDoc, writeDoc } from "../../../../../lib/store";
@@ -88,6 +88,7 @@ async function Directory({params}: Props) {
         } else {
           await hideRace(race.id);
         }
+        updateTag(PUBLISHED_TAG);
         revalidatePath(path);
         revalidatePath(localePath(lang, "/"));
       }
@@ -95,6 +96,7 @@ async function Directory({params}: Props) {
         "use server";
         await requireSuperadmin(lang, path);
         await unhideRace(race.id);
+        updateTag(PUBLISHED_TAG);
         revalidatePath(path);
         revalidatePath(localePath(lang, "/"));
       }
