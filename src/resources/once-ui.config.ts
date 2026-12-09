@@ -1,6 +1,11 @@
 import type { OnceUIDataStyleConfig, OnceUIStyleConfig, Opacity, StaticSpacingToken } from "@once-ui-system/core";
 
+// The mytrail.run look (adopted 9 Dec 2026 from the foo redesign): Once UI's
+// mint neutrals with aqua for the solids, links and accent, on chalk by day
+// and warm black by night. No red, orange or blue. Fonts are set in the
+// [lang] layout (Manrope). Component borders are removed in custom.css.
 export const style: OnceUIStyleConfig = {
+  // Keep "system" so the theme switch works; defaultTheme picks the first visit.
   theme: "system",
   defaultTheme: "dark",
   neutral: "mint",

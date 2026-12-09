@@ -57,8 +57,8 @@ async function Manage({ params, searchParams }: Props) {
         const course = courses.find(c=>c.id===entry.course_id);
         const label = course?.name || fill(text.km,{n:course?.km ?? ""});
         return {id:JSON.stringify([entry.user_id,entry.course_id]),search:[entry.name,entry.email,label].join(" "),cells:[
-          <Column><Text>{entry.name}</Text><Text onBackground="neutral-weak">{entry.email}</Text></Column>,label,
-          <CancelRegistration action={manageRegistration.bind(null,lang,slug,"cancel")}>
+          <Column key="runner"><Text>{entry.name}</Text><Text onBackground="neutral-weak">{entry.email}</Text></Column>,label,
+          <CancelRegistration key="cancel" action={manageRegistration.bind(null,lang,slug,"cancel")}>
             <input type="hidden" name="runner" value={entry.user_id}/><input type="hidden" name="course" value={entry.course_id}/>
           </CancelRegistration>
         ]};

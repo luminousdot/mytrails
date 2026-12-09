@@ -10,4 +10,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Local preview
 
-After changing My Trails, open the affected page in the in-app browser at http://127.0.0.1:3415 and leave it open for review.
+After changing mytrail.run, open the affected page in the in-app browser at http://127.0.0.1:3415 and leave it open for review.

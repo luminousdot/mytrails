@@ -21,8 +21,8 @@ import { I18nProvider } from "../../i18n/I18nProvider";
 import { app } from "../../resources/app";
 import { dataStyle, effects, style } from "../../resources/once-ui.config";
 
-// Once UI reads these four variables. Inter Tight sets the titles and the
-// "mytrail.run" wordmark; Geist for reading, Geist Mono for numbers.
+// Once UI reads these four variables. Manrope sets titles, reading text,
+// labels and the "mytrail.run" wordmark; Geist Mono only for code.
 // latin-ext carries č, ć, š, ž and đ for Serbian.
 const heading = Manrope({
   variable: "--font-heading",

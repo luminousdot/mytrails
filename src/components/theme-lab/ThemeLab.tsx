@@ -111,8 +111,9 @@ type Preset = {
 const PRESETS_KEY = "mytrails:theme-lab:presets";
 
 /**
- * Built in, always listed: black ink on chalk with one quiet accent each
- * (Vlada's picks, 4 Dec 2026). Greys are a warm stone, kept low in colour so
+ * Built in, always listed. "Mint & aqua" is the site's theme since 9 Dec 2026;
+ * the others are black ink on chalk with one quiet accent each (Vlada's picks,
+ * 4 Dec 2026). Greys are a warm stone, kept low in colour so
  * dark surfaces don't turn brown.
  */
 const CHALK = { light: "#F4F1EA", dark: "#141413" };
@@ -124,6 +125,7 @@ const quiet = (name: string, seed: string): Preset => ({
   page: CHALK,
 });
 const BUILT_IN: Preset[] = [
+  { name: "Mint & aqua", value: CURRENT, fonts: "live", page: CHALK },
   quiet("Olive", "#6F7046"),
   quiet("Sage", "#9BAA8E"),
   quiet("Sand", "#CDBF9F"),
