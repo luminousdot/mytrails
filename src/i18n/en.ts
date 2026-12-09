@@ -189,7 +189,7 @@ export const en = {
     longestDistance: "Longest distance",
     itraPoints: "ITRA points",
     website: "Race website",
-    register: "Register",
+    register: "Register here",
     partOfSeries: "Part of a race series",
     allSeriesRaces: "All {series} races",
     seriesOnSite: "Series on mountain-race.rs",
@@ -616,6 +616,7 @@ export const en = {
     points: "{n} ITRA pts",
   },
   raceHeader: {
+    logoAlt: "{name} logo",
     account: "Your account",
     claimButton: "Your race? Claim it",
     onlyYou: "Only you see this",

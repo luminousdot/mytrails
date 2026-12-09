@@ -186,7 +186,7 @@ export const sr: Dictionary = {
     longestDistance: "Najduža staza",
     itraPoints: "ITRA bodovi",
     website: "Sajt trke",
-    register: "Prijava",
+    register: "Registracija",
     partOfSeries: "Deo serije trka",
     allSeriesRaces: "Sve {series} trke",
     seriesOnSite: "Serija na mountain-race.rs",
@@ -613,6 +613,7 @@ export const sr: Dictionary = {
     points: "{n} ITRA b.",
   },
   raceHeader: {
+    logoAlt: "Logo trke {name}",
     account: "Tvoj nalog",
     claimButton: "Tvoja trka? Preuzmi",
     onlyYou: "Vidiš samo ti",
