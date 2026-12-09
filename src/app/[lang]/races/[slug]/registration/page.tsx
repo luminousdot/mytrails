@@ -62,6 +62,7 @@ async function Registration({ params, searchParams }: Props) {
       {race.registration.courses.map((course) => {
         const remaining = course.capacity == null ? null : Math.max(0, course.capacity - (snapshot.counts[course.id] ?? 0));
         const entered = own.some((entry) => entry.race_id === race.id && entry.course_id === course.id);
+        const enteredOther = !entered && own.some((entry) => entry.race_id === race.id);
         return (
           <Column key={course.id} background="surface" radius="l" padding="16" gap="12">
             <Heading as="h2" textVariant="heading-strong-s">{course.name || fill(text.km, { n: course.km ?? "" })}</Heading>
@@ -70,7 +71,8 @@ async function Registration({ params, searchParams }: Props) {
             ) : (
               <>
                 {remaining !== null && <Text>{remaining === 0 ? text.full : fill(text.places, { n: remaining })}</Text>}
-                {status === "open" && remaining !== 0 && session && emailOkay && (
+                {enteredOther && <Text onBackground="neutral-weak">{text.oneCourse}</Text>}
+                {status === "open" && remaining !== 0 && session && emailOkay && !enteredOther && (
                   <form action={submitRegistration.bind(null, lang, slug, course.id)}>
                     <Column gap="12">
                       <Input id={`name-${course.id}`} name="name" label={text.name} defaultValue={session.user.name}
