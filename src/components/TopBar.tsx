@@ -57,7 +57,7 @@ export function TopBar() {
         })}
       </Row>
       <Row gap="8" vertical="center" horizontal="end">
-        <HeaderSearch expanded />
+        <HeaderSearch />
         {session && <Dropdown placement="bottom-end" trigger={
           <IconButton data-border="rounded" variant="ghost" icon="bell" aria-label={t.nav.notifications}
             tooltip={t.nav.notifications} tooltipPosition="bottom" />

@@ -61,6 +61,15 @@ export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boole
   const params = useSearchParams();
   // Only our own paths, so a crafted link can't send people elsewhere after sign-in.
   const nextParam = params.get("next");
+  // Sign-up and sign-in are the same email-code flow; ?mode=signup only changes the words.
+  const signUp = params.get("mode") === "signup";
+  const switchHref = (mode?: string) => {
+    const q = new URLSearchParams(params.toString());
+    if (mode) q.set("mode", mode);
+    else q.delete("mode");
+    const qs = q.toString();
+    return localePath(lang, "/login") + (qs ? `?${qs}` : "");
+  };
   const next = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : localePath(lang, "/");
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
@@ -139,11 +148,11 @@ export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boole
             <Column horizontal="center" gap="12">
               <Logo icon={{ light: "/brand/mark-light.svg", dark: "/brand/mark-dark.svg" }} size="l" />
               <Heading as="h1" textVariant="heading-strong-xl" align="center" marginTop="8">
-                {step === "email" ? a.heading : step === "code" ? a.checkHeading : a.signedIn}
+                {step === "email" ? (signUp ? a.signUpHeading : a.heading) : step === "code" ? a.checkHeading : a.signedIn}
               </Heading>
               {step !== "done" && (
                 <Text textVariant="body-default-s" onBackground="neutral-weak" align="center" wrap="balance">
-                  {step === "email" ? a.lead : fill(a.checkLead, { email })}
+                  {step === "email" ? (signUp ? a.signUpLead : a.lead) : fill(a.checkLead, { email })}
                 </Text>
               )}
             </Column>
@@ -191,6 +200,15 @@ export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boole
                   </Button>
                 </Column>
               </form>
+            )}
+
+            {step === "email" && (
+              <Row fillWidth center gap="4" wrap>
+                <Text textVariant="label-default-s" onBackground="neutral-weak">
+                  {signUp ? a.haveAccount : a.noAccount}
+                </Text>
+                <SmartLink href={switchHref(signUp ? undefined : "signup")}>{signUp ? a.signIn : a.signUp}</SmartLink>
+              </Row>
             )}
 
             {step === "code" && (
