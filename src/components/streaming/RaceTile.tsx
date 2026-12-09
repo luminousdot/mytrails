@@ -55,7 +55,7 @@ export function RaceTile({ race, width = "20rem" }: { race: Race; width?: string
   return (
     <Column style={{ width, flexShrink: 0 }}>
       <SmartLink href={localePath(lang, `/races/${race.slug}`)} unstyled fillWidth>
-        <Column fillWidth gap="12" padding="8" radius="l-4" className="stream-card">
+        <Column fillWidth gap="12" padding="8" radius="l-4" className="stream-tile">
           <Column fillWidth radius="l" overflow="hidden" style={{ aspectRatio: "16 / 9" }}>
             <RaceCover race={race} />
           </Column>
