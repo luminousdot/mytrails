@@ -1,4 +1,5 @@
 import {Breadcrumbs, Button, Column, Grid, Heading, Icon, Media, Row, Text } from "@once-ui-system/core";
+import { placePhoto } from "../../../../lib/place-photos";
 import { BucketTag, ItraTag } from "../../../../components/RaceTags";
 import { Hint } from "../../../../components/Hint";
 import type { Metadata } from "next";
@@ -90,10 +91,10 @@ export default async function RacePage({ params }: { params: Params }) {
             </Row>
           </Row>
 
-          {/* Only a real photo earns the banner; without one, the "Where" map below shows the place. */}
-          {race.cover && (
+          {/* Only a good photo of the place earns the banner (the race's own visuals are too small for it); without one, the "Where" map below shows the place. */}
+          {placePhoto(race) && (
             <Column radius="l" border overflow="hidden" height="22rem" s={{ height: "14rem" }}>
-              <RaceCover race={race} />
+              <RaceCover race={race} big />
             </Column>
           )}
 

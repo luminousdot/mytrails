@@ -19,6 +19,7 @@ Brand name since 6 Dec 2026: **mytrail.run**, lowercase with the dot (renamed fr
 - `cd crawler && uv sync && uv run crawl4ai-setup` — first-time crawler setup
 - `cd crawler && uv run itra_crawl.py && uv run mountain_race.py --all && uv run merge.py && uv run gpx.py && uv run merge.py` — refresh all race data
 - Elevation profiles: drop a track at `public/gpx/<race slug>.gpx`, then `uv run gpx.py --local-only && uv run merge.py`
+- `node --env-file-if-exists=.env.local scripts/unsplash-photos.mjs` — pick an Unsplash photo per race town into `data/place-photos.json` (needs `UNSPLASH_ACCESS_KEY`)
 - `npm run lint` / `npx once-ui-validate-ai-code src/**/*.tsx` — checks
 
 ## Rules
@@ -27,5 +28,6 @@ Brand name since 6 Dec 2026: **mytrail.run**, lowercase with the dot (renamed fr
 - **Every UI string goes in `src/i18n/en.ts` and `sr.ts`**, never inline; every internal link goes through `localePath(lang, …)`. Race data (names, descriptions) is not translated.
 - Once UI components only; no Tailwind, no other UI kit. Read `node_modules/@once-ui-system/core/AGENTS.md` before writing UI.
 - **Brand** (since 9 Dec 2026, taken from the foo redesign): mountain mark from the Figma file "BetaBlok", page Logo (node 26:3950); marks live in `public/brand/`. Once UI theme in `src/resources/once-ui.config.ts`: mint neutrals, aqua brand and accent, chalk `#F4F1EA` / warm black `#141413` pages, dark by default. **Manrope** for titles, body and the wordmark (set in `src/app/[lang]/layout.tsx`). **No component borders**: separation comes from surface tone and spacing, and fields need a visible background and focus ring instead. **No red, orange or blue** anywhere, including distance colours, chart lines and notes (red only for real form errors). The mountain mark keeps olive `#6F7046` and sage `#9BAA8E`.
+- **Cover images** (since 9 Dec 2026): our map with the course first, then a high-quality Unsplash photo of the place, then our map with the mark. A race's official visuals (ITRA/website photo, logo) are low quality: only avatars and card covers, never heroes or full-width panels (`RaceCover big`).
 - Never use JetBrains Mono. Check every screen in light and dark.
 - `trail-os` is a reference for ideas only; don't copy its code.

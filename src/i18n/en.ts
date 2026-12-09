@@ -54,6 +54,7 @@ export const en = {
     paletteSand: "Sand",
   },
   common: {
+    photoCredit: "Photo: {name} on Unsplash",
     allRaces: "All races",
     km: "km",
     climb: "Climb",
