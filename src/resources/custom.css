@@ -261,3 +261,33 @@ a,
   --function-warning-600-30: var(--scheme-neutral-600-30);
   --function-warning-600-50: var(--scheme-neutral-600-50);
 }
+
+/* Test layout (/home-test): cards turn white on hover (row tiles are white
+   always), no borders. In dark
+   mode the text inside switches to the light theme's dark tones so it stays
+   readable on white. */
+.stream-card {
+  transition: background-color var(--transition-duration-micro-medium, 160ms) ease,
+    box-shadow var(--transition-duration-micro-medium, 160ms) ease;
+}
+.stream-tile,
+a:hover > .stream-card,
+a:focus-visible > .stream-card {
+  background-color: #fff;
+  box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.1);
+  --neutral-on-background-strong: lab(2.5% -2.28 -0.39);
+  --neutral-on-background-medium: lab(27.2% -5.83 -0.63);
+  --neutral-on-background-weak: lab(38.6% -5.95 -0.77);
+  --brand-on-background-strong: lab(2.7% -1.41 -1.44);
+  --brand-on-background-medium: lab(37.6% -23.25 -9.5);
+  --neutral-alpha-weak: color-mix(in srgb, lab(38.6% -5.95 -0.77) 15%, transparent);
+}
+/* Row tiles are white at rest; hover gives them the cards' lift. */
+.stream-tile {
+  box-shadow: none;
+  transition: box-shadow var(--transition-duration-micro-medium, 160ms) ease;
+}
+a:hover > .stream-tile,
+a:focus-visible > .stream-tile {
+  box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.1);
+}
