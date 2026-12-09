@@ -5,7 +5,7 @@ import path from "node:path";
 
 import dataset from "../../data/races.json";
 import { cacheLife, cacheTag } from "next/cache";
-import { getPublished, PUBLISHED_TAG } from "./organizer";
+import { getPublished, getHiddenRaceIds, PUBLISHED_TAG } from "./organizer";
 import { readDoc } from "./store";
 import { daysUntil } from "./race-utils";
 import type { AidStation, Race, RaceDataset } from "./types";
@@ -13,14 +13,16 @@ import type { AidStation, Race, RaceDataset } from "./types";
 // The one place the app reads race data: the crawled demo dataset with races
 // organisers published on top (theirs win, by race id). Swapping in a
 // database means changing this function, not the screens.
-export async function getRaces(): Promise<RaceDataset> {
+/** `includeHidden` keeps races a moderator hid, for the screen that can restore them. */
+export async function getRaces({ includeHidden = false }: { includeHidden?: boolean } = {}): Promise<RaceDataset> {
   const data = dataset as RaceDataset;
-  const [published, tracks] = await Promise.all([getPublished(), getTracks()]);
+  const [published, tracks, hiddenIds] = await Promise.all([getPublished(), getTracks(), getHiddenRaceIds()]);
   const byId = new Map<string, Race>(data.races.map((r) => [r.id, r]));
   for (const race of published) byId.set(race.id, race);
   return {
     ...data,
     races: [...byId.values()]
+      .filter((r) => includeHidden || !hiddenIds.has(r.id))
       .map((r) => (tracks.has(r.id) ? { ...r, track: tracks.get(r.id) } : r))
       .sort((a, b) => a.date_start.localeCompare(b.date_start)),
   };
@@ -111,6 +113,29 @@ export async function getHeroCourse(): Promise<{
     if (route && points) return { race, route, points };
   }
   return null;
+}
+
+export type HeroCourse = { race: Race; route: [number, number, number][]; points: [number, number][] };
+
+/**
+ * Every race whose course and profile we have, for the home hero's list and
+ * map: upcoming ones first (soonest first), then past ones (latest first).
+ */
+export async function getHeroCourses(): Promise<HeroCourse[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PUBLISHED_TAG);
+  const { races } = await getRaces();
+  const withProfile = races.filter((r) => r.profile);
+  const upcoming = withProfile.filter((r) => daysUntil(r.date_start) >= 0);
+  const past = withProfile.filter((r) => daysUntil(r.date_start) < 0).reverse();
+  const courses = await Promise.all(
+    [...upcoming, ...past].map(async (race) => {
+      const [route, points] = await Promise.all([getRoute(race.id), getProfile(race.id)]);
+      return route && points ? { race, route, points } : null;
+    }),
+  );
+  return courses.filter((c): c is HeroCourse => c !== null);
 }
 
 /** Races whose course we have as a route, so their pages open on the map. */

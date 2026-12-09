@@ -12,11 +12,21 @@ function GoogleIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/** Instagram logo glyph (official shape, monochrome). */
+function InstagramIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden {...props}>
+      <path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.334 3.608 1.308.975.975 1.246 2.242 1.308 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.334 2.633-1.308 3.608-.975.975-2.242 1.246-3.608 1.308-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.334-3.608-1.308-.975-.975-1.246-2.242-1.308-3.608C2.175 15.584 2.163 15.204 2.163 12s.012-3.584.07-4.85c.062-1.366.334-2.633 1.308-3.608.975-.975 2.242-1.246 3.608-1.308 1.266-.058 1.646-.07 4.85-.07zm0-2.163c-3.259 0-3.667.014-4.947.072-1.615.073-3.1.448-4.253 1.601C1.647 2.826 1.272 4.311 1.199 5.926 1.141 7.206 1.127 7.614 1.127 12c0 4.386.014 4.794.072 6.074.073 1.615.448 3.1 1.601 4.253 1.153 1.153 2.638 1.528 4.253 1.601C8.333 23.986 8.741 24 12 24s3.667-.014 4.947-.072c1.615-.073 3.1-.448 4.253-1.601 1.153-1.153 1.528-2.638 1.601-4.253.058-1.28.072-1.688.072-6.074 0-4.386-.014-4.794-.072-6.074-.073-1.615-.448-3.1-1.601-4.253C20.047 1.52 18.562 1.145 16.947 1.072 15.667 1.014 15.259 1 12 1zm0 5.838a5.162 5.162 0 1 0 0 10.324 5.162 5.162 0 0 0 0-10.324zm0 8.162a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm5.338-9.87a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z" />
+    </svg>
+  );
+}
+
 /** Icons Once UI doesn't ship, added to its set in Providers. */
-export const customIcons = { google: GoogleIcon };
+export const customIcons = { google: GoogleIcon, instagram: InstagramIcon };
 
 declare module "@once-ui-system/core" {
   interface IconLibraryOverrides {
     google: typeof GoogleIcon;
+    instagram: typeof InstagramIcon;
   }
 }

@@ -4,6 +4,9 @@ import { Button, Column, Heading, Icon, IconButton, Row, SmartLink, Tag, Text, u
 import { LineChart } from "@once-ui-system/core/data";
 import { Map as TrailMap, MapMarker, MapMarkers, MapPin, MapRoute } from "@once-ui-system/core/map";
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { RaceFaq } from "./RaceDetailsBlocks";
+import { RegistrationCTA } from "./RegistrationCTA";
+import { RaceLogoCover } from "./RaceLogoCover";
 import { fill, localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import {
@@ -23,7 +26,7 @@ import { FuelPlan } from "./FuelPlan";
 import { BucketTag, ItraTag } from "./RaceTags";
 import { ReportError } from "./ReportError";
 import { StartsIn } from "./StartsIn";
-import { RaceSheet, SHEET_PEEK } from "./RaceSheet";
+import { RaceSheet, SHEET_PEEK, type SheetSnap } from "./RaceSheet";
 import { showFullMap } from "../lib/full-map";
 import { ISLAND_HEIGHT, PANEL_WIDTH, PageCompleteness, RaceMapHeader, SaveShare } from "./RaceMapHeader";
 
@@ -31,7 +34,7 @@ import { ISLAND_HEIGHT, PANEL_WIDTH, PageCompleteness, RaceMapHeader, SaveShare 
 // The map takes the whole screen; the header floats over it as islands.
 const FULL_HEIGHT = "100dvh";
 // Phones: what the top bar and the tab bar's space leave.
-const PHONE_HEIGHT = "calc(100dvh - 149px)";
+const PHONE_HEIGHT = "calc(100dvh - 114px - env(safe-area-inset-bottom))";
 // Panels start under the header islands: 16px gap, the island, 12px gap.
 const PANEL_TOP = `calc(${ISLAND_HEIGHT} + 1.75rem)`;
 
@@ -65,6 +68,10 @@ export function RaceMapLayout({
     0,
     race.distances.findIndex((d) => d.name && d.name === race.profile?.distance_name),
   );
+  const openFuel = typeof window !== "undefined" && window.location.hash === "#fuel-plan";
+  const [sheetSnap, setSheetSnap] = useState<SheetSnap>(openFuel ? "full" : "peek");
+  const [sheetTab, setSheetTab] = useState(openFuel ? "fuel" : "course");
+  const [sheetScrollKey, setSheetScrollKey] = useState(0);
   const [selected, setSelected] = useState(trackIndex);
   const [profileOpen, setProfileOpen] = useState(true);
   const [hoverKm, setHoverKm] = useState<number | null>(null);
@@ -117,10 +124,10 @@ export function RaceMapLayout({
   // Steep stretches answer the pointer: hover shows a tip, a click pins the stretch on the profile.
   const [hoverSection, setHoverSection] = useState<{ id: number; x: number; y: number } | null>(null);
   const [pinnedSection, setPinnedSection] = useState<number | null>(null);
-  const live = useRef({ sections, route });
+  const live = useRef({ sections, route, pinnedSection });
   useEffect(() => {
-    live.current = { sections, route };
-  }, [sections, route]);
+    live.current = { sections, route, pinnedSection };
+  }, [sections, route, pinnedSection]);
   const sectionShown = sections.find((sec) => sec.id === (hoverSection?.id ?? pinnedSection));
   const pinned = sections.find((sec) => sec.id === pinnedSection);
   const bindSections = (map: MapLibreMap) => {
@@ -133,7 +140,14 @@ export function RaceMapLayout({
     map.on("mouseout", () => setHoverSection(null));
     map.on("click", (e) => {
       const sec = hit(e.point);
-      setPinnedSection((current) => (sec ? (current === sec.id ? null : sec.id) : null));
+      const next = sec ? (live.current.pinnedSection === sec.id ? null : sec.id) : null;
+      setPinnedSection(next);
+      if (next != null) {
+        setOpenClimb(null);
+        setSheetTab("course");
+        setSheetSnap((s) => (s === "peek" ? "half" : s));
+        setSheetScrollKey((k) => k + 1);
+      }
     });
   };
 
@@ -204,9 +218,9 @@ export function RaceMapLayout({
                   cursor="interactive"
                   style={{ textAlign: "left", font: "inherit", color: "inherit" }}
                 >
-                  <Column gap="2">
+                  <Column gap="2" flex={1} minWidth="0">
                     <Text textVariant={active ? "label-strong-m" : "label-default-m"}>{d.name ?? formatKm(d.distance_km, lang)}</Text>
-                    <Text textVariant="body-default-s" onBackground="neutral-weak">
+                    <Text textVariant="body-default-s" onBackground="neutral-weak" wrap="pretty">
                       {formatKm(d.distance_km, lang)} · {formatGain(d.elevation_gain_m, lang)}
                       {d.time_limit_hours ? ` · ${fill(r.cutoff, { n: formatNumber(d.time_limit_hours, lang, 1) })}` : ""}
                     </Text>
@@ -265,21 +279,21 @@ export function RaceMapLayout({
         );
   // Everything that leads off the page, as one quiet list: the course and the race stay in front.
   const actionsBlock = (
-    <Column padding="12" gap="2" horizontal="start">
+    <Column padding="12" gap="4" horizontal="start">
       {race.website && (
-        <Button variant="tertiary" size="s" prefixIcon="world" suffixIcon="arrowUpRight" href={race.website}>
+        <Button variant="tertiary" size="m" prefixIcon="world" suffixIcon="arrowUpRight" href={race.website}>
           {r.website}
         </Button>
       )}
       {race.itra_url && (
-        <Button variant="tertiary" size="s" prefixIcon="medal" suffixIcon="arrowUpRight" href={race.itra_url}>
+        <Button variant="tertiary" size="m" prefixIcon="medal" suffixIcon="arrowUpRight" href={race.itra_url}>
           ITRA
         </Button>
       )}
-      <Button variant="tertiary" size="s" prefixIcon="mapPin" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
+      <Button variant="tertiary" size="m" prefixIcon="mapPin" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
         {r.directions}
       </Button>
-      <Button variant="tertiary" size="s" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
+      <Button variant="tertiary" size="m" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
         {r.addToCalendar}
       </Button>
       <ReportError slug={race.slug} raceName={race.name} />
@@ -339,6 +353,7 @@ export function RaceMapLayout({
   // The race at a glance: in the left panel on wide screens, above the map on phones.
   const summary = (
     <Column gap="16" padding="20" borderBottom>
+      <RaceLogoCover race={race} />
       <Column gap="8">
         <Heading as="h1" textVariant="display-strong-s" wrap="balance">
           {race.name}
@@ -354,6 +369,7 @@ export function RaceMapLayout({
         </Row>
         <SaveShare race={race} />
       </Row>
+      <RegistrationCTA race={race} compact />
       <Suspense>
         <PageCompleteness race={race} sampleAid={sampleAid} />
       </Suspense>
@@ -362,7 +378,7 @@ export function RaceMapLayout({
 
   return (
     // Phones: the map fills the screen between the top bar and the tab bar, under the pull-up sheet.
-    <Column fillWidth position="relative" height={FULL_HEIGHT} s={{ height: PHONE_HEIGHT }}>
+    <Column as="main" id="main" fillWidth position="relative" overflow="hidden" height={FULL_HEIGHT} s={{ height: PHONE_HEIGHT }}>
       {/* Wide screens: the header floats over the map, lined up with the panels. Phones keep the bar. */}
       <Row hide={false} s={{ hide: true }}>
         <Suspense>
@@ -399,7 +415,7 @@ export function RaceMapLayout({
           {hasTrack && <MapRoute path={path} tone="neutral" width={5} />}
           {hasTrack &&
             sections.map((sec, i) => (
-              <MapRoute key={`${sec.kind}-${i}`} path={sec.path} tone={sec.kind === "steep" ? "danger" : "brand"} width={5} />
+              <MapRoute key={`${sec.kind}-${i}`} path={sec.path} tone={sec.kind === "steep" ? "brand" : "warning"} width={5} />
             ))}
           {hasTrack && sectionShown && !climbShown && (
             <MapRoute key={`section-${sectionShown.id}`} path={sectionShown.path} tone="accent" width={9} />
@@ -589,8 +605,8 @@ export function RaceMapLayout({
                   />
                 </Row>
               )}
-              <Legend solid="brand-strong" label={t.raceMap.legendClimb} />
-              <Legend solid="danger-strong" label={t.raceMap.legendSteep} />
+              <Legend solid="warning-strong" label={t.raceMap.legendClimb} />
+              <Legend solid="brand-strong" label={t.raceMap.legendSteep} />
             </Row>
             <IconButton
               size="s"
@@ -610,6 +626,11 @@ export function RaceMapLayout({
 
       {phone && (
         <RaceSheet
+          tab={sheetTab}
+          onTabChange={setSheetTab}
+          snap={sheetSnap}
+          onSnapChange={setSheetSnap}
+          scrollKey={sheetScrollKey}
           header={
             <Column paddingX="16" paddingBottom="12" gap="4">
               <Heading as="h1" textVariant="heading-strong-l" wrap="balance">
@@ -640,10 +661,25 @@ export function RaceMapLayout({
                           <Stat label="km" value={formatNumber(hoverKm, lang, 1)} />
                         )}
                       </Row>
-                      <Row paddingX="8" gap="12">
-                        <Legend solid="brand-strong" label={t.raceMap.legendClimb} />
-                        <Legend solid="danger-strong" label={t.raceMap.legendSteep} />
+                      <Row paddingX="8" gap="12" vertical="center" wrap>
+                        <Legend solid="warning-strong" label={t.raceMap.legendClimb} />
+                        <Legend solid="brand-strong" label={t.raceMap.legendSteep} />
                       </Row>
+                      {pinned && (
+                        <Row paddingX="8">
+                          <Row gap="4" vertical="center" paddingLeft="8" paddingRight="4" radius="full" background="accent-alpha-weak">
+                            <SectionSummary section={pinned} />
+                            <IconButton
+                              size="s"
+                              variant="ghost"
+                              icon="close"
+                              tooltip={t.raceMap.sectionClear}
+                              aria-label={t.raceMap.sectionClear}
+                              onClick={() => setPinnedSection(null)}
+                            />
+                          </Row>
+                        </Row>
+                      )}
                       {profileChart}
                     </Column>
                   )}
@@ -668,15 +704,12 @@ export function RaceMapLayout({
                       <StartsIn date={race.date_start} size="s" />
                       {race.itra_points ? <ItraTag points={race.itra_points} /> : null}
                     </Row>
-                    {race.registration_url && (
-                      <Button size="s" suffixIcon="arrowUpRight" href={race.registration_url} fillWidth>
-                        {r.register}
-                      </Button>
-                    )}
+                    <RegistrationCTA race={race} compact />
                   </Column>
                   {seriesBlock}
                   {descriptionBlock}
                   {actionsBlock}
+                  <Column padding="16"><RaceFaq /></Column>
                   {sameMonthBlock && <Column paddingX="16" paddingBottom="16">{sameMonthBlock}</Column>}
                   <Suspense>
                     <Column paddingX="16" paddingBottom="16">
@@ -698,11 +731,12 @@ export function RaceMapLayout({
         {seriesBlock}
         {descriptionBlock}
         {actionsBlock}
+        <Column padding="16"><RaceFaq /></Column>
       </Panel>
 
       {/* Right: planning. */}
       <Panel side="right" bare>
-        <Column gap="16">
+        <Column id={phone ? undefined : "fuel-plan"} gap="16">
           {!phone && <FuelPlan race={race} titleVariant="heading-strong-s" distanceIndex={selected} />}
           {sameMonthBlock}
         </Column>
@@ -772,7 +806,7 @@ function plotArea(box: HTMLElement): DOMRect | null {
 /** The steep stretch nearest the pointer, within a few pixels of the line. */
 export function sectionUnder(map: MapLibreMap, point: { x: number; y: number }, sections: Section[], route: RoutePoint[] | null) {
   if (!route) return null;
-  const REACH = 8;
+  const REACH = 14;
   let best: { sec: Section; d: number } | null = null;
   for (const sec of sections) {
     let prev = map.project([route[sec.fromIndex][0], route[sec.fromIndex][1]]);
@@ -798,7 +832,7 @@ export function SectionSummary({ section }: { section: Section }) {
   const { lang, t } = useI18n();
   return (
     <Row gap="8" vertical="center">
-      <Row width="12" height="4" radius="full" solid={section.kind === "steep" ? "danger-strong" : "brand-strong"} />
+      <Row width="12" height="4" radius="full" solid={section.kind === "steep" ? "brand-strong" : "warning-strong"} />
       <Text textVariant="label-strong-xs" onBackground="neutral-strong" data-tabular>
         {fill(t.raceMap.section, {
           kind: section.kind === "steep" ? t.raceMap.sectionSteep : t.raceMap.sectionClimb,
@@ -811,7 +845,7 @@ export function SectionSummary({ section }: { section: Section }) {
   );
 }
 
-export function Legend({ solid, label }: { solid: "brand-strong" | "danger-strong"; label: string }) {
+export function Legend({ solid, label }: { solid: "brand-strong" | "warning-strong"; label: string }) {
   return (
     <Row gap="4" vertical="center">
       <Row width="12" height="4" radius="full" solid={solid} />
@@ -859,17 +893,27 @@ function Profile({
     const el = bandRef.current;
     const box = ref.current;
     if (!el || !box) return;
-    const area = plotArea(box);
-    if (!band || !area) {
-      el.style.display = "none";
-      return;
-    }
-    const outer = box.getBoundingClientRect();
-    el.style.display = "block";
-    el.style.left = `${area.left - outer.left + band.from * area.width}px`;
-    el.style.width = `${(band.to - band.from) * area.width}px`;
-    el.style.top = `${area.top - outer.top}px`;
-    el.style.height = `${area.height}px`;
+    const place = () => {
+      const area = plotArea(box);
+      if (!band || !area) {
+        el.style.display = "none";
+        return;
+      }
+      const outer = box.getBoundingClientRect();
+      el.style.display = "block";
+      el.style.left = `${area.left - outer.left + band.from * area.width}px`;
+      el.style.width = `${(band.to - band.from) * area.width}px`;
+      el.style.top = `${area.top - outer.top}px`;
+      el.style.height = `${area.height}px`;
+    };
+    place();
+    const frame = requestAnimationFrame(place);
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(place);
+    observer?.observe(box);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
   }, [band]);
 
   const track = (clientX: number) => {

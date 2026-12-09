@@ -1,45 +1,52 @@
 import type { OnceUIDataStyleConfig, OnceUIStyleConfig, Opacity, StaticSpacingToken } from "@once-ui-system/core";
 
-// The mytrail.run palette (4 Dec 2026, picked in the theme lab): black ink on
-// chalk paper, sand for the solids, links and the one accent, and greys warmed
-// by sand. No blue, red or orange anywhere.
+// The mytrail.run look (adopted 9 Dec 2026 from the foo redesign): Once UI's
+// mint neutrals with aqua for the solids, links and accent, on chalk by day
+// and warm black by night. No red, orange or blue. Fonts are set in the
+// [lang] layout (Manrope). Component borders are removed in custom.css.
 export const style: OnceUIStyleConfig = {
-  // Keep "system" so the theme switch works; defaultTheme picks the first visit:
-  // dark by default (4 Dec 2026), until the visitor picks another.
+  // Keep "system" so the theme switch works; defaultTheme picks the first visit.
   theme: "system",
   defaultTheme: "dark",
-  neutral: "custom",
-  // Warm stone (sand with less colour), so greys lean warm without turning brown at night.
-  neutralSeed: "#9D9B95",
-  brand: "custom",
-  brandSeed: "#CDBF9F",
-  accent: "custom",
-  accentSeed: "#CDBF9F",
-  // Chalk by day, warm black by night.
+  neutral: "mint",
+  brand: "aqua",
+  accent: "aqua",
   pageBackground: { light: "#F4F1EA", dark: "#141413" },
   solid: "color",
-  solidStyle: "flat",
+  solidStyle: "glow",
   border: "conservative",
   surface: "translucent",
   transition: "all",
   scaling: "110",
-  density: "spacious",
+  density: "normal",
+  // The sand palette's seeds (4 Dec 2026), always loaded so the palette
+  // switch in the account menu can flip to it without a flash. They only
+  // apply while brand/accent/neutral are "custom" (see `palettes` below).
+  brandSeed: "#CDBF9F",
+  accentSeed: "#CDBF9F",
+  neutralSeed: "#9D9B95",
 };
+
+/**
+ * The colour palettes a visitor can pick in the account menu (9 Dec 2026, so
+ * Vlada can compare). "aqua" is the site's own; "sand" is the 4 Dec palette:
+ * warm stone greys with sand solids, flat buttons and spacious controls.
+ * Once UI stores the choice with the rest of the style, in localStorage.
+ */
+export const palettes = {
+  aqua: { brand: "aqua", accent: "aqua", neutral: "mint", solidStyle: "glow", density: "normal" },
+  sand: { brand: "custom", accent: "custom", neutral: "custom", solidStyle: "flat", density: "spacious" },
+} as const satisfies Record<string, Partial<OnceUIStyleConfig>>;
+export type Palette = keyof typeof palettes;
 
 export const dataStyle: OnceUIDataStyleConfig = {
   variant: "gradient",
-  mode: "divergent",
+  mode: "categorical",
   height: 24,
   axis: { stroke: "var(--neutral-alpha-weak)" },
   tick: { fill: "var(--neutral-on-background-weak)", fontSize: 11, line: false },
 };
 
-/**
- * The page background: Once UI's Background layers (gradient, dots, grid,
- * lines) behind every page, with an optional mask that fades them out. Try
- * them in the theme lab (/theme) and paste its export here. Now: a soft sand
- * glow from the top of the page.
- */
 type Pct = `${number}%`;
 
 export type PageEffects = {
@@ -68,7 +75,7 @@ export type PageEffects = {
 };
 
 export const effects: PageEffects = {
-  mask: { display: false, cursor: false, x: "50%", y: "0%", radius: "100svh" },
+  mask: { display: true, cursor: false, x: "50%", y: "44%", radius: "100svh" },
   gradient: {
     display: true,
     opacity: 100,
@@ -80,7 +87,7 @@ export const effects: PageEffects = {
     colorStart: "brand-alpha-medium",
     colorEnd: "static-transparent",
   },
-  dots: { display: false, opacity: 40, color: "brand-alpha-strong", size: "24" },
+  dots: { display: true, opacity: 50, color: "brand-alpha-strong", size: "32" },
   grid: { display: false, opacity: 100, color: "neutral-alpha-weak", width: "32px", height: "32px" },
   lines: { display: false, opacity: 100, color: "neutral-alpha-weak", size: "16", thickness: 1, angle: 45 },
 };

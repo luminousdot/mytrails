@@ -1,5 +1,7 @@
 import { Column } from "@once-ui-system/core";
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { MyRegistrations } from "../../../components/MyRegistrations";
 import { MyRaces } from "../../../components/MyRaces";
 import { PageIntro } from "../../../components/organizer/PageIntro";
 import { TopBar } from "../../../components/TopBar";
@@ -27,6 +29,7 @@ export default async function MyRacesPage({ params }: Props) {
             title={t.myRaces.title}
             lead={t.myRaces.lead}
           />
+          <Suspense><MyRegistrations races={races} lang={lang} /></Suspense>
           <MyRaces races={races} />
         </Column>
       </Column>

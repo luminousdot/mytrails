@@ -1,7 +1,10 @@
 "use client";
 
 import {
+  Accordion,
   Button,
+  Checkbox,
+  ProgressBar,
   Column,
   DateInput,
   Feedback,
@@ -25,6 +28,8 @@ import { fill, intlLocale, localePath, type Dictionary } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
 import { countryName } from "../../lib/race-utils";
 import { submitRace } from "../../server/organizer-actions";
+import { authClient } from "../../lib/auth/client";
+import type { RegistrationMode } from "../../lib/registration-config";
 import { Hint } from "../Hint";
 import {
   emptyDistance,
@@ -54,6 +59,13 @@ const COUNTRIES = [
 ];
 const MAX_PHOTOS = 6;
 
+function errorStep(key: string) {
+  if (key.startsWith("distances")) return 1;
+  if (key.startsWith("registration") || ["website", "photos"].includes(key)) return 2;
+  if (key.startsWith("organizer.") || key === "claim_note") return 3;
+  return 0;
+}
+
 type Props =
   | { mode: "new"; initial: RaceDraft }
   | {
@@ -70,7 +82,7 @@ const str = (v: number | null) => (v == null ? "" : String(v));
 export function RaceForm(props: Props) {
   const { lang, t } = useI18n();
   const router = useRouter();
-  const [race, setRace] = useState<RaceDraft>(props.initial);
+  const [race, setRace] = useState<RaceDraft>(() => props.mode === "new" ? { ...props.initial, registration_mode: "unannounced" } : props.initial);
   const [organizer, setOrganizer] = useState<OrganizerContact>({
     name: "",
     email: "",
@@ -82,6 +94,13 @@ export function RaceForm(props: Props) {
   const [attempted, setAttempted] = useState(false);
   const [serverErrors, setServerErrors] = useState<DraftErrors>({});
   const [message, setMessage] = useState<string | null>(null);
+  const guided = props.mode === "new";
+  const { data: session, isPending: authPending } = authClient.useSession();
+  const method = race.registration_mode ?? "unannounced";
+  const registration = race.registration ?? { opens: "", closes: "" };
+  const [step, setStep] = useState(0);
+  const [reached, setReached] = useState(0);
+  const [checkedThrough, setCheckedThrough] = useState(-1);
   const [pending, setPending] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
   const showMessage = (m: string) => {
@@ -95,7 +114,9 @@ export function RaceForm(props: Props) {
     () => validate(race, organizer, props.mode, claimNote),
     [race, organizer, props.mode, claimNote],
   );
-  const errors: DraftErrors = attempted ? { ...serverErrors, ...live } : {};
+  const errors: DraftErrors = guided
+    ? { ...serverErrors, ...Object.fromEntries(Object.entries(live).filter(([key]) => errorStep(key) <= checkedThrough)) }
+    : attempted ? { ...serverErrors, ...live } : {};
   const err = (key: string) => (errors[key] ? t.errors[errors[key]!] : undefined);
 
   const set = (patch: Partial<RaceDraft>) =>
@@ -106,11 +127,60 @@ export function RaceForm(props: Props) {
       distances: r.distances.map((d, j) => (j === i ? { ...d, ...patch } : d)),
     }));
 
+  const steps = t.raceOnboarding;
+  const completed = [0, 1, 2, 3].filter(
+    (index) => (index < reached || index <= checkedThrough) && !Object.keys({ ...serverErrors, ...live }).some((key) => errorStep(key) === index),
+  );
+  const goTo = (index: number) => {
+    setMessage(null);
+    setStep(index);
+    requestAnimationFrame(() => document.getElementById(`race-step-${index}`)?.focus());
+  };
+
+  function advance() {
+    setCheckedThrough((previous) => Math.max(previous, step));
+    if (Object.keys(live).some((key) => errorStep(key) === step)) {
+      showMessage(t.form.fixFields);
+      return;
+    }
+    setReached((previous) => Math.max(previous, step + 1));
+    goTo(step + 1);
+  }
+
+  function renderStep(index: number, title: string, content: React.ReactNode) {
+    if (!guided) return content;
+    const open = step === index;
+    return (
+      <Column as="li" background="surface" radius="l" padding="12" gap="12">
+        <Button id={`race-step-${index}`} type="button" variant="tertiary" fillWidth horizontal="start"
+          prefixIcon={completed.includes(index) ? "checkCircle" : "chevronRight"}
+          aria-expanded={open} aria-controls={`race-panel-${index}`} aria-current={open ? "step" : undefined}
+          disabled={pending || index > reached} onClick={() => goTo(index)}>
+          {index + 1}. {title}
+        </Button>
+        <Column id={`race-panel-${index}`} hide={!open} gap="16">
+          {content}
+          {index < 3 && (
+            <Row horizontal="end">
+              <Button type="button" onClick={advance}>{steps.continue}</Button>
+            </Row>
+          )}
+        </Column>
+      </Column>
+    );
+  }
+
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (guided && step < 3) {
+      advance();
+      return;
+    }
     setAttempted(true);
+    if (guided) setCheckedThrough(3);
     setMessage(null);
     if (Object.keys(live).length) {
+      if (guided) setStep(Math.min(...Object.keys(live).map(errorStep)));
       showMessage(t.form.fixFields);
       return;
     }
@@ -135,6 +205,7 @@ export function RaceForm(props: Props) {
         return;
       }
       setServerErrors(result.errors);
+      if (guided && Object.keys(result.errors).length) setStep(Math.min(...Object.keys(result.errors).map(errorStep)));
       setMessage(
         result.message ? t.errors[result.message] : t.form.fixFields,
       );
@@ -152,12 +223,22 @@ export function RaceForm(props: Props) {
         <div ref={topRef} style={{ scrollMarginTop: "6rem" }} />
       {message && <Feedback tone="danger" title={message} />}
 
+        {guided && (
+          <Column gap="8">
+            <Text role="status" textVariant="body-default-s">{fill(steps.progress, { n: completed.length })}</Text>
+            <ProgressBar aria-label={steps.progressLabel} value={completed.length} max={4} size="s" />
+          </Column>
+        )}
+        <Column as={guided ? "ol" : "div"} gap="16">
+          {renderStep(0, steps.basics, (
         <Section
           title={t.form.raceTitle}
           description={t.form.raceText}
         >
           <Form columns={{ xl: 2, s: 1 }}>
             <Input
+              className="interactive-field"
+              focusRing
               id="race-name"
               label={t.form.name}
               value={race.name}
@@ -182,6 +263,8 @@ export function RaceForm(props: Props) {
               clearable
             />
             <Select
+              className="interactive-field"
+              focusRing
               id="race-country"
               label={t.form.country}
               searchable
@@ -190,6 +273,8 @@ export function RaceForm(props: Props) {
               options={COUNTRIES.map((c) => ({ value: c, label: countryName(c, lang) }))}
             />
             <Input
+              className="interactive-field"
+              focusRing
               id="race-city"
               label={t.form.city}
               value={race.city}
@@ -197,7 +282,10 @@ export function RaceForm(props: Props) {
               errorMessage={err("city")}
               error={!!err("city")}
             />
+            {!guided && <>
             <Input
+              className="interactive-field"
+              focusRing
               id="race-website"
               label={t.form.website}
               value={race.website}
@@ -206,6 +294,8 @@ export function RaceForm(props: Props) {
               error={!!err("website")}
             />
             <Input
+              className="interactive-field"
+              focusRing
               id="race-registration"
               label={t.form.registration}
               value={race.registration_url}
@@ -214,6 +304,8 @@ export function RaceForm(props: Props) {
               error={!!err("registration_url")}
             />
             <Textarea
+              className="interactive-field"
+              focusRing
               id="race-description"
               label={t.form.description}
               lines={4}
@@ -221,6 +313,7 @@ export function RaceForm(props: Props) {
               onValueChange={(v) => set({ description: v })}
               span={2}
             />
+            </>}
           </Form>
           <StartPicker
             position={race.position}
@@ -228,6 +321,8 @@ export function RaceForm(props: Props) {
           />
         </Section>
 
+          ))}
+          {renderStep(1, t.form.distancesTitle, (
         <Section
           title={t.form.distancesTitle}
           description={t.form.distancesText}
@@ -288,6 +383,87 @@ export function RaceForm(props: Props) {
           </Row>
         </Section>
 
+          ))}
+          {renderStep(2, steps.page, (
+          <>
+            {guided && <Form columns={{ xl: 2, s: 1 }}>
+            <Input
+              className="interactive-field"
+              focusRing
+              id="race-website"
+              label={t.form.website}
+              value={race.website}
+              onValueChange={(v) => set({ website: v })}
+              errorMessage={err("website")}
+              error={!!err("website")}
+            />
+            <Textarea
+              className="interactive-field"
+              focusRing
+              id="race-description"
+              label={t.form.description}
+              lines={4}
+              value={race.description}
+              onValueChange={(v) => set({ description: v })}
+              span={2}
+            />
+            </Form>}
+        {guided && (
+          <Section title={t.registration.method}>
+            <Select id="race-registration-method" className="interactive-field" focusRing
+              label={t.registration.method} value={method}
+              onValueChange={(value) => set({ registration_mode: value as RegistrationMode })}
+              options={[
+                { value: "unannounced", label: t.registration.unannounced },
+                { value: "external", label: t.registration.external },
+                { value: "mytrails", label: t.registration.hosted },
+              ]} />
+            {method === "external" && (
+            <Input
+              className="interactive-field"
+              focusRing
+              id="race-registration"
+              label={t.form.registration}
+              value={race.registration_url}
+              onValueChange={(v) => set({ registration_url: v })}
+              errorMessage={err("registration_url")}
+              error={!!err("registration_url")}
+            />
+            )}
+            {method === "mytrails" && (
+              <Column gap="12">
+                <Heading as="h3" textVariant="heading-strong-s">{t.registration.setup}</Heading>
+                {!session && !authPending && (
+                  <Button variant="secondary" href={localePath(lang, "/login")} target="_blank" suffixIcon="arrowUpRight">
+                    {t.registration.signin}
+                  </Button>
+                )}
+                {err("registration") && <Feedback tone="danger" title={err("registration")!} />}
+                <Form columns={{ xl: 2, s: 1 }}>
+                  <DateField id="registration-opens" label={t.registration.opens} value={registration.opens}
+                    onChange={(opens) => set({ registration: { ...registration, opens } })} />
+                  <DateField id="registration-closes" label={t.registration.closes} value={registration.closes}
+                    onChange={(closes) => set({ registration: { ...registration, closes } })} />
+                </Form>
+                <Text textVariant="body-default-s" onBackground="neutral-weak">{t.registration.datesHint}</Text>
+                {race.distances.map((distance, index) => (
+                  <Column key={index} gap="8" padding="12" background="neutral-alpha-weak" radius="m">
+                    <Text textVariant="label-strong-m">{distance.name || fill(t.form.distanceN, { n: index + 1 })}</Text>
+                    <Checkbox id={`registration-enabled-${index}`} label={t.registration.enabled}
+                      checked={distance.registration_enabled !== false}
+                      onCheckedChange={(enabled) => setDistance(index, { registration_enabled: enabled })} />
+                    {distance.registration_enabled !== false && (
+                      <Input id={`registration-capacity-${index}`} className="interactive-field" focusRing type="number"
+                        min={1} max={100000} label={t.registration.capacity} value={str(distance.registration_capacity ?? null)}
+                        error={!!err(`registration.capacity.${index}`)} errorMessage={err(`registration.capacity.${index}`)}
+                        onValueChange={(value) => setDistance(index, { registration_capacity: num(value) })} />
+                    )}
+                  </Column>
+                ))}
+              </Column>
+            )}
+          </Section>
+        )}
         <Section
           title={t.form.photosTitle}
           description={fill(t.form.photosText, { n: MAX_PHOTOS })}
@@ -344,6 +520,7 @@ export function RaceForm(props: Props) {
             )}
           </Row>
         </Section>
+          </>          ))}
 
         {props.mode === "claim" && (
           <Section
@@ -351,6 +528,8 @@ export function RaceForm(props: Props) {
             description={fill(t.form.proofText, { name: props.claim.name })}
           >
             <Textarea
+              className="interactive-field"
+              focusRing
               id="claim-note"
               label={t.form.proofLabel}
               description={t.form.proofHelp}
@@ -363,12 +542,16 @@ export function RaceForm(props: Props) {
           </Section>
         )}
 
+        {renderStep(3, steps.review, (
+        <>
         <Section
           title={t.form.youTitle}
           description={t.form.youText}
         >
           <Form columns={{ xl: 2, s: 1 }}>
             <Input
+              className="interactive-field"
+              focusRing
               id="organizer-name"
               label={t.form.yourName}
               value={organizer.name}
@@ -377,6 +560,8 @@ export function RaceForm(props: Props) {
               error={!!err("organizer.name")}
             />
             <Input
+              className="interactive-field"
+              focusRing
               id="organizer-email"
               type="email"
               label={t.form.email}
@@ -410,6 +595,24 @@ export function RaceForm(props: Props) {
           </Column>
         </Section>
 
+        {guided && (
+          <Column gap="8" paddingX="12">
+            {[
+              [steps.basics, [race.name, race.date_start, race.date_end, race.city, countryName(race.country, lang)].filter(Boolean).join(" · ")],
+              [t.form.distancesTitle, race.distances.map((distance) => [distance.name, distance.distance_km != null && `${distance.distance_km} km`].filter(Boolean).join(" · ")).join(", ")],
+              [steps.page, [method === "mytrails" ? t.registration.hosted : race.registration_url || race.website, fill(steps.photosCount, { n: photos.length })].filter(Boolean).join(" · ")],
+            ].map(([title, summary], index) => (
+              <Row key={title} gap="8" vertical="center" horizontal="between">
+                <Column minWidth="0">
+                  <Text textVariant="label-strong-s">{title}</Text>
+                  <Text textVariant="body-default-s" onBackground="neutral-weak" style={{ overflowWrap: "anywhere" }}>{summary}</Text>
+                </Column>
+                <Button type="button" size="s" variant="tertiary" disabled={pending}
+                  aria-label={`${steps.edit} ${title}`} onClick={() => goTo(index)}>{steps.edit}</Button>
+              </Row>
+            ))}
+          </Column>
+        )}
         <Row
           gap="12"
           vertical="center"
@@ -425,6 +628,9 @@ export function RaceForm(props: Props) {
               ? t.form.sendClaim : t.form.sendRace}
           </Button>
         </Row>
+        </>
+        ))}
+        </Column>
       </Column>
     </form>
   );
@@ -459,10 +665,14 @@ function DateField({
       <Row gap="8" vertical="center">
         <Row flex={1} minWidth="0">
           <DateInput
+            className="interactive-field"
+            focusRing
             key={value ? "set" : "empty"}
             fillWidth
             id={id}
             label={label}
+            error={!!error}
+            errorMessage={error}
             locale={intlLocale[lang]}
             value={value ? fromIso(value) : undefined}
             onValueChange={(d: Date) => onChange(isoDay(d))}
@@ -472,11 +682,6 @@ function DateField({
           <IconButton type="button" icon="close" variant="tertiary" tooltip={t.form.clearDate} aria-label={t.form.clearDate} onClick={() => onChange("")} />
         )}
       </Row>
-      {error && (
-        <Text textVariant="body-default-s" onBackground="danger-medium" role="alert">
-          {error}
-        </Text>
-      )}
     </Column>
   );
 }
@@ -487,7 +692,7 @@ function Section({
   children,
 }: {
   title: string;
-  description: string;
+  description?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -535,6 +740,7 @@ function DistanceFields({
   onRemove?: () => void;
 }) {
   const { t } = useI18n();
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const msg = (code?: keyof Dictionary["errors"]) => (code ? t.errors[code] : undefined);
   const fileRef = useRef<HTMLInputElement>(null);
   const k = (f: string) => `distances.${index}.${f}`;
@@ -566,6 +772,8 @@ function DistanceFields({
       </Row>
       <Form columns={{ xl: 3, s: 1 }}>
         <Input
+          className="interactive-field"
+          focusRing
           id={`d${index}-name`}
           label={t.form.distanceName}
           value={d.name}
@@ -573,6 +781,8 @@ function DistanceFields({
           span={3}
         />
         <Input
+          className="interactive-field"
+          focusRing
           id={`d${index}-km`}
           type="number"
           label={t.form.km}
@@ -582,6 +792,8 @@ function DistanceFields({
           error={!!errors[k("distance_km")]}
         />
         <Input
+          className="interactive-field"
+          focusRing
           id={`d${index}-gain`}
           type="number"
           label={t.form.gain}
@@ -590,7 +802,15 @@ function DistanceFields({
           errorMessage={msg(errors[k("elevation_gain_m")])}
           error={!!errors[k("elevation_gain_m")]}
         />
+      </Form>
+      <Accordion title={t.raceOnboarding.courseDetails} size="s" titleVariant="label-strong-s"
+        open={detailsOpen || Object.keys(errors).some((key) => key.startsWith(`distances.${index}.`) && /start_time|gpx|aid/.test(key))}
+        onOpenChange={setDetailsOpen}>
+      <Column gap="12">
+      <Form columns={{ xl: 2, s: 1 }}>
         <Input
+          className="interactive-field"
+          focusRing
           id={`d${index}-cutoff`}
           type="number"
           label={t.form.cutoff}
@@ -598,6 +818,8 @@ function DistanceFields({
           onValueChange={(v) => onChange({ time_limit_hours: num(v) })}
         />
         <Input
+          className="interactive-field"
+          focusRing
           id={`d${index}-start`}
           label={t.form.startTime}
           value={d.start_time}
@@ -658,6 +880,8 @@ function DistanceFields({
           <Row key={j} gap="8" vertical="start">
             <Row flex={3} minWidth="0">
               <Input
+                className="interactive-field"
+                focusRing
                 id={`d${index}-aid${j}-name`}
                 size="s"
                 label={t.form.aidName}
@@ -669,6 +893,8 @@ function DistanceFields({
             </Row>
             <Row flex={1} minWidth="6rem">
               <Input
+                className="interactive-field"
+                focusRing
                 id={`d${index}-aid${j}-km`}
                 size="s"
                 type="number"
@@ -709,6 +935,8 @@ function DistanceFields({
           </Button>
         </Row>
       </Column>
+      </Column>
+      </Accordion>
     </Column>
   );
 }

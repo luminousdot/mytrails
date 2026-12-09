@@ -1,14 +1,18 @@
-import { Column, Heading } from "@once-ui-system/core";
+import { LandingNewsletter } from "../../components/landing/LandingNewsletter";
+import { Column, Heading, Row, SmartLink } from "@once-ui-system/core";
 import { RaceHeader } from "../../components/RaceHeader";
 import { RaceExplorer } from "../../components/RaceExplorer";
-import { ALL_RACES_ID } from "../../components/HomeSections";
+import { RaceExplorerSkeleton } from "../../components/RaceExplorerSkeleton";
+import { RaceCards } from "../../components/RaceCards";
+import { ALL_RACES_ID } from "../../lib/anchors";
 import { TopBar } from "../../components/TopBar";
-import { getCourseRaces, getHeroCourse, getRaces } from "../../lib/races";
-import { CourseRaces } from "../../components/CourseRaces";
+import { HomeStats } from "../../components/HomeStats";
+import { HomeSeriesStrip } from "../../components/HomeSeriesStrip";
+import { getCourseRaces, getHeroCourses, getRaces } from "../../lib/races";
+import { daysUntil } from "../../lib/race-utils";
 import { Suspense } from "react";
-import Loading from "./loading";
 import type { Metadata } from "next";
-import { intlLocale, locales } from "../../i18n";
+import { intlLocale, locales, localePath } from "../../i18n";
 import { pageLang } from "../../i18n/server";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -20,41 +24,75 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 }
 
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
-  const { t } = await pageLang(params);
+  const { lang, t } = await pageLang(params);
   const { races, series, crawled_at } = await getRaces();
-  // The hero map: the soonest race whose course we have (Velenje trail for now).
-  const course = await getHeroCourse();
+  const courses = await getHeroCourses();
   const courseRaces = await getCourseRaces();
+
+  const countryCount = new Set(races.map((r) => r.country)).size;
+  const courseCount = courseRaces.length;
+
+  // 3 nearest upcoming races for the preview strip.
+  const upcoming3 = races.filter((r) => daysUntil(r.date_end ?? r.date_start) >= 0).slice(0, 3);
 
   return (
     <>
       <TopBar />
       <RaceHeader
         races={races}
-        countries={new Set(races.map((r) => r.country)).size}
+        countries={countryCount}
         crawledAt={crawled_at}
-        course={course}
+        courses={courses}
       />
       <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80" s={{ paddingTop: "24" }}>
-        {/* Kept short on purpose: the next course, then every race. The list's view switch covers cards, map and calendar. */}
-        <Column maxWidth="l" gap="80" fillWidth s={{ gap: "32" }}>
-          {/* Races with a course map, promoted above the full list. */}
-          {/* Wide screens only: phones go straight from the next start to the list. */}
-          <Column fillWidth s={{ hide: true }}>
-            <CourseRaces races={courseRaces} skip={course?.race.id} />
-          </Column>
-          {/* Search and filters come first; the season's slices follow. */}
+        <Column maxWidth="l" gap="64" fillWidth s={{ gap: "40" }}>
+
+          {/* 1. Stat tiles */}
+          <HomeStats
+            raceCount={races.length}
+            countryCount={countryCount}
+            seriesCount={series.length}
+            courseCount={courseCount}
+          />
+
+          {/* 2. 3 upcoming race cards — real content, no interaction needed */}
+          {upcoming3.length > 0 && (
+            <Column as="section" gap="20" fillWidth aria-label={t.sections.nextTitle}>
+              <Row fillWidth vertical="center" horizontal="between" gap="16">
+                <Column gap="2">
+                  <Heading as="h2" textVariant="heading-strong-xl">
+                    {t.sections.nextTitle}
+                  </Heading>
+                </Column>
+                <SmartLink href={`#${ALL_RACES_ID}`} suffixIcon="arrowDown">
+                  {t.sections.seeAll}
+                </SmartLink>
+              </Row>
+              <RaceCards races={upcoming3} swipe />
+            </Column>
+          )}
+
+          {/* 3. Series strip */}
+          {series.length > 0 && <HomeSeriesStrip series={series} />}
+
+          {/* 4. Full race explorer */}
           <Column as="section" id={ALL_RACES_ID} gap="24" fillWidth style={{ scrollMarginTop: "var(--static-space-80)" }}>
-            <Heading as="h2" textVariant="heading-strong-xl">
-              {t.sections.allTitle}
-            </Heading>
-            {/* The explorer reads filters from the address, which needs a Suspense boundary. */}
-            <Suspense fallback={<Loading />}>
+            <Row fillWidth wrap gap="16" vertical="center" horizontal="between">
+              <Heading as="h2" textVariant="heading-strong-xl">
+                {t.sections.allTitle}
+              </Heading>
+              <Row gap="16" wrap>
+                <SmartLink href={localePath(lang, "/my-races")}>{t.nav.savedRaces}</SmartLink>
+              </Row>
+            </Row>
+            <Suspense fallback={<RaceExplorerSkeleton />}>
               <RaceExplorer races={races} series={series} />
             </Suspense>
           </Column>
+
         </Column>
       </Column>
+      <LandingNewsletter />
     </>
   );
 }

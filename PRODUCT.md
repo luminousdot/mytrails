@@ -14,7 +14,7 @@ web
 
 ## Product Purpose
 
-My Trails is the trail and mountain race calendar for Southeast Europe. It lets a runner find, compare and enter races across a region that has no single authoritative source, and lets an organiser publish a race page that reaches them. Success is a runner discovering and entering a race they would not have found otherwise, and an organiser getting entries from outside their own circle.
+mytrail.run is the trail and mountain race calendar for Southeast Europe. It lets a runner find, compare and enter races across a region that has no single authoritative source, and lets an organiser publish a race page that reaches them. Success is a runner discovering and entering a race they would not have found otherwise, and an organiser getting entries from outside their own circle.
 
 ## Positioning
 
@@ -37,7 +37,7 @@ The one place that covers the whole region with real course detail (elevation pr
 
 ## Brand Commitments
 
-- Name: My Trails, with the "MT" monogram (confirmed 27 Nov 2026).
+- Name: mytrail.run, lowercase with the dot (since 6 Dec 2026; formerly My Trails). Monogram MTR (7 Dec 2026).
 - Built entirely with Once UI components.
 - Light and dark mode are both first-class.
 - Never use JetBrains Mono.

@@ -1,8 +1,11 @@
+import { connection } from "next/server";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Barlow_Condensed, Fraunces, Inter, Manrope, Space_Grotesk } from "next/font/google";
 import { ThemeLab } from "../../../components/theme-lab/ThemeLab";
-import { TopBar } from "../../../components/TopBar";
-import { localePath } from "../../../i18n";
+import { ModerationShell } from "../../../components/ModerationShell";
+import { ThemeLabBack } from "../../../components/theme-lab/ThemeLabBack";
+import { getDictionary, localePath } from "../../../i18n";
 import { pageLang } from "../../../i18n/server";
 import { requireSuperadmin } from "../../../lib/auth/session";
 import { getProfile, getRace, getRaces } from "../../../lib/races";
@@ -23,7 +26,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t.themeLab.title, robots: { index: false, follow: false } };
 }
 
-export default async function ThemeLabPage({ params }: Props) {
+export const prefetch = "force-disabled";
+
+export default function ThemeLabPage({ params }: Props) {
+  return (
+    <Suspense fallback={null}>
+      <AuthorizedThemeLab params={params} />
+    </Suspense>
+  );
+}
+
+async function AuthorizedThemeLab({ params }: Props) {
+  await connection();
   const { lang } = await pageLang(params);
   // A tool for the superadmin only.
   await requireSuperadmin(lang, localePath(lang, "/theme"));
@@ -34,14 +48,13 @@ export default async function ThemeLabPage({ params }: Props) {
   const profile = race ? await getProfile(race.id) : null;
 
   return (
-    <>
-      <TopBar />
+    <ModerationShell toolbar={<ThemeLabBack fallback={localePath(lang, "/review")} label={getDictionary(lang).manage.back} />}>
       <div
         className={[barlow.variable, grotesk.variable, inter.variable, fraunces.variable, manrope.variable].join(" ")}
         style={{ display: "contents" }}
       >
         <ThemeLab cards={cards} race={race} profile={profile} />
       </div>
-    </>
+    </ModerationShell>
   );
 }

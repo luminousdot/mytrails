@@ -2,10 +2,10 @@ import {Button, Column, Grid, Heading, Media, Row, SmartLink, Text } from "@once
 import { BucketTag } from "../../../../components/RaceTags";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { requireSuperadmin } from "../../../../lib/auth/session";
 import { ElevationProfile } from "../../../../components/ElevationProfile";
-import { OrganizerShell } from "../../../../components/organizer/OrganizerShell";
 import { PageIntro } from "../../../../components/organizer/PageIntro";
 import { ReviewActions } from "../../../../components/organizer/ReviewActions";
 import { getSubmission, readUploadedTrack } from "../../../../lib/organizer";
@@ -34,6 +34,7 @@ export default function ReviewItemPage({ params }: Props) {
 }
 
 async function ReviewItem({ params }: Props) {
+  await connection();
   const { lang, t } = await pageLang(params);
   const { id } = await params;
   await requireSuperadmin(lang, localePath(lang, `/review/${id}`));
@@ -48,7 +49,7 @@ async function ReviewItem({ params }: Props) {
   const track = withGpx?.gpx_url ? await readUploadedTrack(withGpx.gpx_url) : null;
 
   return (
-    <OrganizerShell>
+    <Column gap="32">
       <PageIntro
         crumbs={[{ label: v.title, href: localePath(lang, "/review") }, { label: s.id }]}
         title={r.name || v.untitled}
@@ -93,7 +94,15 @@ async function ReviewItem({ params }: Props) {
             value={r.position ? `${r.position[1].toFixed(4)}, ${r.position[0].toFixed(4)}` : v.noPin}
           />
           <Fact label={v.website} value={r.website || "–"} href={r.website || undefined} />
-          <Fact label={v.registration} value={r.registration_url || "–"} href={r.registration_url || undefined} />
+          {r.registration_mode === "mytrails" && r.registration ? (
+            <>
+              <Fact label={v.registration} value={t.registration.hosted} />
+              <Fact label={t.registration.opens} value={r.registration.opens} />
+              <Fact label={t.registration.closes} value={r.registration.closes} />
+            </>
+          ) : (
+            <Fact label={v.registration} value={r.registration_url || "–"} href={r.registration_url || undefined} />
+          )}
         </Grid>
         {r.description && (
           <Text textVariant="body-default-m" onBackground="neutral-medium" wrap="pretty">
@@ -108,6 +117,9 @@ async function ReviewItem({ params }: Props) {
             const bucket = bucketOf(d.distance_km ?? undefined);
             return (
               <Column as="li" key={i} gap="4" borderTop={i > 0} paddingTop={i > 0 ? "12" : "0"}>
+                {r.registration_mode === "mytrails" && d.registration_enabled !== false && (
+                  <Fact label={t.registration.hosted} value={d.registration_capacity == null ? "✓" : fill(t.registration.places, { n: d.registration_capacity })} />
+                )}
                 <Row gap="8" vertical="center" wrap>
                   <Text textVariant="label-strong-m">{d.name || fill(t.form.distanceN, { n: i + 1 })}</Text>
                   <BucketTag bucket={bucket} />
@@ -173,7 +185,7 @@ async function ReviewItem({ params }: Props) {
           )}
         </Panel>
       )}
-    </OrganizerShell>
+    </Column>
   );
 }
 

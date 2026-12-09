@@ -13,7 +13,6 @@ import {
   Text,
 } from "@once-ui-system/core";
 import { fill, localePath, type Dictionary, type Locale } from "../../i18n";
-import { AskSummiButton } from "./AskSummiButton";
 
 /** A screenshot in the reader's theme: the light and dark captures swap with the page. */
 function ThemedShot({ name, alt, aspectRatio, sizes }: { name: string; alt: string; aspectRatio: string; sizes: string }) {
@@ -86,8 +85,8 @@ export function LandingFeatures({ t }: { t: Dictionary }) {
 export function LandingShowcase({ lang, t }: { lang: Locale; t: Dictionary }) {
   const l = t.landing;
   const cards = [
-    { ...l.showcase[0], variant: "brand" as const, shot: "race-map", alt: l.mapAlt, href: localePath(lang, "/races/velenje-trail/map") },
-    { ...l.showcase[1], variant: "accent" as const, shot: "fuel-plan", alt: l.fuelAlt, href: localePath(lang, "/races/velenje-trail/map") },
+    { ...l.showcase[0], variant: "brand" as const, shot: "race-map", alt: l.mapAlt, href: localePath(lang, "/races/velenje-trail") },
+    { ...l.showcase[1], variant: "accent" as const, shot: "fuel-plan", alt: l.fuelAlt, href: localePath(lang, "/races/velenje-trail") + "#fuel-plan" },
   ];
   return (
     <Row fillWidth horizontal="center" gap="24" s={{ direction: "column" }}>
@@ -138,9 +137,10 @@ export function LandingShowcase({ lang, t }: { lang: Locale; t: Dictionary }) {
 }
 
 /** The Once UI "Features 13" block: an image beside numbered steps, here for organisers. */
-export function LandingSteps({ lang, t }: { lang: Locale; t: Dictionary }) {
+export function LandingSteps({ lang, t, publishing = false }: { lang: Locale; t: Dictionary; publishing?: boolean }) {
   const l = t.landing;
-  const last = l.steps.length - 1;
+  const steps = publishing ? l.publishSteps : l.steps;
+  const last = steps.length - 1;
   return (
     <Row vertical="center" maxWidth="xl" padding="8" m={{ direction: "column-reverse" }}>
       <Column fillWidth maxWidth="28rem">
@@ -148,13 +148,13 @@ export function LandingSteps({ lang, t }: { lang: Locale; t: Dictionary }) {
       </Column>
       <Column fillWidth padding="xl" gap="16" horizontal="start" s={{ padding: "16" }}>
         <Heading as="h2" textVariant="display-strong-m">
-          {l.stepsTitle}
+          {publishing ? l.publishTitle : l.stepsTitle}
         </Heading>
         <Text onBackground="neutral-weak" textVariant="heading-default-xl" wrap="balance">
-          {l.stepsLead}
+          {publishing ? l.publishLead : l.stepsLead}
         </Text>
         <Column as="ol" fillWidth paddingTop="24">
-          {l.steps.map((step, index) => (
+          {steps.map((step, index) => (
             <Row as="li" maxWidth="28rem" key={step.title} gap="32">
               <Column flex={1} minWidth="48" horizontal="center">
                 <Row flex={1} horizontal="center">
@@ -190,8 +190,8 @@ export function LandingSteps({ lang, t }: { lang: Locale; t: Dictionary }) {
           ))}
         </Column>
         <Row paddingTop="16">
-          <Button href={localePath(lang, "/organizers")} arrowIcon>
-            {l.stepsCta}
+          <Button href={localePath(lang, publishing ? "/organizers/new" : "/organizers")} arrowIcon>
+            {publishing ? t.org.addRace : l.stepsCta}
           </Button>
         </Row>
       </Column>
@@ -237,7 +237,7 @@ export function LandingCta({ lang, t, races }: { lang: Locale; t: Dictionary; ra
           <Button data-border="rounded" href={localePath(lang, "/")} arrowIcon>
             {l.ctaPrimary}
           </Button>
-          <AskSummiButton label={l.ctaSecondary} />
+          <Button variant="secondary" href={localePath(lang, "/organizers")}>{t.raceBlocks.organizers}</Button>
         </Row>
         <Text textVariant="body-default-s" onBackground="neutral-weak">
           {l.ctaNote}

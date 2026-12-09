@@ -9,10 +9,8 @@ import { RaceAgenda } from "./RaceAgenda";
 import { RaceCards } from "./RaceCards";
 import { RaceList } from "./RaceList";
 import { RaceMap } from "./RaceMap";
+import { ALL_RACES_ID } from "../lib/anchors";
 import { saveView, type View } from "./RaceExplorer";
-
-/** The id of the full explorer below the sections, which "See all" jumps to. */
-export const ALL_RACES_ID = "all-races";
 
 const NEXT_COUNT = 5;
 
@@ -81,7 +79,7 @@ export function HomeSections({ races }: { races: Race[] }) {
       </Section>
 
       <Section title={t.sections.calendarTitle} lead={t.sections.calendarLead} view="calendar">
-        <RaceAgenda races={upcoming} month={month} onMonthChange={setMonth} />
+        <RaceAgenda races={upcoming} date={month} onDateChange={setMonth} />
       </Section>
     </Column>
   );

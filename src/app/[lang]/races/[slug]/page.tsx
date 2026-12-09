@@ -10,6 +10,8 @@ import { SaveShare } from "../../../../components/RaceMapHeader";
 import { RaceCover } from "../../../../components/RaceCover";
 import { StartsIn } from "../../../../components/StartsIn";
 import { RaceLocationMap } from "../../../../components/RaceLocationMap";
+import { CourseComparison, RaceCountdown, RaceFaq } from "../../../../components/RaceDetailsBlocks";
+import { RegistrationCTA } from "../../../../components/RegistrationCTA";
 import { ReportError } from "../../../../components/ReportError";
 import { TopBar } from "../../../../components/TopBar";
 import {
@@ -61,8 +63,8 @@ export default async function RacePage({ params }: { params: Params }) {
   return (
     <>
       <TopBar />
-      <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80">
-        <Column maxWidth="l" gap="40">
+      <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80" s={{ paddingTop: "20", paddingBottom: "48" }}>
+        <Column maxWidth="l" fillWidth gap="40" s={{ gap: "24" }}>
           <Breadcrumbs
             items={[
               { label: t.common.allRaces, href: localePath(lang, "/"), prefixIcon: "chevronLeft" },
@@ -71,7 +73,7 @@ export default async function RacePage({ params }: { params: Params }) {
             ]}
           />
 
-          <Row gap="24" vertical="end" horizontal="between" s={{ direction: "column", horizontal: "start" }}>
+          <Row gap="24" vertical="end" horizontal="between" s={{ direction: "column", horizontal: "start", gap: "16" }}>
             <Column gap="12">
               <Heading as="h1" textVariant="display-strong-s" wrap="balance">
                 {race.name}
@@ -80,22 +82,10 @@ export default async function RacePage({ params }: { params: Params }) {
                 {when} · {place(race, lang)}
               </Text>
             </Column>
-            <Row gap="8" wrap>
-              {race.itra_url && (
-                <Button variant="secondary" suffixIcon="arrowUpRight" href={race.itra_url}>
-                  ITRA
-                </Button>
-              )}
-              {race.website && race.website !== race.registration_url && (
-                <Button variant="secondary" suffixIcon="arrowUpRight" href={race.website}>
-                  {r.website}
-                </Button>
-              )}
-              {race.registration_url && (
-                <Button suffixIcon="arrowUpRight" href={race.registration_url}>
-                  {r.register}
-                </Button>
-              )}
+            <Row hide s={{ hide: false }} gap="8" vertical="center" fillWidth>
+              <Row flex={1} minWidth="0">
+                <RegistrationCTA race={race} compact />
+              </Row>
               <SaveShare race={race} />
             </Row>
           </Row>
@@ -143,17 +133,108 @@ export default async function RacePage({ params }: { params: Params }) {
 
           {/* Two columns from here: the race on the left, the fuel plan as a sticky sidebar.
               Below the m breakpoint the sidebar hides and the plan sits after the stats instead. */}
-          <Row gap="40" vertical="start" m={{ direction: "column" }}>
-            <Column flex={1} gap="40" style={{ minWidth: 0 }}>
+          <Row fillWidth gap="40" vertical="start" m={{ direction: "column", gap: "24" }}>
+            <Column flex={1} fillWidth gap="40" s={{ gap: "24" }} style={{ minWidth: 0 }}>
               <Grid columns="4" gap="12" m={{ columns: "2" }}>
-                <Stat label={r.starts} value={<StartsIn date={race.date_start} />} />
+                <Stat label={r.starts} value={<Column gap="8"><StartsIn date={race.date_start} /><RaceCountdown date={race.date_start} /></Column>} />
                 <Stat label={r.longestDistance} value={formatKm(top?.distance_km, lang)} />
                 <Stat label={t.common.climb} hint={t.hints.climb} value={formatGain(top?.elevation_gain_m, lang)} />
                 <Stat label={r.itraPoints} hint={t.hints.itra} value={race.itra_points ? String(race.itra_points) : "–"} />
               </Grid>
 
-              <Column hide m={{ hide: false }}>
-                <FuelPlan race={race} />
+              <Column gap="12">
+                {race.description && (
+                  <Text textVariant="body-default-m" onBackground="neutral-medium" wrap="pretty">
+                    {race.description}
+                  </Text>
+                )}
+                <Column as="section" aria-label={r.info} background="surface" border radius="l">
+                  <Row fillWidth paddingX="12" paddingY="8" gap="12" vertical="center" wrap horizontal="between" s={{ padding: "12", gap: "8" }}>
+                    <Row gap="8" vertical="center" wrap>
+                      <Button variant="secondary" size="m" prefixIcon="map" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
+                        {r.directions}
+                      </Button>
+                      <Button variant="secondary" size="m" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
+                        {r.addToCalendar}
+                      </Button>
+                      {race.itra_url && (
+                        <Button variant="secondary" size="m" suffixIcon="arrowUpRight" href={race.itra_url}>
+                          ITRA
+                        </Button>
+                      )}
+                      {race.website && race.website !== race.registration_url && (
+                        <Button variant="secondary" size="m" suffixIcon="arrowUpRight" href={race.website}>
+                          {r.website}
+                        </Button>
+                      )}
+                    </Row>
+                    <Row gap="8" vertical="center" s={{ hide: true }}>
+                      <RegistrationCTA race={race} />
+                      <SaveShare race={race} />
+                    </Row>
+                  </Row>
+                </Column>
+                <Row>
+                  <ReportError slug={race.slug} raceName={race.name} />
+                </Row>
+              </Column>
+
+              <Column gap="12">
+                <Heading as="h2" textVariant="display-strong-xs">
+                  {plural(lang, race.distances.length, r.distancesTitle)}
+                </Heading>
+                <Column as="ul" background="surface" border radius="l">
+                  {race.distances.map((d, i) => {
+                    const bucket = bucketOf(d.distance_km);
+                    return (
+                      <Row
+                        as="li"
+                        key={`${d.name}-${i}`}
+                        borderTop={i > 0}
+                        paddingX="16"
+                        paddingY="16"
+                        gap="12"
+                        vertical="center"
+                        horizontal="between"
+                        s={{ direction: "column", vertical: "start", gap: "8" }}
+                      >
+                        <Column gap="4" flex={1} minWidth="0">
+                          <Text textVariant="label-strong-m">{d.name ?? formatKm(d.distance_km, lang)}</Text>
+                          <Text textVariant="body-default-s" onBackground="neutral-weak">
+                            {formatKm(d.distance_km, lang)} · {formatGain(d.elevation_gain_m, lang)}
+                            {d.time_limit_hours ? ` · ${fill(r.cutoff, { n: formatNumber(d.time_limit_hours, lang, 1) })}` : ""}
+                            {d.start_time ? ` · ${fill(r.startsAt, { time: d.start_time })}` : ""}
+                          </Text>
+                          {d.aid_stations && d.aid_stations.length > 0 && (
+                            <Text textVariant="body-default-s" onBackground="neutral-weak" data-tabular>
+                              {fill(r.aid, { list: d.aid_stations.map((a) => `${a.name} (km ${formatNumber(a.km, lang, 1)})`).join(", ") })}
+                            </Text>
+                          )}
+                        </Column>
+                        <Row gap="8" vertical="center" wrap horizontal="end" s={{ horizontal: "start" }}>
+                          <BucketTag bucket={bucket} />
+                          {d.itra_points != null && d.itra_points > 0 && (
+                            <ItraTag points={d.itra_points} />
+                          )}
+                        </Row>
+                      </Row>
+                    );
+                  })}
+                </Column>
+                <CourseComparison distances={race.distances} />
+              </Column>
+
+              <Column gap="12">
+                <Heading as="h2" textVariant="display-strong-xs">
+                  {r.where}
+                </Heading>
+                <RaceLocationMap race={race} />
+                <Text textVariant="body-default-s" onBackground="neutral-weak">
+                  {fill(r.startArea, {
+                    place: place(race, lang),
+                    sources: (race.sources ?? [race.source]).map((x) => (x === "organiser" ? r.sourceOrganizer : x)).join(r.and),
+                  })}
+                </Text>
               </Column>
 
               <Column gap="12">
@@ -172,83 +253,11 @@ export default async function RacePage({ params }: { params: Params }) {
                 )}
               </Column>
 
-              <Grid columns="2" gap="32" m={{ columns: "1" }}>
-                <Column gap="12">
-                  <Heading as="h2" textVariant="display-strong-xs">
-                    {plural(lang, race.distances.length, r.distancesTitle)}
-                  </Heading>
-                  <Column as="ul" background="surface" border radius="l">
-                    {race.distances.map((d, i) => {
-                      const bucket = bucketOf(d.distance_km);
-                      return (
-                        <Row
-                          as="li"
-                          key={`${d.name}-${i}`}
-                          borderTop={i > 0}
-                          paddingX="16"
-                          paddingY="16"
-                          gap="12"
-                          vertical="center"
-                          horizontal="between"
-                        >
-                          <Column gap="4">
-                            <Text textVariant="label-strong-m">{d.name ?? formatKm(d.distance_km, lang)}</Text>
-                            <Text textVariant="body-default-s" onBackground="neutral-weak">
-                              {formatKm(d.distance_km, lang)} · {formatGain(d.elevation_gain_m, lang)}
-                              {d.time_limit_hours ? ` · ${fill(r.cutoff, { n: formatNumber(d.time_limit_hours, lang, 1) })}` : ""}
-                              {d.start_time ? ` · ${fill(r.startsAt, { time: d.start_time })}` : ""}
-                            </Text>
-                            {d.aid_stations && d.aid_stations.length > 0 && (
-                              <Text textVariant="body-default-s" onBackground="neutral-weak" data-tabular>
-                                {fill(r.aid, { list: d.aid_stations.map((a) => `${a.name} (km ${formatNumber(a.km, lang, 1)})`).join(", ") })}
-                              </Text>
-                            )}
-                          </Column>
-                          <Row gap="8" vertical="center" wrap horizontal="end">
-                            <BucketTag bucket={bucket} />
-                            {d.itra_points != null && d.itra_points > 0 && (
-                              <ItraTag points={d.itra_points} />
-                            )}
-                          </Row>
-                        </Row>
-                      );
-                    })}
-                  </Column>
-                  {race.description && (
-                    <Text textVariant="body-default-m" onBackground="neutral-medium" wrap="pretty">
-                      {race.description}
-                    </Text>
-                  )}
-                </Column>
+              <Column hide m={{ hide: false }}>
+                <FuelPlan race={race} />
+              </Column>
 
-                <Column gap="12">
-                  <Heading as="h2" textVariant="display-strong-xs">
-                    {r.where}
-                  </Heading>
-                  <RaceLocationMap race={race} />
-                  <Text textVariant="body-default-s" onBackground="neutral-weak">
-                    {fill(r.startArea, {
-                      place: place(race, lang),
-                      sources: (race.sources ?? [race.source]).map((x) => (x === "organiser" ? r.sourceOrganizer : x)).join(r.and),
-                    })}
-                  </Text>
-                  <Column as="section" aria-label={r.info} background="surface" border radius="l">
-                    <InfoRow label={r.date} value={when} />
-                    {race.organizer && <InfoRow label={r.organiser} value={race.organizer.name} />}
-                    <Row paddingX="16" paddingY="12" gap="8" wrap>
-                      <Button variant="secondary" size="s" prefixIcon="map" suffixIcon="arrowUpRight" href={directionsUrl(race)}>
-                        {r.directions}
-                      </Button>
-                      <Button variant="secondary" size="s" prefixIcon="calendar" href={localePath(lang, `/races/${race.slug}/calendar.ics`)}>
-                        {r.addToCalendar}
-                      </Button>
-                    </Row>
-                  </Column>
-                  <Row>
-                    <ReportError slug={race.slug} raceName={race.name} />
-                  </Row>
-                </Column>
-              </Grid>
+              <RaceFaq />
 
               {race.photos && race.photos.length > 0 && (
                 <Column gap="12">
@@ -289,7 +298,7 @@ export default async function RacePage({ params }: { params: Params }) {
                       {r.claimText}
                     </Text>
                   </Column>
-                  <Button href={localePath(lang, `/organizers/claim/${race.slug}`)} variant="secondary" size="s">
+                  <Button href={localePath(lang, `/organizers/claim/${race.slug}`)} variant="secondary" size="m">
                     {r.claimButton}
                   </Button>
                 </Row>
@@ -302,11 +311,11 @@ export default async function RacePage({ params }: { params: Params }) {
           </Row>
 
           {sameMonth.length > 0 && (
-            <Column gap="16" borderTop paddingTop="40">
+            <Column gap="16" borderTop paddingTop="40" s={{ paddingTop: "24" }}>
               <Heading as="h2" textVariant="display-strong-xs">
                 {r.sameMonth}
               </Heading>
-              <RaceCards races={sameMonth} />
+              <RaceCards races={sameMonth} swipe />
             </Column>
           )}
         </Column>
@@ -326,18 +335,5 @@ function Stat({ label, value, hint }: { label: string; value: React.ReactNode; h
       {hint ? <Hint text={hint}>{text}</Hint> : text}
       {typeof value === "string" ? <Text textVariant="heading-strong-l">{value}</Text> : value}
     </Column>
-  );
-}
-
-function InfoRow({ label, value }: { label: string; value: string }) {
-  return (
-    <Row paddingX="16" paddingY="12" gap="16" horizontal="between" vertical="start" borderBottom>
-      <Text textVariant="label-default-s" onBackground="neutral-weak">
-        {label}
-      </Text>
-      <Text textVariant="body-default-s" align="right" wrap="pretty">
-        {value}
-      </Text>
-    </Row>
   );
 }

@@ -40,7 +40,9 @@ import {
 import { PageBackground } from "../PageBackground";
 import { ElevationProfile } from "../ElevationProfile";
 import { FuelPlan } from "../FuelPlan";
-import { RaceCards } from "../RaceCards";
+import { RaceList } from "../RaceList";
+import { SaveShare } from "../RaceMapHeader";
+import { app } from "../../resources/app";
 import { EffectsPanel } from "./EffectsPanel";
 import { HexField } from "./HexField";
 
@@ -48,7 +50,7 @@ import { HexField } from "./HexField";
 const FONT_PAIRS = [
   {
     value: "live",
-    label: "Inter Tight · Geist",
+    label: "Manrope",
     heading: "var(--font-heading)",
     body: "var(--font-body)",
   },
@@ -70,21 +72,14 @@ const FONT_PAIRS = [
     heading: "var(--lab-fraunces)",
     body: "var(--font-body)",
   },
-  {
-    value: "manrope",
-    label: "Manrope",
-    heading: "var(--lab-manrope)",
-    body: "var(--lab-manrope)",
-  },
 ] as const;
 
 /** next/font's family names, for the export. */
 const FONT_NAMES: Record<string, { heading: string; body: string }> = {
-  live: { heading: "Inter_Tight", body: "Geist" },
+  live: { heading: "Manrope", body: "Manrope" },
   barlow: { heading: "Barlow_Condensed", body: "Geist" },
   grotesk: { heading: "Space_Grotesk", body: "Inter" },
   fraunces: { heading: "Fraunces", body: "Geist" },
-  manrope: { heading: "Manrope", body: "Manrope" },
 };
 
 /** The theme as it is in once-ui.config.ts: where the lab starts and what Reset goes back to. */
@@ -116,25 +111,27 @@ type Preset = {
 const PRESETS_KEY = "mytrails:theme-lab:presets";
 
 /**
- * Built in, always listed: black ink on chalk with one quiet accent each
- * (Vlada's picks, 4 Dec 2026). Greys are a warm stone, kept low in colour so
+ * Built in, always listed. "Mint & aqua" is the site's theme since 9 Dec 2026;
+ * the others are black ink on chalk with one quiet accent each (Vlada's picks,
+ * 4 Dec 2026). Greys are a warm stone, kept low in colour so
  * dark surfaces don't turn brown.
  */
 const CHALK = { light: "#F4F1EA", dark: "#141413" };
+const CHALK_STYLE = { solid: "color" as const, solidStyle: "flat" as const };
 const quiet = (name: string, seed: string): Preset => ({
   name,
-  value: { ...CURRENT, brand: "custom", brandSeed: seed, accent: "custom", accentSeed: seed, neutral: "custom", neutralSeed: "#9D9B95" },
+  value: { ...CURRENT, ...CHALK_STYLE, brand: "custom", brandSeed: seed, accent: "custom", accentSeed: seed, neutral: "custom", neutralSeed: "#9D9B95" },
   fonts: "live",
   page: CHALK,
 });
 const BUILT_IN: Preset[] = [
+  { name: "Mint & aqua", value: CURRENT, fonts: "live", page: CHALK },
   quiet("Olive", "#6F7046"),
   quiet("Sage", "#9BAA8E"),
   quiet("Sand", "#CDBF9F"),
-  // Pure ink on paper, like a race map: no accent at all, colour comes from photos and routes.
   {
     name: "Black & chalk",
-    value: { ...CURRENT, brand: "custom", brandSeed: "#1A1917", accent: "custom", accentSeed: "#1A1917", neutral: "custom", neutralSeed: "#8A8780" },
+    value: { ...CURRENT, ...CHALK_STYLE, brand: "custom", brandSeed: "#1A1917", accent: "custom", accentSeed: "#1A1917", neutral: "custom", neutralSeed: "#8A8780" },
     fonts: "live",
     page: { light: "#F4F1EA", dark: "#111111" },
   },
@@ -193,6 +190,8 @@ export function ThemeLab({
 }) {
   const { t } = useI18n();
   const l = t.themeLab;
+  const [previewQuery, setPreviewQuery] = useState("");
+  const filteredCards = cards.filter(card => card.name.toLowerCase().includes(previewQuery.trim().toLowerCase()));
   const [value, setValue] = useState<StylePanelValue>(CURRENT);
   const [fonts, setFonts] = useState<string>("live");
   const [fx, setFx] = useState<PageEffects>(EFFECTS_NOW);
@@ -269,16 +268,14 @@ export function ThemeLab({
       style={solidVars(value) as React.CSSProperties}
     >
     <Column
-      as="main"
-      id="main"
       fillWidth
-      paddingX="24"
-      paddingTop="32"
-      paddingBottom="80"
-      gap="32"
+      paddingTop="8"
+      paddingBottom="48"
+      gap="24"
+      s={{ gap: "16", paddingBottom: "32" }}
       horizontal="center"
     >
-      <Column maxWidth="xl" gap="8">
+      <Column maxWidth="xl" fillWidth gap="8">
         <Heading as="h1" textVariant="display-strong-s">
           {l.title}
         </Heading>
@@ -294,7 +291,7 @@ export function ThemeLab({
         </Text>
       </Column>
 
-      <Row maxWidth="xl" gap="24" vertical="start" m={{ direction: "column" }}>
+      <Row maxWidth="xl" fillWidth gap="24" vertical="start" m={{ direction: "column", gap: "16" }}>
         {/* The controls: Once UI's panel, our fonts, presets and the export. */}
         <Column
           style={{
@@ -407,15 +404,18 @@ export function ThemeLab({
                   </Button>
                 ))}
               </Row>
-              <Row gap="8" vertical="end">
-                <Input
-                  id="preset-name"
-                  label={l.presetName}
-                  value={name}
-                  onValueChange={setName}
-                />
+              <Row gap="8" vertical="start" fillWidth s={{ direction: "column" }}>
+                <Column flex={1} minWidth="0" fillWidth>
+                  <Input
+                    id="preset-name"
+                    label={l.presetName}
+                    value={name}
+                    onValueChange={setName}
+                  />
+                </Column>
                 <Button
                   variant="secondary"
+                  size="xl"
                   disabled={!name.trim()}
                   onClick={() => {
                     savePresets([
@@ -531,7 +531,7 @@ export function ThemeLab({
         </Column>
 
         {/* The previews: the same screens, light and dark, in the panel's theme. */}
-        <Column flex={1} minWidth="0" gap="16">
+        <Column flex={1} minWidth="0" fillWidth gap="16">
           <Feedback tone="info" description={l.rootOnly} />
           {(["light", "dark"] as const).map((theme) => (
             <StyleScope
@@ -542,6 +542,7 @@ export function ThemeLab({
                 body: pair.body,
                 label: pair.body,
               }}
+              fillWidth
               overflow="hidden"
               radius="xl"
               border
@@ -550,14 +551,20 @@ export function ThemeLab({
               style={{ "--page-background": page[theme], ...solidVars(value) } as React.CSSProperties}
             >
               <PageBackground effects={fx} />
-              <Column gap="24" padding="24" style={{ zIndex: 1 }}>
+              <Column fillWidth gap="24" padding="24" s={{ padding: "16", gap: "16" }} style={{ zIndex: 1 }}>
                 <Tag size="s">{theme === "light" ? l.light : l.dark}</Tag>
-                <RaceCards races={cards} />
-                <Row gap="24" s={{ direction: "column" }} vertical="start">
+                <Row gap="12" wrap horizontal="between" vertical="center" fillWidth>
+                  <Text textVariant="heading-strong-m">{app.name}</Text>
+                  <Input id={`preview-search-${theme}`} size="s" type="search" label={t.search.open} value={previewQuery} onValueChange={setPreviewQuery} />
+                </Row>
+                <Column id={`preview-races-${theme}`} fillWidth minWidth="0"><RaceList races={filteredCards} paginated={false} /></Column>
+                {race && <Row gap="12" vertical="center" wrap><Text>{race.name}</Text><SaveShare race={race} /></Row>}
+                <Row gap="24" m={{ direction: "column" }} vertical="start" fillWidth>
                   {race && (
                     <Column
                       flex={1}
                       minWidth="0"
+                      fillWidth
                       background="surface"
                       border
                       radius="l"
@@ -566,7 +573,7 @@ export function ThemeLab({
                       <FuelPlan race={race} titleVariant="heading-strong-s" />
                     </Column>
                   )}
-                  <Column flex={1} minWidth="0" gap="16">
+                  <Column flex={1} minWidth="0" fillWidth gap="16">
                     {race?.profile && profile && (
                       <ElevationProfile
                         points={profile}
@@ -673,7 +680,7 @@ function exportConfig(
   const lines = [
     "export const style: OnceUIStyleConfig = {",
     `  theme: "system",`,
-    `  defaultTheme: "system",`,
+    `  defaultTheme: ${q(style.defaultTheme ?? "system")},`,
     `  neutral: ${q(v.neutral)},`,
     ...(v.neutral === "custom" && v.neutralSeed
       ? [`  neutralSeed: ${q(v.neutralSeed)},`]

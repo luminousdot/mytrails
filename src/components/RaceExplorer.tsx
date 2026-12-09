@@ -8,14 +8,15 @@ import {
   EmptyState,
   Icon,
   Input,
+  PageTabs,
   Row,
   SegmentedControl,
   Select,
   Text,
   Tooltip,
 } from "@once-ui-system/core";
-import { useSearchParams } from "next/navigation";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useMemo, useState, useTransition } from "react";
 import { fill, plural } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { bucketKeys, countryName, formatDate, formatNumber, matches, seriesName, toDate } from "../lib/race-utils";
@@ -36,32 +37,31 @@ export type View = "list" | "cards" | "map" | "calendar";
 // Races-per-month strip, hidden for now; flip to bring it back.
 const SHOW_SEASON_STRIP = false;
 
-const views: View[] = ["list", "cards", "map", "calendar"];
-// Remembered per tab, so coming back from a race page lands on the same view.
-const VIEW_KEY = "mytrails:view";
+const VIEW_VALUES: View[] = ["list", "cards", "map", "calendar"];
 
-// Fallback for when storage is blocked (private windows), so the toggle still works.
-let memoryView: View = "list";
-
-function readView(): View {
-  try {
-    const saved = sessionStorage.getItem(VIEW_KEY) as View | null;
-    if (saved && views.includes(saved)) return saved;
-  } catch {}
-  return memoryView;
+/** Read the view from ?view= in the URL, falling back to "list". */
+function viewFromParams(params: URLSearchParams): View {
+  const v = params.get("view") as View | null;
+  return v && VIEW_VALUES.includes(v) ? v : "list";
 }
 
-function subscribeView(onChange: () => void) {
-  window.addEventListener(VIEW_KEY, onChange);
-  return () => window.removeEventListener(VIEW_KEY, onChange);
+/** Build a URL for a given view, preserving all other params. */
+function viewHref(pathname: string, params: URLSearchParams, view: View): string {
+  const next = new URLSearchParams(params);
+  if (view === "list") next.delete("view");
+  else next.set("view", view);
+  const qs = next.toString();
+  return qs ? `${pathname}?${qs}` : pathname;
 }
 
+// Keep saveView exported so HomeSections "See all" can still jump to a view.
 export function saveView(view: View) {
-  memoryView = view;
-  try {
-    sessionStorage.setItem(VIEW_KEY, view);
-  } catch {}
-  window.dispatchEvent(new Event(VIEW_KEY));
+  const url = new URL(window.location.href);
+  if (view === "list") url.searchParams.delete("view");
+  else url.searchParams.set("view", view);
+  window.history.replaceState(null, "", url);
+  // Trigger a re-read in any component that calls viewFromParams on searchParams.
+  window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
 const defaultFilters: RaceFilters = { country: "all", series: "all", distance: "all", itraOnly: false, search: "" };
@@ -75,7 +75,9 @@ type ExplorerProps = { races: Race[]; series: RaceSeries[] };
  */
 export function RaceExplorer(props: ExplorerProps) {
   const params = useSearchParams();
-  return <Explorer key={params.toString()} params={params} {...props} />;
+  const resetKey = new URLSearchParams(params);
+  resetKey.delete("country");
+  return <Explorer key={resetKey.toString()} params={params} {...props} />;
 }
 
 function filtersFrom(params: URLSearchParams, races: Race[], series: RaceSeries[]): RaceFilters {
@@ -92,8 +94,26 @@ function filtersFrom(params: URLSearchParams, races: Race[], series: RaceSeries[
 
 function Explorer({ races, series, params }: ExplorerProps & { params: URLSearchParams }) {
   const { lang, t } = useI18n();
-  const view = useSyncExternalStore(subscribeView, readView, () => "list" as View);
-  const [filters, setFilters] = useState<RaceFilters>(() => filtersFrom(params, races, series));
+  const pathname = usePathname();
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  // View lives in ?view= so it is shareable and back-button safe.
+  const view = viewFromParams(params);
+
+  const [localFilters, setFilters] = useState<RaceFilters>(() => filtersFrom(params, races, series));
+  const country = params.get("country");
+  const filters = useMemo(() => ({
+    ...localFilters, country: country && races.some((race) => race.country === country) ? country : "all",
+  }), [localFilters, country, races]);
+
+  function setCountry(value: string) {
+    const url = new URL(window.location.href);
+    if (value === "all") url.searchParams.delete("country");
+    else url.searchParams.set("country", value);
+    window.history.replaceState(null, "", url);
+  }
+
   // ?month=2027-04 narrows to that month.
   const monthParam = /^(\d{4})-(\d{2})$/.exec(params.get("month") ?? "");
   const [month, setMonth] = useState<Date>(() => {
@@ -101,9 +121,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
     const first = races[0] ? toDate(races[0].date_start) : new Date();
     return new Date(first.getFullYear(), first.getMonth(), 1);
   });
-  // A month picked in the season strip narrows the list, cards and map; the calendar just shows it.
   const [monthOnly, setMonthOnly] = useState(Boolean(monthParam));
-
 
   const countries = useMemo(
     () =>
@@ -120,7 +138,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
       return d.getFullYear() === month.getFullYear() && d.getMonth() === month.getMonth();
     });
   }, [matching, monthOnly, month, view]);
-  // The cards start short; "Show more" adds a page. A new filter starts over.
+
   const pagingKey = JSON.stringify([filters, monthOnly, view]);
   const [paging, setPaging] = useState({ key: pagingKey, limit: PAGE });
   const limit = paging.key === pagingKey ? paging.limit : PAGE;
@@ -133,9 +151,11 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
         </Button>
       </Row>
     ) : null;
+
   const filtered =
     monthOnly || filters.country !== "all" || filters.series !== "all" || filters.distance !== "all" || filters.itraOnly || filters.search !== "";
   const clearAll = () => {
+    setCountry("all");
     setFilters(defaultFilters);
     setMonthOnly(false);
   };
@@ -143,11 +163,12 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
   const set = (patch: Partial<RaceFilters>) => setFilters((f) => ({ ...f, ...patch }));
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  // Each control is rendered in the desktop bar and in the phone sheet, so ids carry where they live.
   type Place = "bar" | "phone" | "sheet";
   const search = (where: Place) => (
     <Input
       id={`race-search-${where}`}
+      className="interactive-field"
+      focusRing
       label={t.filters.search}
       prefix={<Icon name="search" size="s" onBackground="neutral-weak" />}
       value={filters.search}
@@ -157,16 +178,20 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
   const countrySelect = (where: Place) => (
     <Select
       id={`race-country-${where}`}
+      className="interactive-field"
+      focusRing
       label={t.filters.country}
       searchable
       value={filters.country}
-      onValueChange={(v) => set({ country: v as string })}
+      onValueChange={(v) => setCountry(v as string)}
       options={[{ value: "all", label: t.filters.allCountries }, ...countries]}
     />
   );
   const seriesSelect = (where: Place) => (
     <Select
       id={`race-series-${where}`}
+      className="interactive-field"
+      focusRing
       label={t.filters.series}
       value={filters.series}
       onValueChange={(v) => set({ series: v as string })}
@@ -194,7 +219,6 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
   const distanceControl = (wide: boolean) => (
     <SegmentedControl
       fillWidth={wide}
-      // Without the sliding indicator, the selected option shows its own brand tone.
       sliding={false}
       semantics="radio"
       aria-label={t.filters.distance}
@@ -211,36 +235,62 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
       ]}
     />
   );
-  const views = [
-    { value: "list", label: t.filters.list, icon: "list" },
-    { value: "cards", label: t.filters.cards, icon: "grid" },
-    { value: "map", label: t.filters.map, icon: "map" },
-    { value: "calendar", label: t.filters.calendar, icon: "calendar" },
+
+  const viewTabDefs = [
+    { value: "list" as View,     label: t.filters.list,     prefixIcon: "list"     },
+    { value: "cards" as View,    label: t.filters.cards,    prefixIcon: "grid"     },
+    { value: "calendar" as View, label: t.filters.calendar, prefixIcon: "calendar" },
+    { value: "map" as View,      label: t.filters.map,      prefixIcon: "map"      },
   ] as const;
-  /** The view switch: labelled on wide screens, icons only on phones. */
-  const viewControl = (iconsOnly: boolean) => (
+
+  /**
+   * Desktop / tablet: PageTabs — each view has its own URL, shareable and
+   * back-button safe. The clicked tab is selected immediately while the
+   * transition renders.
+   */
+  const viewPageTabs = (
+    <PageTabs
+      aria-label={t.filters.view}
+      look="segmented"
+      size="s"
+      pending={isPending}
+      value={view}
+      tabs={viewTabDefs.map((v) => ({
+        value: v.value,
+        href: viewHref(pathname, params, v.value),
+        label: v.label,
+        prefixIcon: v.prefixIcon,
+      }))}
+      onSelect={(tab, e) => {
+        e.preventDefault();
+        startTransition(() => router.replace(viewHref(pathname, params, tab.value as View), { scroll: false }));
+      }}
+    />
+  );
+
+  /** Phone: icons only — PageTabs would need labels and wrap. */
+  const viewIconControl = (
     <SegmentedControl
-      // The saved view is only known after hydration; remount so the indicator follows it.
-      key={`view-${view}-${iconsOnly}`}
+      key={`view-${view}-icons`}
       sliding={false}
       fillWidth={false}
-      compact={iconsOnly}
       aria-label={t.filters.view}
       value={view}
-      onValueChange={(v) => saveView(v as View)}
-      buttons={views.map((v) => ({
+      onValueChange={(v) => {
+        startTransition(() => router.replace(viewHref(pathname, params, v as View), { scroll: false }));
+      }}
+      buttons={viewTabDefs.map((v) => ({
         tone: "brand" as const,
         value: v.value,
-        prefixIcon: v.icon,
-        ...(iconsOnly ? { "aria-label": v.label, size: "s" as const } : { label: v.label }),
+        prefixIcon: v.prefixIcon,
+        "aria-label": v.label,
+        size: "m" as const,
       }))}
     />
   );
-  // Filters in the sheet, counted on its button (search stays outside it).
+
   const activeFilters =
     Number(filters.country !== "all") + Number(filters.series !== "all") + Number(filters.distance !== "all") + Number(filters.itraOnly);
-
-
 
   return (
     <Column maxWidth="l" gap="32" s={{ gap: "16" }}>
@@ -257,8 +307,9 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
         />
       )}
 
-      {/* Phones: search, the filter sheet and the distance chips stay pinned under the top bar while the list scrolls. */}
+      {/* Phone sticky bar */}
       <Column
+        className="sticky-filter-bar"
         hide
         s={{ hide: false }}
         position="sticky"
@@ -268,7 +319,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
         gap="8"
         paddingY="8"
         paddingX="24"
-        style={{ top: "67px" /* the top bar's height */, marginInline: "calc(-1 * var(--static-space-24))" }}
+        style={{ top: "var(--static-space-56)", marginInline: "calc(-1 * var(--static-space-24))" }}
       >
         <Row gap="8" vertical="center">
           <Row flex={1} minWidth="0">
@@ -294,7 +345,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
           {(["all", ...bucketKeys] as RaceFilters["distance"][]).map((b) => (
             <Button
               key={b}
-              size="s"
+              size="m"
               rounded
               role="radio"
               aria-checked={filters.distance === b}
@@ -309,7 +360,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
       </Column>
 
       <Column gap="16" id={FILTERS_ID}>
-        {/* Desktop and tablet: every filter in view. */}
+        {/* Desktop / tablet: filters and PageTabs view switcher */}
         <Column gap="16" s={{ hide: true }}>
           <Row gap="12" vertical="center" wrap>
             <Row flex={1} minWidth="16rem">
@@ -319,21 +370,20 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
             {series.length > 0 && <Row minWidth="12rem">{seriesSelect("bar")}</Row>}
             {itraCheckbox("bar")}
           </Row>
-          {/* One row: the distance switch scrolls before it ever pushes the views onto a line of their own. */}
           <Row gap="12" vertical="center" horizontal="between">
             <Row flex={1} minWidth="0">
               {distanceControl(false)}
             </Row>
-            {/* Tablets: the view switch drops its labels so both switches keep one row. */}
+            {/* Desktop: PageTabs with labels */}
             <Row style={{ flexShrink: 0 }} m={{ hide: true }}>
-              {viewControl(false)}
+              {viewPageTabs}
             </Row>
+            {/* Tablet: icons only */}
             <Row style={{ flexShrink: 0 }} hide m={{ hide: false }}>
-              {viewControl(true)}
+              {viewIconControl}
             </Row>
           </Row>
         </Column>
-
 
         <Drawer
           open={sheetOpen}
@@ -379,15 +429,17 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
                 {t.filters.clear}
               </Button>
             )}
-            {/* Phones: the view switch sits beside the count, as icons. */}
+            {/* Phone: view icons beside the count */}
             <Row hide s={{ hide: false }}>
-              {viewControl(true)}
+              {viewIconControl}
             </Row>
           </Row>
         </Row>
       </Column>
 
-      {shown.length === 0 ? (
+      {view === "calendar" ? (
+        <RaceAgenda races={shown} date={month} onDateChange={setMonth} />
+      ) : shown.length === 0 ? (
         <Column background="surface" border radius="l" padding="40">
           <EmptyState
             visual={<Summi size="l" mood="confused" />}
@@ -401,17 +453,14 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
           />
         </Column>
       ) : view === "list" ? (
-        // The table pages itself.
         <RaceList races={shown} />
       ) : view === "cards" ? (
         <>
           <RaceCards races={page} />
           {more}
         </>
-      ) : view === "map" ? (
-        <RaceMap races={shown} />
       ) : (
-        <RaceAgenda races={shown} month={month} onMonthChange={setMonth} />
+        <RaceMap races={shown} />
       )}
     </Column>
   );

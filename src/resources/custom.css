@@ -4,6 +4,77 @@
   color: var(--neutral-on-background-strong);
 }
 
+/* No component borders: separation comes from surface tone and spacing.
+   Controls whose border is the control itself keep it: checkboxes, radios,
+   switches, the loading spinner (inside role="status") and the slider thumb. */
+:where(*:not([role="checkbox"], [role="radio"], [role="switch"], [role="status"] *, :has(> input[type="range"]) *)),
+:where(*:not([role="checkbox"], [role="radio"], [role="switch"], [role="status"] *, :has(> input[type="range"]) *))::before,
+:where(*:not([role="checkbox"], [role="radio"], [role="switch"], [role="status"] *, :has(> input[type="range"]) *))::after {
+  border-width: 0 !important;
+}
+
+/* Without a border a field needs a filled background that stands apart from
+   the page and from cards, plus a clear aqua ring when it has focus. */
+[data-surface="field"] {
+  background-color: var(--neutral-alpha-medium) !important;
+}
+[data-theme="light"] [data-surface="field"] {
+  background-color: color-mix(in srgb, var(--neutral-solid-strong) 22%, transparent) !important;
+}
+[data-surface="field"]:has(:focus-visible),
+.focused [data-surface="field"] {
+  outline: var(--static-space-2) solid var(--brand-solid-strong) !important;
+  outline-offset: 2px;
+}
+
+.header-search-trigger {
+  border: 1px solid var(--neutral-border-medium) !important;
+}
+
+[data-role="dropdown-portal"] > [role="none"] {
+  --surface-background: color-mix(in srgb, var(--neutral-background-medium) 80%, black);
+  background-color: var(--surface-background);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 18%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-surface="field"]:hover:not(:has(:disabled)):not(:has(:focus-visible)) {
+    background-color: var(--neutral-alpha-strong) !important;
+  }
+}
+
+.interactive-field [data-surface="field"]:has([aria-expanded="true"]) {
+  outline: var(--static-space-2) solid var(--brand-solid-strong);
+  outline-offset: 2px;
+}
+
+.interactive-field [data-surface="field"]:has([aria-invalid="true"]) {
+  outline-color: var(--danger-border-strong);
+  box-shadow: inset 0 0 0 1px var(--danger-border-strong);
+}
+
+/* Once UI's month span includes a day-cell border that this site removes. */
+.race-calendar [role="row"]:has(> [role="gridcell"]) {
+  --calendar-lane-height: 2.875rem;
+}
+
+.race-calendar [role="gridcell"] > [style*="--calendar-span"] {
+  width: calc(var(--calendar-span) * 100% - 2 * var(--static-space-2));
+}
+
+.race-calendar button[data-solid="true"] {
+  min-height: 2.625rem;
+}
+
+.race-calendar-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* Distances, climbs and dates line up in columns. */
 table,
 [data-tabular] {
@@ -41,4 +112,156 @@ table,
   color: var(--neutral-on-background-strong);
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+
+/* MapPopup renders its close IconButton before children without a z-index;
+   Once UI layout children default to position: relative and otherwise stack
+   above the close button and intercept pointer events. */
+.race-map-popup > button[aria-label] {
+  z-index: 1;
+}
+
+/* Lift open map popups above Once UI's zoom controls (.controls sits at z-index: 2
+   after .canvas in DOM order, which otherwise covers the popup's close button). */
+.maplibregl-marker:has(.race-map-popup) {
+  z-index: 3 !important;
+}
+
+/* Give the mobile sheet drag handle a 44px touch area without adding blank height. */
+.sheet-handle::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -20px 0;
+}
+
+/* Native touch & scroll polish across interactive controls and bottom sheets. */
+button,
+a,
+[role="button"],
+[role="tab"],
+[role="radio"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[role="dialog"] {
+  overscroll-behavior-y: contain;
+}
+
+.sticky-topbar,
+.sticky-filter-bar {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Keep modal dialogs solid over maps and content. */
+[role="dialog"][aria-modal="true"] {
+  background-color: var(--neutral-background-medium) !important;
+}
+
+/* Native horizontal snap rail for mobile RaceCards. */
+.race-card-rail {
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  margin-inline: calc(-1 * var(--static-space-24));
+  padding-inline: var(--static-space-24);
+  scroll-padding-inline: var(--static-space-24);
+}
+
+.race-card-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.race-card-rail-item {
+  flex: 0 0 84%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* Give horizontal BarChart plots right padding so the end axis label never clips. */
+.course-comparison .overflow-hidden {
+  padding-inline-end: var(--static-space-12);
+}
+
+@media (max-width: 768px) {
+  .newsletter-submit {
+    width: 100%;
+  }
+
+  .series-rail {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    margin-inline: calc(-1 * var(--static-space-24));
+    padding-inline: var(--static-space-24);
+  }
+
+  .series-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .series-rail > li {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .calendar-hero-shine {
+    animation: calendar-hero-shine 3s ease-in-out infinite;
+  }
+
+  @keyframes calendar-hero-shine {
+    0%, 100% { opacity: 0.75; }
+    50% { opacity: 1; }
+  }
+}
+
+/* No red, orange or blue (brand rule since 9 Dec 2026). Once UI's "warning"
+   tone is yellow, which reads brown on the dark page, so it is remapped to a
+   soft aqua: Once UI's aqua mixed 45/55 with mint, so the
+   brand's lightness with about half its colour. It colours
+   notes and warnings, the "climb" stretches on course maps (steep ones use
+   the brand) and the middle distance groups (buckets in lib/race-utils.ts).
+   "danger" stays red, for real form errors only. */
+:root {
+  --function-warning-100: oklch(0.1410 0.0140 201.01);
+  --function-warning-200: oklch(0.1972 0.0192 193.57);
+  --function-warning-300: oklch(0.3666 0.0349 193.50);
+  --function-warning-400: oklch(0.4631 0.0431 192.33);
+  --function-warning-500: oklch(0.5548 0.0506 188.73);
+  --function-warning-600: oklch(0.6641 0.0598 187.66);
+  --function-warning-700: oklch(0.7610 0.0673 186.90);
+  --function-warning-800: oklch(0.8608 0.0681 185.06);
+  --function-warning-900: oklch(0.9033 0.0618 183.32);
+  --function-warning-1000: oklch(0.9448 0.0449 183.16);
+  --function-warning-1100: oklch(0.9651 0.0292 182.20);
+  --function-warning-1200: oklch(0.9848 0.0171 184.17);
+  --function-warning-600-15: oklch(0.6641 0.0598 187.66 / 0.15);
+  --function-warning-600-30: oklch(0.6641 0.0598 187.66 / 0.30);
+  --function-warning-600-50: oklch(0.6641 0.0598 187.66 / 0.50);
+}
+
+/* The sand palette (picked in the account menu, data-brand="custom"): warnings,
+   climbs and the middle distance groups use its warm stone greys instead of
+   the soft aqua above, so nothing aqua shows. */
+[data-brand="custom"] {
+  --function-warning-100: var(--scheme-neutral-100);
+  --function-warning-200: var(--scheme-neutral-200);
+  --function-warning-300: var(--scheme-neutral-300);
+  --function-warning-400: var(--scheme-neutral-400);
+  --function-warning-500: var(--scheme-neutral-500);
+  --function-warning-600: var(--scheme-neutral-600);
+  --function-warning-700: var(--scheme-neutral-700);
+  --function-warning-800: var(--scheme-neutral-800);
+  --function-warning-900: var(--scheme-neutral-900);
+  --function-warning-1000: var(--scheme-neutral-1000);
+  --function-warning-1100: var(--scheme-neutral-1100);
+  --function-warning-1200: var(--scheme-neutral-1200);
+  --function-warning-600-15: var(--scheme-neutral-600-15);
+  --function-warning-600-30: var(--scheme-neutral-600-30);
+  --function-warning-600-50: var(--scheme-neutral-600-50);
 }

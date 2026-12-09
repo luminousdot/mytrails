@@ -17,6 +17,7 @@ import {
   Table,
   Tag,
   Text,
+  useLayout,
 } from "@once-ui-system/core";
 import { useId, useState } from "react";
 import { fill } from "../i18n";
@@ -75,6 +76,8 @@ export function FuelPlan({
   titleVariant?: "display-strong-xs" | "heading-strong-s";
 }) {
   const { lang, t } = useI18n();
+  const { maxWidth } = useLayout();
+  const phone = maxWidth("s");
   const f = t.fuel;
   const id = useId();
   const { me, races } = useFuelState();
@@ -189,9 +192,9 @@ export function FuelPlan({
               <Source mine={over.dur != null} onReset={() => setOverride(race.slug, pick.i, "dur", undefined)} />
             </Row>
           </Column>
-          <Row gap="4">
-            <IconButton icon="minus" variant="secondary" tooltip={f.less} disabled={dur <= DUR_MIN} onClick={() => stepDur(-1)} />
-            <IconButton icon="plus" variant="secondary" tooltip={f.more} disabled={dur >= DUR_MAX} onClick={() => stepDur(1)} />
+          <Row gap="8">
+            <IconButton size="l" icon="minus" variant="secondary" tooltip={f.less} disabled={dur <= DUR_MIN} onClick={() => stepDur(-1)} />
+            <IconButton size="l" icon="plus" variant="secondary" tooltip={f.more} disabled={dur >= DUR_MAX} onClick={() => stepDur(1)} />
           </Row>
         </Row>
         {pastCutoff && <Feedback tone="warning" description={fill(f.overCutoff, { n: n(pick.time_limit_hours!, 1) })} />}
@@ -277,7 +280,7 @@ export function FuelPlan({
       <Row gap="8" wrap>
         <Button
           variant="secondary"
-          size="s"
+          size="m"
           prefixIcon="settings"
           aria-expanded={adjusting}
           aria-controls={`${id}-adjust`}
@@ -285,7 +288,7 @@ export function FuelPlan({
         >
           {f.adjust}
         </Button>
-        <Button variant="secondary" size="s" prefixIcon="table" onClick={() => setTable(true)}>
+        <Button variant="secondary" size="m" prefixIcon="table" onClick={() => setTable(true)}>
           {f.hourByHour}
         </Button>
       </Row>
@@ -298,7 +301,7 @@ export function FuelPlan({
               aria-label={f.pace}
               value={me.level}
               onValueChange={(v) => setMe({ level: v as Level })}
-              buttons={LEVELS.map((l) => ({ value: l, label: f.paces[l], size: "s" }))}
+              buttons={LEVELS.map((l) => ({ value: l, label: f.paces[l], size: "m" }))}
             />
           </Field>
 
@@ -312,7 +315,7 @@ export function FuelPlan({
               aria-label={f.conditions}
               value={cond}
               onValueChange={(v) => setOverride(race.slug, pick.i, "cond", v as Conditions)}
-              buttons={CONDS.map((c) => ({ value: c, label: f.conds[c], size: "s" }))}
+              buttons={CONDS.map((c) => ({ value: c, label: f.conds[c], size: "m" }))}
             />
             <Text textVariant="body-default-xs" onBackground="neutral-weak">
               {f.condsHint[cond]}
@@ -325,7 +328,7 @@ export function FuelPlan({
               aria-label={f.gut}
               value={String(me.tol)}
               onValueChange={(v) => setMe({ tol: Number(v) })}
-              buttons={GUTS.map(([k, g]) => ({ value: String(g), label: `${f.guts[k]} · ${g}`, size: "s" }))}
+              buttons={GUTS.map(([k, g]) => ({ value: String(g), label: `${f.guts[k]} · ${g}`, size: "m" }))}
             />
           </Field>
 
@@ -380,8 +383,10 @@ export function FuelPlan({
       <Dialog
         open={table}
         onClose={() => setTable(false)}
+        variant={phone ? "sheet" : "center"}
         title={fill(f.tableTitle, { name: distanceLabel(pick) })}
         description={`${fmtTime(dur)} · ${f.conds[cond]} · ${me.tol} g/h`}
+        background="page"
       >
         <HourTable blocks={blocks} start={start} totals={totals} />
       </Dialog>

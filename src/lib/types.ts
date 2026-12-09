@@ -1,3 +1,5 @@
+import type { PublishedRegistration, RegistrationMode } from "./registration-config";
+
 // Shape of data/races.json (crawler/merge.py), plus races organisers publish.
 
 export type RaceDistance = {
@@ -31,6 +33,8 @@ export type Race = {
   /** A light copy of the course, [lng, lat] points, when we have its route: drawn on map covers. */
   track?: [number, number][];
   registration_url?: string;
+  registration_mode?: RegistrationMode;
+  registration?: PublishedRegistration;
   itra_url?: string;
   itra_points?: number;
   description?: string;
@@ -56,6 +60,8 @@ export type Race = {
   };
   /** Where the data came from, organiser's own source first. */
   sources?: string[];
+  /** The race's official logo, when its organiser gave one. */
+  logo_url?: string;
   distances: RaceDistance[];
   source: string;
 };
@@ -106,7 +112,7 @@ export type RaceDataset = {
 };
 
 /** Distance buckets runners actually plan around. */
-export type DistanceBucket = "short" | "marathon" | "long" | "ultra";
+export type DistanceBucket = "short" | "half" | "marathon" | "long" | "ultra";
 
 export type RaceFilters = {
   country: string; // "all" or a country name

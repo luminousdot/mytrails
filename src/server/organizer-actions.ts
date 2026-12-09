@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import { createSubmission, newSubmissionId, storeUpload, SUBMISSIONS_TAG } from "../lib/organizer";
 import { validate, type DraftErrors, type ErrorCode, type OrganizerContact, type RaceDraft, type Submission } from "../lib/organizer-types";
+import { getSession } from "../lib/auth/session";
 import { getRace } from "../lib/races";
 
 export type SubmitResult = { ok: true; id: string } | { ok: false; errors: DraftErrors; message?: ErrorCode };
@@ -24,8 +25,13 @@ export async function submitRace(form: FormData): Promise<SubmitResult> {
   const { kind, race, organizer, claimNote } = payload;
   const errors = validate(race, organizer, kind, claimNote);
 
+  const organizerSession = await getSession();
+  if (race.registration_mode === "mytrails" && !organizerSession) errors.registration = "registrationSignIn";
+
   const claimed = kind === "claim" && payload.claimSlug ? await getRace(payload.claimSlug) : null;
   if (kind === "claim" && !claimed) return { ok: false, errors, message: "noClaimTarget" };
+
+  if (claimed?.registration) return { ok: false, errors: {}, message: "registrationAlreadyHosted" };
 
   const photos = [...form.entries()].filter(([k, v]) => k.startsWith("photo-") && v instanceof File) as [string, File][];
   for (const [, f] of photos) {
@@ -55,6 +61,7 @@ export async function submitRace(form: FormData): Promise<SubmitResult> {
     status: "pending",
     submitted_at: new Date().toISOString(),
     claim_note: kind === "claim" ? claimNote.trim() : undefined,
+    organizer_user_id: organizerSession?.user.id,
     organizer: { ...organizer, name: organizer.name.trim(), email: organizer.email.trim() },
     race,
   });

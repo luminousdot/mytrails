@@ -8,7 +8,7 @@ import { authClient } from "../lib/auth/client";
 import { daysUntil } from "../lib/race-utils";
 import { useSavedRaces } from "../lib/saved-races";
 import type { Race } from "../lib/types";
-import { ALL_RACES_ID } from "./HomeSections";
+import { ALL_RACES_ID } from "../lib/anchors";
 import { RaceList } from "./RaceList";
 import { Summi } from "./Summi";
 

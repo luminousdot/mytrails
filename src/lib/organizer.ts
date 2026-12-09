@@ -124,6 +124,18 @@ async function toRace(s: Submission, existing: Race | undefined): Promise<Race> 
     d.position ?? start ?? (await geocode(d.city, d.country)) ?? (existing ? [existing.lng, existing.lat] : [20.46, 44.81]);
 
   const photos = d.photos ?? [];
+  const registration = d.registration_mode === "mytrails" && d.registration && s.organizer_user_id
+    ? {
+        ...d.registration,
+        submissionId: s.id,
+        courses: d.distances.flatMap((course, index) => course.registration_enabled === false ? [] : [{
+          id: `${s.id}-${index + 1}`,
+          name: course.name,
+          km: course.distance_km ?? undefined,
+          capacity: course.registration_capacity ?? null,
+        }]),
+      }
+    : undefined;
   return {
     ...(existing ?? {}),
     id,
@@ -136,7 +148,10 @@ async function toRace(s: Submission, existing: Race | undefined): Promise<Race> 
     lat: position[1],
     lng: position[0],
     website: d.website || existing?.website,
-    registration_url: d.registration_url || existing?.registration_url,
+    registration_url: d.registration_mode && d.registration_mode !== "external"
+      ? undefined : d.registration_url || existing?.registration_url,
+    registration_mode: d.registration_mode,
+    registration,
     description: d.description || existing?.description,
     cover: photos[0] ? { url: photos[0], source: "organiser" } : existing?.cover,
     photos: photos.slice(1),
@@ -161,6 +176,7 @@ export async function reviewSubmission(
   if (decision === "approved") {
     const published = await readDoc<Race[]>("published", []);
     const existing = s.claim ? (published.find((r) => r.id === s.claim?.raceId) ?? (await findListed(s.claim.raceId))) : undefined;
+    if (existing?.registration && existing.registration.submissionId !== s.id) throw new Error("This race already has mytrail.run registration");
     const race = await toRace(s, existing);
     const taken = new Set(published.filter((r) => r.id !== race.id).map((r) => r.slug));
     if (!existing && taken.has(race.slug)) race.slug = `${race.slug}-${race.date_start.slice(0, 4)}`;
@@ -207,4 +223,36 @@ export async function markReportDone(id: string): Promise<void> {
   if (!report) throw new Error(`No report ${id}`);
   report.status = "done";
   await writeDoc("reports", all);
+}
+
+/**
+ * Removes a race from the published list (organiser-submitted races).
+ * For crawled races that are not in the published list this has no effect;
+ * use hideRace instead.
+ */
+export async function deletePublishedRace(raceId: string): Promise<void> {
+  const published = await readDoc<Race[]>("published", []);
+  await writeDoc("published", published.filter((r) => r.id !== raceId));
+}
+
+/**
+ * Hides a crawled race from the calendar by adding its id to a blocklist.
+ * Organisers' own races (source === "organiser") are removed from the
+ * published list instead; this only applies to crawled ones.
+ */
+export async function hideRace(raceId: string): Promise<void> {
+  const hidden = await readDoc<string[]>("hidden-races", []);
+  if (!hidden.includes(raceId)) {
+    await writeDoc("hidden-races", [...hidden, raceId]);
+  }
+}
+
+export async function unhideRace(raceId: string): Promise<void> {
+  const hidden = await readDoc<string[]>("hidden-races", []);
+  await writeDoc("hidden-races", hidden.filter((id) => id !== raceId));
+}
+
+export async function getHiddenRaceIds(): Promise<Set<string>> {
+  const hidden = await readDoc<string[]>("hidden-races", []);
+  return new Set(hidden);
 }

@@ -3,12 +3,18 @@ import type { DistanceBucket, Race, RaceFilters } from "./types";
 
 type Tone = "neutral" | "brand" | "accent" | "info" | "success" | "warning" | "danger";
 
-/** Distance buckets and their fixed colours; the words are in the dictionaries (t.buckets). */
+/**
+ * Distance buckets and their colours; the words are in the dictionaries (t.buckets).
+ * One aqua scale that gets stronger with distance, no red, orange or blue:
+ * neutral for the short ones, soft aqua ("warning", remapped in custom.css)
+ * for marathon and long, full aqua for ultra.
+ */
 export const buckets: Record<DistanceBucket, { tone: Tone }> = {
-  short: { tone: "success" },
-  marathon: { tone: "accent" },
+  short: { tone: "neutral" },
+  half: { tone: "neutral" },
+  marathon: { tone: "warning" },
   long: { tone: "warning" },
-  ultra: { tone: "danger" },
+  ultra: { tone: "brand" },
 };
 
 export const bucketKeys = Object.keys(buckets) as DistanceBucket[];
@@ -18,7 +24,8 @@ export function longest(race: Race) {
 }
 
 export function bucketOf(km?: number): DistanceBucket {
-  if (!km || km < 21) return "short";
+  if (!km || km < 20) return "short";
+  if (km < 35) return "half";
   if (km < 45) return "marathon";
   if (km < 80) return "long";
   return "ultra";

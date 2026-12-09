@@ -89,28 +89,12 @@ export function RaceMapHeader({ race }: { race: Race }) {
         <HeaderSearch />
       </Row>
 
-      {/* What this viewer can do here, then the account menu (with language and theme), as on other pages. */}
+      {/* Organiser tools, then the account menu (with language and theme), as on other pages. Runners sign up from the race panel. */}
       <Row gap="8" vertical="center" paddingRight="8" style={{ flexShrink: 0 }}>
-        {viewer === "organizer" ? <OrganizerActions race={race} /> : <RunnerActions race={race} />}
+        {viewer === "organizer" && <OrganizerActions race={race} />}
         <AccountMenu viewer={viewer} />
       </Row>
     </Row>
-  );
-}
-
-/** Runner: sign up. */
-function RunnerActions({ race }: { race: Race }) {
-  const { t } = useI18n();
-  const h = t.raceHeader;
-  const signUp = race.registration_url ?? race.website;
-  return (
-    <>
-      {signUp && (
-        <Button size="m" suffixIcon="arrowUpRight" href={signUp}>
-          {h.signUp}
-        </Button>
-      )}
-    </>
   );
 }
 
@@ -235,7 +219,7 @@ function completeness(race: Race, sampleAid: boolean): { key: FieldKey; ok: bool
     { key: "start", ok: ds.some((d) => d.start_time) },
     { key: "photo", ok: Boolean(race.cover || race.photos?.length) },
     { key: "description", ok: Boolean(race.description) },
-    { key: "signUp", ok: Boolean(race.registration_url) },
+    { key: "signUp", ok: Boolean(race.registration_url || race.registration) },
     { key: "limits", ok: ds.length > 0 && ds.every((d) => d.time_limit_hours) },
   ];
 }

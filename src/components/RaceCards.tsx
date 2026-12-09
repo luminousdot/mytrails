@@ -11,8 +11,9 @@ import { RaceCover } from "./RaceCover";
 
 
 /**
- * Race cards in a grid. With `swipe`, phones get one row to swipe through
- * instead of a tall stack (home sections, where the full list follows).
+ * Race cards in a grid. With `swipe`, phones get a Scroller track instead of
+ * a tall stack — touch-draggable, edge-faded, one card at a time (home page
+ * featured strip).
  */
 export function RaceCards({ races, swipe }: { races: Race[]; swipe?: boolean }) {
   const grid = (
@@ -28,18 +29,16 @@ export function RaceCards({ races, swipe }: { races: Race[]; swipe?: boolean }) 
   return (
     <>
       {grid}
+      {/* Phone: native horizontal snap rail. */}
       <Row
-        as="ul"
         hide
         s={{ hide: false }}
         gap="12"
-        overflowX="auto"
-        scrollbar="minimal"
         paddingBottom="8"
-        style={{ scrollSnapType: "x mandatory", marginInline: "calc(-1 * var(--static-space-24))", paddingInline: "var(--static-space-24)" }}
+        className="race-card-rail"
       >
         {races.map((race) => (
-          <Column as="li" key={race.id} style={{ flex: "0 0 82%", scrollSnapAlign: "center" }}>
+          <Column key={race.id} className="race-card-rail-item">
             <RaceCard race={race} />
           </Column>
         ))}
@@ -56,7 +55,7 @@ function RaceCard({ race }: { race: Race }) {
   const days = daysUntil(race.date_start);
 
   return (
-    <Card href={localePath(lang, `/races/${race.slug}`)} fillHeight direction="column" style={{ width: "100%", overflow: "hidden" }}>
+    <Card href={localePath(lang, `/races/${race.slug}`)} fillHeight direction="column" border={false} style={{ width: "100%", overflow: "hidden" }}>
       <Column fillWidth height="160px">
         <RaceCover race={race} />
       </Column>

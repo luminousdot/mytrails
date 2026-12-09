@@ -172,7 +172,7 @@ export function SeriesSeasons({ races }: { races: SeriesRace[] }) {
                     )}
                   </Column>
                   {e.canceled ? (
-                    <Tag size="s" tone="danger">
+                    <Tag size="s" tone="neutral">
                       {s.canceled}
                     </Tag>
                   ) : (
