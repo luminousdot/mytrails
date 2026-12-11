@@ -37,6 +37,7 @@ export function SiteFooter() {
         { label: t.tools.pace.title, href: localePath(lang, "/tools/trail-pace-calculator") },
         { label: t.tools.nutrition.title, href: localePath(lang, "/tools/fuel-planner") },
         { label: t.tools.season.title, href: localePath(lang, "/tools/season-planner") },
+        { label: t.tools.shoes.title, href: localePath(lang, "/tools/shoe-finder") },
       ],
     },
     {
