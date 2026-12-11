@@ -14,7 +14,7 @@ import {
   VisuallyHidden,
 } from "@once-ui-system/core";
 import { usePathname } from "next/navigation";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { fill, localePath } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
 import { authClient } from "../../lib/auth/client";
@@ -35,8 +35,9 @@ export const WIZARD_START: WizardPosition = { step: 0, done: false, sentTo: "", 
 /**
  * One question per step, with a progress bar and Back / Continue, after the
  * Once UI handbook's onboarding pattern (Once UI ships no stepper of its own).
- * The last step asks for an email or a sign-in; the results show after it,
- * and the server emails the runner a copy.
+ * Signed-in runners already gave us their email, so their last question
+ * leads straight to the results (with an "email me a copy" button there).
+ * Everyone else gets a last step that asks for an email or a sign-in.
  */
 export function ToolWizard({
   id,
@@ -67,11 +68,18 @@ export function ToolWizard({
   const [busy, setBusy] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  const total = steps.length + 1;
-  const step = Math.min(position.step, steps.length);
+  const signedEmail = session?.user.email;
+  const total = signedEmail ? steps.length : steps.length + 1;
+  const step = Math.min(position.step, total - 1);
   const finishing = step === steps.length;
   const current = steps[step];
-  const signedEmail = session?.user.email;
+  const lastQuestion = Boolean(signedEmail) && step === steps.length - 1;
+
+  // Back from sign-in on the email step: they're signed in now, so show the results.
+  const backFromSignIn = Boolean(signedEmail) && !position.done && position.step >= steps.length;
+  useEffect(() => {
+    if (backFromSignIn) setPosition({ done: true, sent: null, sentTo: "" });
+  }, [backFromSignIn, setPosition]);
   const emailError = !signedEmail && touched && !validEmail(email.trim()) ? w.badEmail : undefined;
 
   const go = (n: number) => {
@@ -99,6 +107,9 @@ export function ToolWizard({
         ) : null}
         {results}
         <Row gap="8" wrap>
+          {signedEmail && !position.sent && (
+            <Button variant="primary" prefixIcon="mail" loading={busy} onClick={submit}>{busy ? w.sending : w.emailCopy}</Button>
+          )}
           <Button variant="secondary" prefixIcon="edit" onClick={() => setPosition({ done: false, step: 0 })}>{w.edit}</Button>
           <Button variant="tertiary" prefixIcon="refresh" onClick={onRestart}>{w.restart}</Button>
         </Row>
@@ -128,9 +139,7 @@ export function ToolWizard({
 
       {finishing && (
         <Column gap="16" maxWidth="32rem">
-          {signedEmail ? (
-            <Text textVariant="body-default-m" onBackground="neutral-strong">{fill(w.signedIn, { email: signedEmail })}</Text>
-          ) : (
+          {!signedEmail && (
             <>
               <Input
                 id={`${id}-email`}
@@ -153,7 +162,7 @@ export function ToolWizard({
           )}
           <Row>
             <Button size="l" suffixIcon="arrowRight" loading={busy} onClick={submit}>
-              {busy ? w.sending : signedEmail ? w.sendSigned : w.send}
+              {busy ? w.sending : w.send}
             </Button>
           </Row>
           {!signedEmail && (
@@ -177,9 +186,11 @@ export function ToolWizard({
 
       <Row horizontal="between" gap="8" paddingTop="8">
         <Button variant="tertiary" prefixIcon="chevronLeft" disabled={step === 0} onClick={() => go(step - 1)}>{w.back}</Button>
-        {!finishing && (
+        {!finishing && (lastQuestion ? (
+          <Button suffixIcon="arrowRight" disabled={current.ready === false} onClick={() => setPosition({ done: true, sent: null, sentTo: "" })}>{w.sendSigned}</Button>
+        ) : (
           <Button suffixIcon="chevronRight" disabled={current.ready === false} onClick={() => go(step + 1)}>{w.next}</Button>
-        )}
+        ))}
       </Row>
     </Column>
   );

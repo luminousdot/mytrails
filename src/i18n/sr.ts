@@ -1057,7 +1057,7 @@ export const sr: Dictionary = {
       or: "ili",
       signIn: "Prijavi se",
       signInHint: "Prijavljeni trkači odmah dobijaju rezultate i mogu da čuvaju trke.",
-      signedIn: "Nalog: {email}. Tamo šaljemo rezultate.",
+      emailCopy: "Pošalji mi kopiju mejlom",
       sendSigned: "Prikaži moje rezultate",
       newsletter: "Šaljite mi i mesečni mejl sa novim trkama",
       sent: "Poslato na {email}. Pogledaj inbox (i spam, za svaki slučaj).",

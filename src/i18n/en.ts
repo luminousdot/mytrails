@@ -1060,7 +1060,7 @@ export const en = {
       or: "or",
       signIn: "Sign in instead",
       signInHint: "Signed-in runners get their results sent straight away, and can save races.",
-      signedIn: "Signed in as {email}. We'll email your results there.",
+      emailCopy: "Email me a copy",
       sendSigned: "Show my results",
       newsletter: "Also send me the monthly email with new races",
       sent: "Sent to {email}. Check your inbox (and the spam folder, just in case).",
