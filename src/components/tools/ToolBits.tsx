@@ -7,15 +7,16 @@ import { useI18n } from "../../i18n/I18nProvider";
 import { formatDates, formatGain, formatKm } from "../../lib/race-utils";
 import { hm, mss, type Estimate } from "../../lib/trail-tools";
 import type { Race, RaceDistance } from "../../lib/types";
+import { TOOL_PATHS, type ToolName } from "../../lib/tool-inputs";
 
-export type ToolKey = "pace" | "predictor" | "nutrition" | "season" | "shoes";
+export type ToolKey = ToolName;
 
 export const TOOLS: { key: ToolKey; path: string; icon: IconName; group: "race" | "plan" }[] = [
-  { key: "predictor", path: "/tools/race-time-predictor", icon: "trendUp", group: "race" },
-  { key: "pace", path: "/tools/trail-pace-calculator", icon: "time", group: "race" },
-  { key: "nutrition", path: "/tools/fuel-planner", icon: "food", group: "plan" },
-  { key: "season", path: "/tools/season-planner", icon: "calendar", group: "plan" },
-  { key: "shoes", path: "/tools/shoe-finder", icon: "shoe", group: "plan" },
+  { key: "predictor", path: TOOL_PATHS.predictor, icon: "trendUp", group: "race" },
+  { key: "pace", path: TOOL_PATHS.pace, icon: "time", group: "race" },
+  { key: "nutrition", path: TOOL_PATHS.nutrition, icon: "food", group: "plan" },
+  { key: "season", path: TOOL_PATHS.season, icon: "calendar", group: "plan" },
+  { key: "shoes", path: TOOL_PATHS.shoes, icon: "shoe", group: "plan" },
 ];
 
 /** A card per tool, linking to its page. */
