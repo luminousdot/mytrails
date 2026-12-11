@@ -92,12 +92,14 @@ table,
 /* Menus, selects and other dropdown panels stay solid on top of the theme's
    translucent surfaces, so the page doesn't show through them. Same values
    as Once UI's "filled" surface. */
-[data-theme="light"] .dropdown-portal {
+[data-theme="light"] .dropdown-portal,
+[data-theme="light"] .site-mega-menu {
   --surface-background: var(--neutral-background-weak);
   --surface-border: var(--neutral-border-medium);
   --backdrop-filter: none;
 }
-[data-theme="dark"] .dropdown-portal {
+[data-theme="dark"] .dropdown-portal,
+[data-theme="dark"] .site-mega-menu {
   --surface-background: var(--neutral-background-medium);
   --surface-border: var(--neutral-border-medium);
   --backdrop-filter: none;

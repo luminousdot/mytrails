@@ -2,7 +2,7 @@
 
 import {
   Button, Column, Drawer, Dropdown, IconButton, Logo, NavIcon,
-  Row, Text, ToggleButton, VisuallyHidden,
+  MegaMenu, Row, Text, VisuallyHidden,
 } from "@once-ui-system/core";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import { authClient } from "../lib/auth/client";
 import { app } from "../resources/app";
 import { AccountMenu } from "./AccountMenu";
 import { HeaderSearch } from "./HeaderSearch";
+import { TOOLS } from "./tools/ToolBits";
 
 function CalendarMenu({ links }: { links: string[][] }) {
   const { lang, t } = useI18n();
@@ -48,13 +49,35 @@ export function TopBar() {
       <Row gap="8" vertical="center">
         <CalendarMenu links={links} />
       </Row>
-      <Row as="nav" aria-label={t.nav.main} s={{ hide: true }} gap="4" fillWidth center>
-        {links.map(([path, label]) => {
-          const href = localePath(lang, path);
-          const active = pathname === href || (path !== "/" && pathname.startsWith(href + "/"));
-          return <ToggleButton key={path} size="s" href={href} label={label} selected={active}
-            aria-current={active ? "page" : undefined} />;
-        })}
+      <Row as="nav" aria-label={t.nav.main} s={{ hide: true }} fillWidth center>
+        <MegaMenu
+          className="site-mega-menu"
+          menuGroups={links.map(([path, label]) => {
+            const href = localePath(lang, path);
+            const active = pathname === href || (path !== "/" && pathname.startsWith(href + "/"));
+            if (path !== "/tools") return { id: path, label, href, selected: active };
+            // Tools opens a panel with every tool, grouped as on the tools page.
+            return {
+              id: path,
+              label,
+              selected: active,
+              suffixIcon: "chevronDown" as const,
+              sections: [
+                ...(["race", "plan"] as const).map((group) => ({
+                  title: group === "race" ? t.tools.groupRace : t.tools.groupPlan,
+                  links: TOOLS.filter((tool) => tool.group === group).map((tool) => ({
+                    label: t.tools[tool.key].title,
+                    description: t.tools[tool.key].short,
+                    icon: tool.icon,
+                    href: localePath(lang, tool.path),
+                    selected: pathname === localePath(lang, tool.path),
+                  })),
+                })),
+                { links: [{ label: t.tools.allTools, description: t.tools.homeLead, icon: "grid" as const, href, selected: pathname === href }] },
+              ],
+            };
+          })}
+        />
       </Row>
       <Row gap="8" vertical="center" horizontal="end">
         <HeaderSearch />
