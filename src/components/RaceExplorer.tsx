@@ -23,7 +23,7 @@ import { bucketKeys, countryName, formatDate, formatNumber, matches, seriesName,
 import type { Race, RaceFilters, RaceSeries } from "../lib/types";
 import { RaceAgenda } from "./RaceAgenda";
 import { RaceCards } from "./RaceCards";
-import { RaceList } from "./RaceList";
+import { RaceMonthList } from "./RaceMonthList";
 import { RaceMap } from "./RaceMap";
 import { SeasonStrip } from "./SeasonStrip";
 import { FILTERS_ID } from "./HeaderSearch";
@@ -453,7 +453,7 @@ function Explorer({ races, series, params }: ExplorerProps & { params: URLSearch
           />
         </Column>
       ) : view === "list" ? (
-        <RaceList races={shown} />
+        <RaceMonthList races={shown} />
       ) : view === "cards" ? (
         <>
           <RaceCards races={page} />

@@ -39,8 +39,8 @@ export function TopBar() {
   const pathname = usePathname();
   const { data: session } = authClient.useSession();
   const links = session ? [
-    ["/calendar", t.nav.calendar], ["/series", t.series.nav], ["/my-races", t.myRaces.nav], ["/blog", t.blog.nav],
-  ] : [["/", t.raceBlocks.runners], ["/organizers", t.nav.raceOrganizers], ["/blog", t.blog.nav]];
+    ["/calendar", t.nav.calendar], ["/series", t.series.nav], ["/my-races", t.myRaces.nav], ["/tools", t.tools.nav], ["/blog", t.blog.nav],
+  ] : [["/", t.raceBlocks.runners], ["/tools", t.tools.nav], ["/organizers", t.nav.raceOrganizers], ["/blog", t.blog.nav]];
   return (
     <Row as="header" className="sticky-topbar" fillWidth borderBottom background="page" paddingX="16" height="56" minHeight="56"
       vertical="center" horizontal="between" gap="16" s={{ gap: "8" }} position="sticky" top="0" zIndex={2}>

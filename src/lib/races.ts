@@ -162,3 +162,30 @@ export async function getCourseRaces(): Promise<Race[]> {
   const { races } = await getRaces();
   return races.filter((r) => r.profile && ids.has(r.id));
 }
+
+/**
+ * Upcoming races for the runner tools' pickers: only races with at least one
+ * distance in km, without the heavy fields (course line, photos, text).
+ */
+export async function getToolRaces(): Promise<Race[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PUBLISHED_TAG);
+  const { races } = await getRaces();
+  return races
+    .filter((r) => daysUntil(r.date_end ?? r.date_start) >= 0 && r.distances.some((d) => d.distance_km))
+    .map((r) => ({
+      id: r.id,
+      slug: r.slug,
+      name: r.name,
+      country: r.country,
+      city: r.city,
+      date_start: r.date_start,
+      date_end: r.date_end,
+      lat: r.lat,
+      lng: r.lng,
+      profile: r.profile,
+      distances: r.distances,
+      source: r.source,
+    }));
+}
