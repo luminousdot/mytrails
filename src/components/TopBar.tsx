@@ -62,19 +62,22 @@ export function TopBar() {
               label,
               selected: active,
               suffixIcon: "chevronDown" as const,
-              sections: [
-                ...(["race", "plan"] as const).map((group) => ({
-                  title: group === "race" ? t.tools.groupRace : t.tools.groupPlan,
-                  links: TOOLS.filter((tool) => tool.group === group).map((tool) => ({
+              // Two balanced columns: the race tools plus the hub link, then the planning tools.
+              sections: (["race", "plan"] as const).map((group) => ({
+                title: group === "race" ? t.tools.groupRace : t.tools.groupPlan,
+                links: [
+                  ...TOOLS.filter((tool) => tool.group === group).map((tool) => ({
                     label: t.tools[tool.key].title,
                     description: t.tools[tool.key].short,
                     icon: tool.icon,
                     href: localePath(lang, tool.path),
                     selected: pathname === localePath(lang, tool.path),
                   })),
-                })),
-                { links: [{ label: t.tools.allTools, description: t.tools.homeLead, icon: "grid" as const, href, selected: pathname === href }] },
-              ],
+                  ...(group === "race"
+                    ? [{ label: t.tools.allTools, description: t.tools.homeLead, icon: "grid" as const, href, selected: pathname === href }]
+                    : []),
+                ],
+              })),
             };
           })}
         />

@@ -263,3 +263,13 @@ a,
   --function-warning-600-30: var(--scheme-neutral-600-30);
   --function-warning-600-50: var(--scheme-neutral-600-50);
 }
+
+/* The Tools mega menu: Once UI anchors the panel to the trigger, which pushes
+   a wide panel off to the right. Centre it on the viewport, under the top bar. */
+.site-mega-menu > .position-absolute {
+  position: fixed !important;
+  top: calc(var(--static-space-56) + var(--static-space-4)) !important;
+  left: 50% !important;
+  transform: translateX(-50%);
+  max-width: calc(100vw - var(--static-space-32));
+}
