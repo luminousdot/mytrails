@@ -92,12 +92,14 @@ table,
 /* Menus, selects and other dropdown panels stay solid on top of the theme's
    translucent surfaces, so the page doesn't show through them. Same values
    as Once UI's "filled" surface. */
-[data-theme="light"] .dropdown-portal {
+[data-theme="light"] .dropdown-portal,
+[data-theme="light"] .site-mega-menu {
   --surface-background: var(--neutral-background-weak);
   --surface-border: var(--neutral-border-medium);
   --backdrop-filter: none;
 }
-[data-theme="dark"] .dropdown-portal {
+[data-theme="dark"] .dropdown-portal,
+[data-theme="dark"] .site-mega-menu {
   --surface-background: var(--neutral-background-medium);
   --surface-border: var(--neutral-border-medium);
   --backdrop-filter: none;
@@ -260,4 +262,14 @@ a,
   --function-warning-600-15: var(--scheme-neutral-600-15);
   --function-warning-600-30: var(--scheme-neutral-600-30);
   --function-warning-600-50: var(--scheme-neutral-600-50);
+}
+
+/* The Tools mega menu: Once UI anchors the panel to the trigger, which pushes
+   a wide panel off to the right. Centre it on the viewport, under the top bar. */
+.site-mega-menu > .position-absolute {
+  position: fixed !important;
+  top: calc(var(--static-space-56) + var(--static-space-4)) !important;
+  left: 50% !important;
+  transform: translateX(-50%);
+  max-width: calc(100vw - var(--static-space-32));
 }

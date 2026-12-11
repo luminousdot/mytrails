@@ -30,6 +30,17 @@ export function SiteFooter() {
       ],
     },
     {
+      title: t.tools.nav,
+      links: [
+        { label: t.tools.allTools, href: localePath(lang, "/tools") },
+        { label: t.tools.predictor.title, href: localePath(lang, "/tools/race-time-predictor") },
+        { label: t.tools.pace.title, href: localePath(lang, "/tools/trail-pace-calculator") },
+        { label: t.tools.nutrition.title, href: localePath(lang, "/tools/fuel-planner") },
+        { label: t.tools.season.title, href: localePath(lang, "/tools/season-planner") },
+        { label: t.tools.shoes.title, href: localePath(lang, "/tools/shoe-finder") },
+      ],
+    },
+    {
       title: f.organizers,
       links: [
         { label: t.nav.organizers, href: localePath(lang, "/organizers") },
@@ -66,7 +77,7 @@ export function SiteFooter() {
               </Text>
             </Column>
           </Column>
-          <Grid columns="2" gap="32" style={{ flex: 2 }} s={{ columns: "2" }}>
+          <Grid columns="3" gap="32" style={{ flex: 2 }} s={{ columns: "2" }}>
             {columns.map((col) => (
               <Column as="nav" key={col.title} gap="12" aria-label={col.title}>
                 <Text textVariant="label-strong-s" onBackground="neutral-strong">

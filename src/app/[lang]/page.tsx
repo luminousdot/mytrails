@@ -1,5 +1,6 @@
 import { LandingNewsletter } from "../../components/landing/LandingNewsletter";
-import { Column, Heading, Row, SmartLink } from "@once-ui-system/core";
+import { Column, Heading, Row, SmartLink, Text } from "@once-ui-system/core";
+import { ToolCards } from "../../components/tools/ToolBits";
 import { RaceHeader } from "../../components/RaceHeader";
 import { RaceExplorer } from "../../components/RaceExplorer";
 import { RaceExplorerSkeleton } from "../../components/RaceExplorerSkeleton";
@@ -74,7 +75,19 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           {/* 3. Series strip */}
           {series.length > 0 && <HomeSeriesStrip series={series} />}
 
-          {/* 4. Full race explorer */}
+          {/* 4. Free runner tools */}
+          <Column as="section" gap="20" fillWidth aria-label={t.tools.homeTitle}>
+            <Row fillWidth vertical="end" horizontal="between" gap="16" wrap>
+              <Column gap="4">
+                <Heading as="h2" textVariant="heading-strong-xl">{t.tools.homeTitle}</Heading>
+                <Text textVariant="body-default-m" onBackground="neutral-weak">{t.tools.homeLead}</Text>
+              </Column>
+              <SmartLink href={localePath(lang, "/tools")} suffixIcon="arrowRight">{t.tools.allTools}</SmartLink>
+            </Row>
+            <ToolCards />
+          </Column>
+
+          {/* 5. Full race explorer */}
           <Column as="section" id={ALL_RACES_ID} gap="24" fillWidth style={{ scrollMarginTop: "var(--static-space-80)" }}>
             <Row fillWidth wrap gap="16" vertical="center" horizontal="between">
               <Heading as="h2" textVariant="heading-strong-xl">
