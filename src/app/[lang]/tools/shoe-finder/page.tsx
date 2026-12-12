@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const { lang, t } = await pageLang(params);
   return (
-    <ToolPage lang={lang} t={t} title={t.tools.shoes.title} lead={t.tools.shoes.lead}>
+    <ToolPage lang={lang} t={t} tool="shoes" title={t.tools.shoes.title} lead={t.tools.shoes.lead}>
       <ShoeFinder />
     </ToolPage>
   );

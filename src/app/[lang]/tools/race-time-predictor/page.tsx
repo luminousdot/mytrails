@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const [{ lang, t }, races] = await Promise.all([pageLang(params), getToolRaces()]);
   return (
-    <ToolPage lang={lang} t={t} title={t.tools.predictor.title} lead={t.tools.predictor.lead}>
+    <ToolPage lang={lang} t={t} tool="predictor" title={t.tools.predictor.title} lead={t.tools.predictor.lead}>
       <Suspense>
         <RacePredictor races={races} />
       </Suspense>

@@ -1,0 +1,50 @@
+{
+  "predictor": {
+    "url": "https://images.unsplash.com/photo-1699959560616-aa17ace76879?ixid=M3w5Nzg0NjR8MHwxfHNlYXJjaHwzfHx0cmFpbCUyMHJ1bm5pbmclMjByYWNlJTIwbW91bnRhaW5zfGVufDF8MHx8fDE3OTcxMDExMzZ8MA&ixlib=rb-4.1.0",
+    "color": "#8c8c59",
+    "alt": "a group of people hiking up a mountain",
+    "photographer": "Lucas Canino",
+    "profile": "https://unsplash.com/@lcanino?utm_source=mytrail.run&utm_medium=referral",
+    "link": "https://unsplash.com/photos/a-group-of-people-hiking-up-a-mountain-lUNh8-Zhqo4?utm_source=mytrail.run&utm_medium=referral"
+  },
+  "pace": {
+    "url": "https://images.unsplash.com/photo-1781696594088-2e8f82073bb4?ixid=M3w5Nzg0NjR8MHwxfHNlYXJjaHw0fHx0cmFpbCUyMHJ1bm5lciUyMHJ1bm5pbmclMjBtb3VudGFpbiUyMHBhdGh8ZW58MXwwfHx8MTc5NzEwMTEzNnww&ixlib=rb-4.1.0",
+    "color": "#8cc0f3",
+    "alt": "Man trail running on a sunny mountain landscape",
+    "photographer": "Vincent Tavernier",
+    "profile": "https://unsplash.com/@vincent_tavernier?utm_source=mytrail.run&utm_medium=referral",
+    "link": "https://unsplash.com/photos/man-trail-running-on-a-sunny-mountain-landscape-GnvMXWMghbs?utm_source=mytrail.run&utm_medium=referral"
+  },
+  "season": {
+    "url": "https://images.unsplash.com/photo-1760715651666-c3e408bfdda7?ixid=M3w5Nzg0NjR8MHwxfHNlYXJjaHwzfHxtb3VudGFpbiUyMHRyYWlsJTIwcnVubmVyJTIwYXV0dW1ufGVufDF8MHx8fDE3OTcxMDExMzd8MA&ixlib=rb-4.1.0",
+    "color": "#a6a6a6",
+    "alt": "Hiker with backpack walks on a trail in the mountains",
+    "photographer": "Alex Moliski",
+    "profile": "https://unsplash.com/@alexmoliski?utm_source=mytrail.run&utm_medium=referral",
+    "link": "https://unsplash.com/photos/hiker-with-backpack-walks-on-a-trail-in-the-mountains-aN30srK3lVY?utm_source=mytrail.run&utm_medium=referral"
+  },
+  "nutrition": {
+    "url": "https://images.unsplash.com/photo-1515630982616-22be983f612b?ixid=M3w5Nzg0NjR8MHwxfHNlYXJjaHw2fHx0cmFpbCUyMHJ1bm5lciUyMGRyaW5raW5nJTIwd2F0ZXJ8ZW58MXwwfHx8MTc5NzEwMTEzN3ww&ixlib=rb-4.1.0",
+    "color": "#c0d9f3",
+    "alt": "person drinking beverage in front of mountain covered by clouds",
+    "photographer": "Drew Farwell",
+    "profile": "https://unsplash.com/@drewfarwell?utm_source=mytrail.run&utm_medium=referral",
+    "link": "https://unsplash.com/photos/person-drinking-beverage-in-front-of-mountain-covered-by-clouds-RLLDw920rTk?utm_source=mytrail.run&utm_medium=referral"
+  },
+  "shoes": {
+    "url": "https://images.unsplash.com/photo-1696964904681-7ae16f82ceef?ixid=M3w5Nzg0NjR8MHwxfHNlYXJjaHw0fHx0cmFpbCUyMHJ1bm5pbmclMjBzaG9lc3xlbnwxfDB8fHwxNzk3MTAxMTM4fDA&ixlib=rb-4.1.0",
+    "color": "#d9c08c",
+    "alt": "a woman running up a hill in the mountains",
+    "photographer": "Audrey Langlois",
+    "profile": "https://unsplash.com/@fossette_audrey?utm_source=mytrail.run&utm_medium=referral",
+    "link": "https://unsplash.com/photos/a-woman-running-up-a-hill-in-the-mountains-xtZc0f1wt4Y?utm_source=mytrail.run&utm_medium=referral"
+  },
+  "strength": {
+    "url": "https://images.unsplash.com/photo-1489244094604-1758de9a6728?ixid=M3w5Nzg0NjR8MHwxfHNlYXJjaHw2fHx0cmFpbCUyMHJ1bm5lciUyMGNsaW1iaW5nJTIwc3RlZXAlMjB1cGhpbGx8ZW58MXwwfHx8MTc5NzEwMTE0MXww&ixlib=rb-4.1.0",
+    "color": "#f3c073",
+    "alt": "three persons running downhill during golden hour",
+    "photographer": "Todd Diemer",
+    "profile": "https://unsplash.com/@todd_diemer?utm_source=mytrail.run&utm_medium=referral",
+    "link": "https://unsplash.com/photos/three-persons-running-downhill-during-golden-hour-ckfkPwCEMNs?utm_source=mytrail.run&utm_medium=referral"
+  }
+}

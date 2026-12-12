@@ -287,3 +287,19 @@ a,
 [data-theme="light"] .exercise-clip--dark {
   display: none;
 }
+
+/* Light mode: the tool boxes and photo cards sit on a warm glow, so plain surface reads grey. */
+[data-theme="light"] .tool-photo-card,
+[data-theme="light"] .tool-photo-card.surface-background,
+[data-theme="light"] .tool-photo-card .surface-background,
+[data-theme="light"] .tool-area .surface-background {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+/* Hover: a thin outline (asked for by Vlada, the one exception to no borders). */
+.tool-photo-card {
+  transition: box-shadow 0.15s ease;
+}
+.tool-photo-card:hover {
+  box-shadow: inset 0 0 0 1px var(--neutral-alpha-strong);
+}
