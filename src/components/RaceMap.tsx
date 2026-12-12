@@ -105,9 +105,20 @@ function ClusterPopup({
   );
 }
 
-export function RaceMap({ races, hero }: { races: Race[]; hero?: boolean }) {
+export function RaceMap({
+  races,
+  hero,
+  openRace,
+}: {
+  races: Race[];
+  hero?: boolean;
+  /** A race whose card is already open when the map loads (the home hero opens the next start). */
+  openRace?: Race;
+}) {
   const { lang, t } = useI18n();
-  const [popup, setPopup] = useState<PopupState | null>(null);
+  const [popup, setPopup] = useState<PopupState | null>(() =>
+    openRace ? { kind: "race", race: openRace, position: [openRace.lng, openRace.lat] } : null,
+  );
 
   const items = useMemo<Item[]>(
     () => races.map((race) => ({ id: race.id, race, position: [race.lng, race.lat] as [number, number] })),

@@ -185,7 +185,7 @@ export function RaceHeader({
 
           {/* ── Every upcoming race on one map of Southeast Europe, at the hero's size ── */}
           <Column fillWidth radius="l" overflow="hidden" style={{ height: "520px" }}>
-            <RaceMap races={upcoming} hero />
+            <RaceMap races={upcoming} hero openRace={next} />
           </Column>
         </Column>
       </Column>
