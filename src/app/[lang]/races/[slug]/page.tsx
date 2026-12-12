@@ -14,6 +14,11 @@ import { CourseComparison, RaceCountdown, RaceFaq } from "../../../../components
 import { RegistrationCTA } from "../../../../components/RegistrationCTA";
 import { ReportError } from "../../../../components/ReportError";
 import { TopBar } from "../../../../components/TopBar";
+import { SectionNav, type NavSection } from "../../../../components/SectionNav";
+import { Background2 } from "../../../../components/tools/Background2";
+
+/** Sections stop below the sticky header when the side nav jumps to them. */
+const ANCHOR = { scrollMarginTop: "5rem" };
 import {
   bucketOf, directionsUrl, firstStart, formatDates, formatGain, countryName, formatKm, formatNumber, longest, place, seriesName, toDate } from "../../../../lib/race-utils";
 import { getProfile, getRace, getRaces, getRoute } from "../../../../lib/races";
@@ -60,11 +65,34 @@ export default async function RacePage({ params }: { params: Params }) {
     })
     .slice(0, 3);
 
+  const sections: NavSection[] = [
+    { id: "overview", label: r.overview, icon: "info" },
+    { id: "distances", label: r.distancesNav, icon: "mountains" },
+    { id: "where", label: r.where, icon: "mapPin" },
+    { id: "profile", label: r.profile, icon: "trend" },
+    { id: "fuel", label: t.fuel.title, icon: "food" },
+    { id: "faq", label: t.raceBlocks.faq, icon: "list" },
+    ...(race.photos?.length ? [{ id: "photos", label: r.photos, icon: "eye" as const }] : []),
+    ...(sameMonth.length > 0 ? [{ id: "same-month", label: r.sameMonth, icon: "calendar" as const }] : []),
+  ];
+
   return (
     <>
       <TopBar />
-      <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80" s={{ paddingTop: "20", paddingBottom: "48" }}>
-        <Column maxWidth="l" fillWidth gap="40" s={{ gap: "24" }}>
+      <Column as="main" id="main" position="relative" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80" s={{ paddingX: "16", paddingTop: "20", paddingBottom: "48" }}>
+        <Background2 style={{ height: "48rem", zIndex: 0 }} />
+        <Row fillWidth horizontal="center" gap="48" position="relative" zIndex={1}>
+        <Column as="aside" style={{ width: "14rem", flexShrink: 0 }} position="sticky" top="80" fitHeight paddingTop="4" m={{ hide: true }}>
+          <SectionNav title={r.onThisPage} sections={sections} />
+        </Column>
+        <Column maxWidth="44rem" fillWidth gap="40" s={{ gap: "24" }}>
+          {/* Only a real photo earns the banner; without one, the "Where" map below shows the place. */}
+          {race.cover && (
+            <Column radius="l" overflow="hidden" height="22rem" s={{ height: "14rem" }}>
+              <RaceCover race={race} />
+            </Column>
+          )}
+
           <Breadcrumbs
             items={[
               { label: t.common.allRaces, href: localePath(lang, "/"), prefixIcon: "chevronLeft" },
@@ -89,13 +117,6 @@ export default async function RacePage({ params }: { params: Params }) {
               <SaveShare race={race} />
             </Row>
           </Row>
-
-          {/* Only a real photo earns the banner; without one, the "Where" map below shows the place. */}
-          {race.cover && (
-            <Column radius="l" border overflow="hidden" height="22rem" s={{ height: "14rem" }}>
-              <RaceCover race={race} />
-            </Column>
-          )}
 
           {raceSeries.map((s) => (
             <Row
@@ -131,10 +152,7 @@ export default async function RacePage({ params }: { params: Params }) {
             </Row>
           ))}
 
-          {/* Two columns from here: the race on the left, the fuel plan as a sticky sidebar.
-              Below the m breakpoint the sidebar hides and the plan sits after the stats instead. */}
-          <Row fillWidth gap="40" vertical="start" m={{ direction: "column", gap: "24" }}>
-            <Column flex={1} fillWidth gap="40" s={{ gap: "24" }} style={{ minWidth: 0 }}>
+          <Column as="section" id="overview" aria-label={r.overview} fillWidth gap="24" style={ANCHOR}>
               <Grid columns="4" gap="12" m={{ columns: "2" }}>
                 <Stat label={r.starts} value={<Column gap="8"><StartsIn date={race.date_start} /><RaceCountdown date={race.date_start} /></Column>} />
                 <Stat label={r.longestDistance} value={formatKm(top?.distance_km, lang)} />
@@ -178,8 +196,9 @@ export default async function RacePage({ params }: { params: Params }) {
                   <ReportError slug={race.slug} raceName={race.name} />
                 </Row>
               </Column>
+          </Column>
 
-              <Column gap="12">
+              <Column as="section" id="distances" gap="12" style={ANCHOR}>
                 <Heading as="h2" textVariant="display-strong-xs">
                   {plural(lang, race.distances.length, r.distancesTitle)}
                 </Heading>
@@ -224,7 +243,7 @@ export default async function RacePage({ params }: { params: Params }) {
                 <CourseComparison distances={race.distances} />
               </Column>
 
-              <Column gap="12">
+              <Column as="section" id="where" gap="12" style={ANCHOR}>
                 <Heading as="h2" textVariant="display-strong-xs">
                   {r.where}
                 </Heading>
@@ -237,7 +256,7 @@ export default async function RacePage({ params }: { params: Params }) {
                 </Text>
               </Column>
 
-              <Column gap="12">
+              <Column as="section" id="profile" gap="12" style={ANCHOR}>
                 <Heading as="h2" textVariant="display-strong-xs">
                   {r.profile}
                 </Heading>
@@ -253,14 +272,16 @@ export default async function RacePage({ params }: { params: Params }) {
                 )}
               </Column>
 
-              <Column hide m={{ hide: false }}>
+              <Column as="section" id="fuel" style={ANCHOR}>
                 <FuelPlan race={race} />
               </Column>
 
-              <RaceFaq />
+              <Column as="section" id="faq" style={ANCHOR}>
+                <RaceFaq />
+              </Column>
 
               {race.photos && race.photos.length > 0 && (
-                <Column gap="12">
+                <Column as="section" id="photos" gap="12" style={ANCHOR}>
                   <Heading as="h2" textVariant="display-strong-xs">
                     {r.photos}
                   </Heading>
@@ -304,14 +325,8 @@ export default async function RacePage({ params }: { params: Params }) {
                 </Row>
               )}
 
-            </Column>
-            <Column as="aside" width="24rem" position="sticky" top="80" maxHeight="calc(100dvh - 6rem)" overflowY="auto" scrollbar="minimal" radius="l" m={{ hide: true }} style={{ flexShrink: 0 }}>
-              <FuelPlan race={race} />
-            </Column>
-          </Row>
-
           {sameMonth.length > 0 && (
-            <Column gap="16" borderTop paddingTop="40" s={{ paddingTop: "24" }}>
+            <Column as="section" id="same-month" gap="16" paddingTop="24" style={ANCHOR}>
               <Heading as="h2" textVariant="display-strong-xs">
                 {r.sameMonth}
               </Heading>
@@ -319,6 +334,7 @@ export default async function RacePage({ params }: { params: Params }) {
             </Column>
           )}
         </Column>
+        </Row>
       </Column>
     </>
   );
