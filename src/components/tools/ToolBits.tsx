@@ -22,35 +22,23 @@ export const TOOLS: { key: ToolKey; path: string; icon: IconName; group: "race" 
   { key: "strength", path: "/tools/leg-strength", icon: "dumbbell", group: "plan" },
 ];
 
-/** A card per tool, linking to its page. */
-export function ToolCards({ only, columns }: { only?: "race" | "plan"; columns?: "2" | "3" | "5" }) {
-  const { lang, t } = useI18n();
-  const list = only ? TOOLS.filter((x) => x.group === only) : TOOLS;
-  return (
-    <Grid columns={columns ?? (list.length === 2 || list.length === 4 ? "2" : list.length === 3 || list.length === 6 ? "3" : "5")} gap="16" m={{ columns: "2" }} s={{ columns: "1" }} fillWidth>
-      {list.map((tool) => (
-        <Card key={tool.key} href={localePath(lang, tool.path)} direction="column" padding="20" gap="16" radius="l" fill>
-          <Row width="40" height="40" radius="m" background="brand-alpha-weak" center>
-            <Icon name={tool.icon} onBackground="brand-strong" />
-          </Row>
-          <Column gap="4">
-            <Text textVariant="heading-strong-s" onBackground="neutral-strong">{t.tools[tool.key].title}</Text>
-            <Text textVariant="body-default-s" onBackground="neutral-weak" wrap="pretty">{t.tools[tool.key].short}</Text>
-          </Column>
-        </Card>
-      ))}
-    </Grid>
-  );
-}
-
 /**
  * Link-preview cards for the other tools, laid out like Once UI's OgCard:
  * the tool's photo, a small line with its icon and group, then the title.
  * Built by hand because OgCard draws borders, which the brand doesn't use.
  */
-export function ToolPhotoCards({ except, columns = "2" }: { except?: ToolKey; columns?: "2" | "3" }) {
+export function ToolPhotoCards({
+  except,
+  only,
+  columns = "2",
+}: {
+  except?: ToolKey;
+  /** One group only. Its heading then names the group, so cards show the tool's one-liner instead. */
+  only?: "race" | "plan";
+  columns?: "2" | "3";
+}) {
   const { lang, t } = useI18n();
-  const list = TOOLS.filter((x) => x.key !== except);
+  const list = TOOLS.filter((x) => x.key !== except && (!only || x.group === only));
   return (
     <Grid columns={columns} gap="16" m={{ columns: "2" }} s={{ columns: "1" }} fillWidth>
       {list.map((tool) => {
@@ -70,11 +58,16 @@ export function ToolPhotoCards({ except, columns = "2" }: { except?: ToolKey; co
             <Column fillWidth paddingX="16" paddingY="16" gap="8">
               <Row gap="8" vertical="center">
                 <Icon name={tool.icon} size="xs" onBackground="brand-strong" />
-                <Text textVariant="label-default-s" onBackground="neutral-weak">
-                  {tool.group === "race" ? t.tools.groupRace : t.tools.groupPlan}
-                </Text>
+                {!only && (
+                  <Text textVariant="label-default-s" onBackground="neutral-weak">
+                    {tool.group === "race" ? t.tools.groupRace : t.tools.groupPlan}
+                  </Text>
+                )}
               </Row>
               <Text textVariant="heading-default-s" onBackground="neutral-strong">{t.tools[tool.key].title}</Text>
+              {only && (
+                <Text textVariant="body-default-s" onBackground="neutral-weak" wrap="pretty">{t.tools[tool.key].short}</Text>
+              )}
             </Column>
           </Card>
         );
