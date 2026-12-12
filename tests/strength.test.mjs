@@ -93,3 +93,23 @@ test("sanitizeLog cleans or rejects", () => {
   ] };
   assert.deepEqual(S.sanitizeLog(dirty), { weights: { rdl: 16 }, sessions: [{ date: "2026-12-01", version: "full", sets: 3, weights: { rdl: 16 }, clean: ["rdl"] }] });
 });
+
+test("a multi-day race is race week until it ends, and recovery counts from the last day", () => {
+  const r = [{ id: "multi", date: "2026-12-11", end: "2026-12-13", km: 50 }];
+  const during = S.seasonFor("2026-12-12", r, plan);
+  assert.equal(during.race.id, "multi");
+  assert.equal(during.phase, "race");
+  assert.equal(S.adviceFor(during).rest, false);
+  const after = S.seasonFor("2026-12-14", r, plan);
+  assert.equal(after.phase, "recover");
+  assert.equal(after.daysSinceRace, 1);
+});
+
+test("appendSession adds to the stored log instead of replacing it", () => {
+  const stored = { weights: { rdl: 20 }, sessions: [{ date: "2026-12-10", version: "full", sets: 3, weights: { rdl: 20 }, clean: [] }] };
+  const fromPhone = { date: "2026-12-12", version: "short", sets: 2, weights: { calf: 4 }, clean: ["calf"] };
+  const out = S.appendSession(stored, fromPhone);
+  assert.equal(out.sessions.length, 2);
+  assert.deepEqual(out.weights, { rdl: 20, calf: 4 });
+  assert.equal(S.appendSession(stored, { date: "nope" }), null);
+});

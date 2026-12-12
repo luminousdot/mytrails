@@ -2,56 +2,82 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { authClient } from "./auth/client";
-import { MAX_SESSIONS, type LoggedSession, type StrengthLog } from "./strength";
+import type { LoggedSession, StrengthLog } from "./strength";
 
 export type FinishResult = "ok" | "signed-out" | "error";
+/** "expired": the browser thinks it is signed in but the server doesn't. */
+export type LoadState = "idle" | "loading" | "ready" | "expired" | "error";
+
+// A session the runner finished while signed out: kept in this tab so it
+// survives the trip through sign-in, then offered again on return.
+const PENDING = "mytrails:strength:pending";
+
+export function readPending(): LoggedSession | null {
+  try {
+    return JSON.parse(window.sessionStorage.getItem(PENDING) ?? "null") as LoggedSession | null;
+  } catch {
+    return null;
+  }
+}
+export function savePending(s: LoggedSession | null) {
+  try {
+    if (s) window.sessionStorage.setItem(PENDING, JSON.stringify(s));
+    else window.sessionStorage.removeItem(PENDING);
+  } catch {}
+}
 
 /**
  * The signed-in runner's leg strength log, from /api/strength. `log` is null
- * while it loads and when nobody is signed in: the tool then works without one.
+ * while it loads, when nobody is signed in, and when loading failed (`state`
+ * says which). Finishing appends one session on the server.
  */
-export function useStrengthLog(): { log: StrengthLog | null; signedIn: boolean; finish: (s: LoggedSession) => Promise<FinishResult> } {
+export function useStrengthLog() {
   const { data: session } = authClient.useSession();
   const userId = session?.user.id ?? null;
-  const [loaded, setLoaded] = useState<{ userId: string; log: StrengthLog } | null>(null);
+  const [loaded, setLoaded] = useState<{ userId: string; log: StrengthLog | null; state: LoadState } | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!userId) return;
     let live = true;
     fetch("/api/strength")
-      .then((r) => r.json() as Promise<{ log: StrengthLog | null }>)
-      .then(({ log }) => {
-        if (live && log) setLoaded({ userId, log });
+      .then(async (r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        const { log } = (await r.json()) as { log: StrengthLog | null };
+        if (live) setLoaded({ userId, log, state: log ? "ready" : "expired" });
       })
-      .catch(() => {});
+      .catch(() => {
+        if (live) setLoaded({ userId, log: null, state: "error" });
+      });
     return () => {
       live = false;
     };
-  }, [userId]);
+  }, [userId, attempt]);
 
-  const log = userId && loaded?.userId === userId ? loaded.log : null;
+  const mine = userId && loaded?.userId === userId ? loaded : null;
+  const log = mine?.log ?? null;
+  const state: LoadState = !userId ? "idle" : (mine?.state ?? "loading");
 
   const finish = useCallback(
     async (s: LoggedSession): Promise<FinishResult> => {
-      if (!userId || !log) return "signed-out";
-      const next: StrengthLog = { weights: { ...log.weights, ...s.weights }, sessions: [...log.sessions, s].slice(-MAX_SESSIONS) };
+      if (!userId) return "signed-out";
       try {
         const res = await fetch("/api/strength", {
-          method: "PUT",
+          method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ log: next }),
+          body: JSON.stringify({ session: s }),
         });
         if (res.status === 401) return "signed-out";
         if (!res.ok) return "error";
         const { log: saved } = (await res.json()) as { log: StrengthLog };
-        setLoaded({ userId, log: saved });
+        setLoaded({ userId, log: saved, state: "ready" });
         return "ok";
       } catch {
         return "error";
       }
     },
-    [userId, log],
+    [userId],
   );
 
-  return { log, signedIn: !!userId, finish };
+  return { log, state, signedIn: !!userId, finish, retry: () => setAttempt((n) => n + 1) };
 }

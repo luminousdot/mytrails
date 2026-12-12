@@ -1,6 +1,6 @@
 import { getSession } from "../../../lib/auth/session";
 import { readDoc, writeDoc } from "../../../lib/store";
-import { EMPTY_LOG, sanitizeLog, type StrengthLog } from "../../../lib/strength";
+import { appendSession, EMPTY_LOG, sanitizeLog, type StrengthLog } from "../../../lib/strength";
 
 /**
  * The signed-in runner's leg strength log (/tools/leg-strength): sessions and
@@ -16,12 +16,14 @@ export async function GET() {
   return Response.json({ log: sanitizeLog(stored) ?? EMPTY_LOG });
 }
 
-export async function PUT(request: Request) {
+/** Adds one finished session. The server appends, so a phone and a laptop never overwrite each other. */
+export async function POST(request: Request) {
   const session = await getSession();
   if (!session) return Response.json({ error: "signed out" }, { status: 401 });
-  const body = (await request.json().catch(() => null)) as { log?: unknown } | null;
-  const log = sanitizeLog(body?.log);
-  if (!log) return Response.json({ error: "bad log" }, { status: 400 });
+  const body = (await request.json().catch(() => null)) as { session?: unknown } | null;
+  const stored = sanitizeLog(await readDoc<StrengthLog>(key(session.user.id), EMPTY_LOG)) ?? EMPTY_LOG;
+  const log = appendSession(stored, body?.session);
+  if (!log) return Response.json({ error: "bad session" }, { status: 400 });
   await writeDoc(key(session.user.id), log);
   return Response.json({ log });
 }

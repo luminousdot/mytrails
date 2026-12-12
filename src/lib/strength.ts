@@ -37,7 +37,8 @@ export function sessionFor(version: Version, sets: 2 | 3): Item[] {
 
 export type Phase = "base" | "build" | "peak" | "taper" | "race" | "recover";
 export type Block = { phase: Phase; start: string; end: string; weeks: number };
-export type SeasonRace = { id: string; date: string; km: number };
+/** `date` is the first day; `end` the last day of a multi-day race (defaults to `date`). */
+export type SeasonRace = { id: string; date: string; end?: string; km: number };
 export type Planner = (today: string, raceDate: string, km: number) => { blocks: Block[]; recoverWeeks: number };
 export type Season = { race: SeasonRace | null; phase: Phase | null; daysToRace: number | null; daysSinceRace: number | null };
 
@@ -61,18 +62,20 @@ const NO_SEASON: Season = { race: null, phase: null, daysToRace: null, daysSince
  */
 export function seasonFor(today: string, races: SeasonRace[], plan: Planner): Season {
   const usable = races.filter((r) => r.km > 0);
+  const endOf = (r: SeasonRace) => r.end ?? r.date;
   const recovering = usable
     .filter((r) => {
-      const since = days(r.date, today);
+      const since = days(endOf(r), today);
       return since > 0 && since <= plan(today, r.date, r.km).recoverWeeks * 7;
     })
-    .sort((a, b) => b.date.localeCompare(a.date))[0];
+    .sort((a, b) => endOf(b).localeCompare(endOf(a)))[0];
   if (recovering) {
-    return { race: recovering, phase: "recover", daysToRace: null, daysSinceRace: days(recovering.date, today) };
+    return { race: recovering, phase: "recover", daysToRace: null, daysSinceRace: days(endOf(recovering), today) };
   }
-  const next = usable.filter((r) => r.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+  // Still running counts as race week: a multi-day race that started yesterday is not over.
+  const next = usable.filter((r) => endOf(r) >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
   if (!next) return NO_SEASON;
-  const daysToRace = days(today, next.date);
+  const daysToRace = Math.max(0, days(today, next.date));
   let phase: Phase = "base";
   if (daysToRace <= 6) phase = "race";
   else {
@@ -152,6 +155,14 @@ function cleanWeights(x: unknown): Partial<Record<ExerciseId, number>> | null {
     if (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 300) out[id] = v;
   }
   return out;
+}
+
+/** The stored log with one more session: the server appends, so two devices never overwrite each other. Null if the session is bad. */
+export function appendSession(log: StrengthLog, session: unknown): StrengthLog | null {
+  const one = sanitizeLog({ weights: {}, sessions: [session] });
+  if (!one || one.sessions.length !== 1) return null;
+  const s = one.sessions[0];
+  return sanitizeLog({ weights: { ...log.weights, ...s.weights }, sessions: [...log.sessions, s] });
 }
 
 /** The log as the API stores it: unknown keys, bad values and extra sessions dropped. Null if the shape is wrong. */
