@@ -144,7 +144,7 @@ export function LandingSteps({ lang, t, publishing = false }: { lang: Locale; t:
   return (
     <Row vertical="center" maxWidth="xl" padding="8" m={{ direction: "column-reverse" }}>
       <Column fillWidth maxWidth="28rem">
-        <ThemedShot name="organizer" alt={l.organizerAlt} aspectRatio="3 / 4" sizes="480px" />
+        <ThemedShot name="organizer-panel" alt={l.organizerAlt} aspectRatio="3 / 4" sizes="480px" />
       </Column>
       <Column fillWidth padding="xl" gap="16" horizontal="start" s={{ padding: "16" }}>
         <Heading as="h2" textVariant="display-strong-m">
