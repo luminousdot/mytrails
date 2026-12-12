@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, Column, Grid, Icon, Input, Row, Select, Text, type IconName } from "@once-ui-system/core";
+import { Card, Column, Grid, Icon, Input, Media, Row, Select, Text, ToggleButton, type IconName } from "@once-ui-system/core";
 import { useMemo } from "react";
 import { localePath } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
@@ -8,6 +8,7 @@ import { formatDates, formatGain, formatKm } from "../../lib/race-utils";
 import { hm, mss, type Estimate } from "../../lib/trail-tools";
 import type { Race, RaceDistance } from "../../lib/types";
 import { TOOL_PATHS, type ToolName } from "../../lib/tool-inputs";
+import { sizedToolPhoto, toolPhoto } from "../../lib/tool-photos";
 
 /** Tools with an email report (ToolName), plus the ones without. */
 export type ToolKey = ToolName | "strength";
@@ -39,6 +40,88 @@ export function ToolCards({ only, columns }: { only?: "race" | "plan"; columns?:
         </Card>
       ))}
     </Grid>
+  );
+}
+
+/**
+ * Link-preview cards for the other tools, laid out like Once UI's OgCard:
+ * the tool's photo, a small line with its icon and group, then the title.
+ * Built by hand because OgCard draws borders, which the brand doesn't use.
+ */
+export function ToolPhotoCards({ except, columns = "2" }: { except?: ToolKey; columns?: "2" | "3" }) {
+  const { lang, t } = useI18n();
+  const list = TOOLS.filter((x) => x.key !== except);
+  return (
+    <Grid columns={columns} gap="16" m={{ columns: "2" }} s={{ columns: "1" }} fillWidth>
+      {list.map((tool) => {
+        const photo = toolPhoto(tool.key);
+        return (
+          <Card key={tool.key} className="tool-photo-card" href={localePath(lang, tool.path)} direction="column" radius="l" padding="4" fill>
+            {photo && (
+              <Media
+                src={sizedToolPhoto(photo, 800)}
+                alt=""
+                aspectRatio="16 / 9"
+                radius="l"
+                sizes="(max-width: 768px) 100vw, 400px"
+                style={{ background: photo.color }}
+              />
+            )}
+            <Column fillWidth paddingX="16" paddingY="16" gap="8">
+              <Row gap="8" vertical="center">
+                <Icon name={tool.icon} size="xs" onBackground="brand-strong" />
+                <Text textVariant="label-default-s" onBackground="neutral-weak">
+                  {tool.group === "race" ? t.tools.groupRace : t.tools.groupPlan}
+                </Text>
+              </Row>
+              <Text textVariant="heading-default-s" onBackground="neutral-strong">{t.tools[tool.key].title}</Text>
+            </Column>
+          </Card>
+        );
+      })}
+    </Grid>
+  );
+}
+
+/**
+ * Side navigation on a tool page, after Once UI's Forum1 block:
+ * the tools in their two groups, with the open one selected.
+ */
+export function ToolSideNav({ current }: { current: ToolKey }) {
+  const { lang, t } = useI18n();
+  const groups = [
+    { key: "race", label: t.tools.groupRace },
+    { key: "plan", label: t.tools.groupPlan },
+  ] as const;
+  return (
+    <Column as="nav" aria-label={t.tools.allTools} fillWidth gap="8">
+      {groups.map((group) => (
+        <Column key={group.key} fillWidth paddingY="8" gap="12">
+          <Text onBackground="neutral-weak" marginLeft="12" textVariant="label-default-s">
+            {group.label}
+          </Text>
+          <Column fillWidth gap="4">
+            {TOOLS.filter((x) => x.group === group.key).map((tool) => (
+              <ToggleButton
+                key={tool.key}
+                fillWidth
+                horizontal="start"
+                href={localePath(lang, tool.path)}
+                selected={tool.key === current}
+                aria-current={tool.key === current ? "page" : undefined}
+              >
+                <Row vertical="center" gap="12">
+                  <Icon size="xs" name={tool.icon} onBackground={tool.key === current ? "brand-strong" : "neutral-weak"} />
+                  <Text textVariant="label-default-s" onBackground={tool.key === current ? "neutral-strong" : "neutral-medium"}>
+                    {t.tools[tool.key].title}
+                  </Text>
+                </Row>
+              </ToggleButton>
+            ))}
+          </Column>
+        </Column>
+      ))}
+    </Column>
   );
 }
 
