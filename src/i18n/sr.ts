@@ -1272,6 +1272,10 @@ export const sr: Dictionary = {
       weeks: { one: "{n} nedelja", few: "{n} nedelje", other: "{n} nedelja" },
     },
   },
+  inspector: {
+    copied: "Kopirano",
+    hint: "Option-klik za kopiranje",
+  },
   countries: {
     Serbia: "Srbija",
     "Bosnia and Herzegovina": "Bosna i Hercegovina",
