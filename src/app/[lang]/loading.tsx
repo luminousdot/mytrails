@@ -1,5 +1,5 @@
 "use client";
 
-import { HomeSkeleton } from "../../components/PageSkeletons";
+import { PageLoader } from "../../components/PageLoader";
 
-export default HomeSkeleton;
+export default PageLoader;
