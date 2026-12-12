@@ -1,12 +1,17 @@
 "use client";
 
-import { Button, Column, Heading, Icon, Row, SegmentedControl, Select, SmartLink, Text } from "@once-ui-system/core";
+import { Button, Checkbox, Column, Feedback, Heading, Icon, NumberInput, Row, SegmentedControl, Select, SmartLink, Text } from "@once-ui-system/core";
 import { usePathname } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { fill, localePath, plural } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
+import { formatDate, toDate } from "../../lib/race-utils";
 import { useSavedRaces } from "../../lib/saved-races";
-import { adviceFor, seasonFor, sessionFor, type Item, type Planner, type SeasonRace, type Version } from "../../lib/strength";
+import {
+  addWeightHint, adviceFor, seasonFor, sessionFor, sessionsThisWeek,
+  type ExerciseId, type Item, type LoggedSession, type Planner, type SeasonRace, type StrengthLog, type Version,
+} from "../../lib/strength";
+import { useStrengthLog, type FinishResult } from "../../lib/strength-log";
 import { phaseWeeks, seasonBlocks } from "../../lib/trail-tools";
 import type { Race } from "../../lib/types";
 
@@ -50,7 +55,34 @@ export function LegStrength({ races }: { races: Race[] }) {
 
   const [chosen, setChosen] = useState<Version | null>(null);
   const version: Version = chosen ?? advice?.version ?? "full";
-  const items = sessionFor(version, advice?.sets ?? 3);
+  const sets = advice?.sets ?? 3;
+  const items = sessionFor(version, sets);
+
+  // Logging, for signed-in runners: weights start from last time, ticks start empty.
+  const { log, signedIn, finish } = useStrengthLog();
+  const [draft, setDraft] = useState<Partial<Record<ExerciseId, number>>>({});
+  const [clean, setClean] = useState<ExerciseId[]>([]);
+  const [status, setStatus] = useState<FinishResult | "saving" | null>(null);
+  const weightOf = (id: ExerciseId) => draft[id] ?? log?.weights[id] ?? 0;
+
+  const onFinish = async () => {
+    if (!today) return;
+    const shown = items.flatMap((i) => (i.weighted ? [i.id as ExerciseId] : []));
+    const done: LoggedSession = {
+      date: today,
+      version,
+      sets: version === "short" ? 2 : sets,
+      weights: Object.fromEntries(shown.map((id) => [id, weightOf(id)])),
+      clean: clean.filter((id) => shown.includes(id)),
+    };
+    setStatus("saving");
+    const result = await finish(done);
+    setStatus(result);
+    if (result === "ok") {
+      setClean([]);
+      setDraft({});
+    }
+  };
 
   const seasonText = !season?.race
     ? s.offSeason
@@ -88,6 +120,8 @@ export function LegStrength({ races }: { races: Race[] }) {
         )}
       </Column>
 
+      {log && today && advice && <WeekRow done={sessionsThisWeek(log, today)} target={advice.target} extra={advice.extra} />}
+
       <SegmentedControl
         sliding={false}
         semantics="radio"
@@ -102,7 +136,16 @@ export function LegStrength({ races }: { races: Race[] }) {
 
       <Column as="ol" background="surface" radius="l" padding="24" gap="24" fillWidth>
         {items.map((item, i) => (
-          <ExerciseRow key={item.id} item={item} n={i + 1} />
+          <ExerciseRow
+            key={item.id}
+            item={item}
+            n={i + 1}
+            log={log}
+            weight={item.weighted ? weightOf(item.id as ExerciseId) : undefined}
+            onWeight={(kg) => setDraft((d) => ({ ...d, [item.id]: kg }))}
+            clean={clean.includes(item.id as ExerciseId)}
+            onClean={(on) => setClean((c) => (on ? [...c, item.id as ExerciseId] : c.filter((x) => x !== item.id)))}
+          />
         ))}
       </Column>
 
@@ -111,15 +154,36 @@ export function LegStrength({ races }: { races: Race[] }) {
         <Text textVariant="body-default-m" onBackground="neutral-medium" wrap="pretty">{s.home}</Text>
       </Column>
 
-      <Row background="surface" radius="l" padding="20" gap="16" vertical="center" horizontal="between" s={{ direction: "column", horizontal: "start" }} fillWidth>
-        <Text textVariant="body-default-m" onBackground="neutral-strong" wrap="pretty">{s.signIn}</Text>
-        <Button size="m" prefixIcon="person" href={`${localePath(lang, "/login")}?next=${encodeURIComponent(pathname)}`}>{s.signInButton}</Button>
-      </Row>
+      {log ? (
+        <Column gap="16" fillWidth>
+          <Row gap="16" vertical="center" wrap>
+            <Button size="l" prefixIcon="check" loading={status === "saving"} disabled={status === "saving"} onClick={onFinish}>{s.finish}</Button>
+            {status === "ok" && <Text textVariant="body-default-m" onBackground="brand-medium" role="status">{s.saved}</Text>}
+          </Row>
+          {status === "error" && <Feedback tone="warning" description={s.saveError} />}
+          {log.sessions.length > 0 && <History log={log} />}
+        </Column>
+      ) : null}
+
+      {(!signedIn || status === "signed-out") && (
+        <Row background="surface" radius="l" padding="20" gap="16" vertical="center" horizontal="between" s={{ direction: "column", horizontal: "start" }} fillWidth>
+          <Text textVariant="body-default-m" onBackground="neutral-strong" wrap="pretty">{status === "signed-out" ? s.signedOut : s.signIn}</Text>
+          <Button size="m" prefixIcon="person" href={`${localePath(lang, "/login")}?next=${encodeURIComponent(pathname)}`}>{s.signInButton}</Button>
+        </Row>
+      )}
     </Column>
   );
 }
 
-function ExerciseRow({ item, n }: { item: Item; n: number }) {
+function ExerciseRow({ item, n, log, weight, onWeight, clean, onClean }: {
+  item: Item;
+  n: number;
+  log: StrengthLog | null;
+  weight?: number;
+  onWeight: (kg: number) => void;
+  clean: boolean;
+  onClean: (on: boolean) => void;
+}) {
   const { t } = useI18n();
   const s = t.tools.strength;
   const text = s.items[item.id];
@@ -136,7 +200,82 @@ function ExerciseRow({ item, n }: { item: Item; n: number }) {
           <Text textVariant="label-strong-m" onBackground="brand-strong">{dose}{down}</Text>
         </Row>
         <Text textVariant="body-default-s" onBackground="neutral-medium" wrap="pretty">{text.cue}</Text>
+        {log && item.weighted && weight != null && (
+          <Row gap="16" vertical="center" paddingTop="8" wrap>
+            <NumberInput
+              id={`kg-${item.id}`}
+              size="xs"
+              label={s.kg}
+              description={s.bodyweight}
+              min={0}
+              max={300}
+              step={0.5}
+              value={weight}
+              onValueChange={onWeight}
+              fillWidth={false}
+              style={{ maxWidth: "10rem" }}
+            />
+            <Checkbox label={s.clean} checked={clean} onCheckedChange={onClean} />
+          </Row>
+        )}
+        {log && item.weighted && addWeightHint(log, item.id as ExerciseId) && (
+          <Row gap="8" vertical="center">
+            <Icon name="trendUp" size="s" onBackground="brand-medium" />
+            <Text textVariant="body-default-s" onBackground="brand-medium">{s.addWeight}</Text>
+          </Row>
+        )}
       </Column>
     </Row>
+  );
+}
+
+/** Dots for this week: solid when done, the optional extra session lighter. */
+function WeekRow({ done, target, extra }: { done: number; target: number; extra: number }) {
+  const { t } = useI18n();
+  const s = t.tools.strength;
+  const total = Math.max(target + extra, done);
+  if (total === 0) return null;
+  return (
+    <Row gap="12" vertical="center" wrap>
+      <Text textVariant="label-strong-m" onBackground="neutral-strong">{s.week}</Text>
+      <Row gap="8" aria-hidden>
+        {Array.from({ length: total }, (_, i) => (
+          <Row
+            key={i}
+            width="16"
+            height="16"
+            radius="full"
+            background={i < done ? "brand-strong" : i < target ? "brand-alpha-medium" : "neutral-alpha-weak"}
+          />
+        ))}
+      </Row>
+      <Text textVariant="body-default-s" onBackground="neutral-medium">
+        {target > 0 && done >= target ? s.weekDone : fill(s.weekCount, { done, target })}
+      </Text>
+    </Row>
+  );
+}
+
+/** The last few sessions, newest first. */
+function History({ log }: { log: StrengthLog }) {
+  const { lang, t } = useI18n();
+  const s = t.tools.strength;
+  const recent = log.sessions.slice(-5).reverse();
+  return (
+    <Column gap="8" fillWidth>
+      <Heading as="h3" textVariant="heading-strong-s">{s.history}</Heading>
+      <Column as="ul" gap="4">
+        {recent.map((x, i) => (
+          <Row as="li" key={`${x.date}-${i}`} gap="12" wrap>
+            <Text textVariant="body-default-s" onBackground="neutral-strong">
+              {formatDate(lang, toDate(x.date), { day: "numeric", month: "short" })} · {x.version === "full" ? s.historyFull : s.historyShort}
+            </Text>
+            <Text textVariant="body-default-s" onBackground="neutral-medium">
+              {Object.entries(x.weights).map(([id, kg]) => `${s.items[id as ExerciseId].name} ${kg} kg`).join(" · ")}
+            </Text>
+          </Row>
+        ))}
+      </Column>
+    </Column>
   );
 }
