@@ -277,3 +277,13 @@ a,
   margin-inline: auto;
   max-width: calc(100vw - var(--static-space-32));
 }
+
+/* Exercise clips come rendered for each theme: show the one that fits. */
+.exercise-clip,
+.exercise-clip img {
+  display: block;
+}
+[data-theme="dark"] .exercise-clip--light,
+[data-theme="light"] .exercise-clip--dark {
+  display: none;
+}

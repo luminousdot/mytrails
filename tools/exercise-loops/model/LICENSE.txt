@@ -1,0 +1,4 @@
+Superhero_Male_FullBody and Superhero_Female_FullBody: from "Universal Base Characters" [Standard] by Quaternius,
+https://quaternius.itch.io/universal-base-characters
+Licence: CC0 1.0 Universal (public domain), https://creativecommons.org/publicdomain/zero/1.0/
+Only the meshes and skeleton are used; textures are not included.
