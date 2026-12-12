@@ -1169,7 +1169,7 @@ export const en = {
     strength: {
       title: "Leg strength for trail",
       short: "One 20-minute session for climbs and descents, and how often to do it this season.",
-      lead: "Vert.run strength coach Željko Radović gives almost every trail runner the same four movements: a step-up for climbing, a slow step-down for descending, a hinge for the back of the legs, and calf raises. Here they are as one short session, with how often to do it in each part of your season.",
+      lead: "Strength coach Željko Radović gives almost every trail runner the same four movements: a step-up for climbing, a slow step-down for descending, a hinge for the back of the legs, and calf raises. Here they are as one short session, with how often to do it in each part of your season.",
       version: "Session length",
       full: "Full · 20 min",
       shortVersion: "Short · 10 min",
