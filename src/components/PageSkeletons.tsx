@@ -1,9 +1,8 @@
 "use client";
 
 import { Column, Grid, Row, Skeleton } from "@once-ui-system/core";
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useI18n } from "../i18n/I18nProvider";
-import { TopBar } from "./TopBar";
 
 /**
  * Loading placeholders that keep each page's real frame (header, column widths,
@@ -11,15 +10,11 @@ import { TopBar } from "./TopBar";
  */
 
 /**
- * The header reads the address, which Next.js can't know while it pre-renders
- * a skeleton; an empty bar of the same height holds its place until it can.
+ * A bar the height of the header. The real TopBar reads the address, which
+ * stalls Next.js when it pre-renders a skeleton, so the bar only holds its place.
  */
 function Header() {
-  return (
-    <Suspense fallback={<Row fillWidth height="56" minHeight="56" background="page" />}>
-      <Header />
-    </Suspense>
-  );
+  return <Row fillWidth height="56" minHeight="56" background="page" />;
 }
 
 /** Home and any page without its own skeleton: hero text, two buttons, the map block. */
