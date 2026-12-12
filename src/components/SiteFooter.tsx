@@ -38,6 +38,7 @@ export function SiteFooter() {
         { label: t.tools.nutrition.title, href: localePath(lang, "/tools/fuel-planner") },
         { label: t.tools.season.title, href: localePath(lang, "/tools/season-planner") },
         { label: t.tools.shoes.title, href: localePath(lang, "/tools/shoe-finder") },
+        { label: t.tools.strength.title, href: localePath(lang, "/tools/leg-strength") },
       ],
     },
     {
