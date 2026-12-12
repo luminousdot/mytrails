@@ -1166,7 +1166,7 @@ export const sr: Dictionary = {
     strength: {
       title: "Snaga nogu za trail",
       short: "Jedan trening od 20 minuta za uspone i spustove, i koliko često da ga radiš ove sezone.",
-      lead: "Željko Radović, trener snage, skoro svakom trail trkaču daje ista četiri pokreta: iskorak na stepenik za uspon, spori silazak sa stepenika za spust, pregib u kukovima za zadnju stranu nogu i podizanje na prste. Ovde su kao jedan kratak trening, uz to koliko često da ga radiš u kom delu sezone.",
+      lead: "Trail trener Željko Radović skoro svakom trail trkaču daje ista četiri pokreta: iskorak na stepenik za uspon, spori silazak sa stepenika za spust, pregib u kukovima za zadnju stranu nogu i podizanje na prste. Ovde su kao jedan kratak trening, uz to koliko često da ga radiš u kom delu sezone.",
       version: "Dužina treninga",
       full: "Ceo · 20 min",
       shortVersion: "Kratak · 10 min",
