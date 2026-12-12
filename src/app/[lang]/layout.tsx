@@ -15,6 +15,7 @@ import { RaceIndexLoader } from "../../components/RaceIndexLoader";
 import { PageBackground } from "../../components/PageBackground";
 import { SiteFooter } from "../../components/SiteFooter";
 import { TabBar } from "../../components/TabBar";
+import { UiInspector } from "../../components/UiInspector";
 import { Providers } from "../../components/Providers";
 import { defaultLocale, getDictionary, hasLocale, intlLocale, locales } from "../../i18n";
 import { I18nProvider } from "../../i18n/I18nProvider";
@@ -89,6 +90,8 @@ export default async function RootLayout({
             <Suspense fallback={null}>
               <RaceIndexLoader />
             </Suspense>
+            {/* Hold Option to name what's under the cursor: superadmin and local dev only. */}
+            <UiInspector />
           </Column>
         </I18nProvider>
       </Providers>

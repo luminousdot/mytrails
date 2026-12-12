@@ -1275,6 +1275,10 @@ export const en = {
       weeks: p({ one: "{n} week", other: "{n} weeks" }),
     },
   },
+  inspector: {
+    copied: "Copied",
+    hint: "Option-click to copy",
+  },
   countries: {} as Record<string, string>,
 };
 
