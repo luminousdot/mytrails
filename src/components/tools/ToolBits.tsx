@@ -9,7 +9,8 @@ import { hm, mss, type Estimate } from "../../lib/trail-tools";
 import type { Race, RaceDistance } from "../../lib/types";
 import { TOOL_PATHS, type ToolName } from "../../lib/tool-inputs";
 
-export type ToolKey = ToolName;
+/** Tools with an email report (ToolName), plus the ones without. */
+export type ToolKey = ToolName | "strength";
 
 export const TOOLS: { key: ToolKey; path: string; icon: IconName; group: "race" | "plan" }[] = [
   { key: "predictor", path: TOOL_PATHS.predictor, icon: "trendUp", group: "race" },
@@ -17,6 +18,7 @@ export const TOOLS: { key: ToolKey; path: string; icon: IconName; group: "race" 
   { key: "nutrition", path: TOOL_PATHS.nutrition, icon: "food", group: "plan" },
   { key: "season", path: TOOL_PATHS.season, icon: "calendar", group: "plan" },
   { key: "shoes", path: TOOL_PATHS.shoes, icon: "shoe", group: "plan" },
+  { key: "strength", path: "/tools/leg-strength", icon: "dumbbell", group: "plan" },
 ];
 
 /** A card per tool, linking to its page. */
@@ -24,7 +26,7 @@ export function ToolCards({ only, columns }: { only?: "race" | "plan"; columns?:
   const { lang, t } = useI18n();
   const list = only ? TOOLS.filter((x) => x.group === only) : TOOLS;
   return (
-    <Grid columns={columns ?? (list.length === 2 ? "2" : list.length === 3 ? "3" : "5")} gap="16" m={{ columns: "2" }} s={{ columns: "1" }} fillWidth>
+    <Grid columns={columns ?? (list.length === 2 || list.length === 4 ? "2" : list.length === 3 || list.length === 6 ? "3" : "5")} gap="16" m={{ columns: "2" }} s={{ columns: "1" }} fillWidth>
       {list.map((tool) => (
         <Card key={tool.key} href={localePath(lang, tool.path)} direction="column" padding="20" gap="16" radius="l" fill>
           <Row width="40" height="40" radius="m" background="brand-alpha-weak" center>

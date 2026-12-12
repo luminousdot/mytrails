@@ -168,12 +168,25 @@ export async function getCourseRaces(): Promise<Race[]> {
  * distance in km, without the heavy fields (course line, photos, text).
  */
 export async function getToolRaces(): Promise<Race[]> {
+  return lightRaces(0);
+}
+
+/**
+ * The same, plus races that ended in the last five weeks: the leg strength
+ * tool keeps a runner in recovery after a race they saved.
+ */
+export async function getStrengthRaces(): Promise<Race[]> {
+  return lightRaces(-35);
+}
+
+/** Races ending no earlier than `fromDays` from today, in the light shape. */
+async function lightRaces(fromDays: number): Promise<Race[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(PUBLISHED_TAG);
   const { races } = await getRaces();
   return races
-    .filter((r) => daysUntil(r.date_end ?? r.date_start) >= 0 && r.distances.some((d) => d.distance_km))
+    .filter((r) => daysUntil(r.date_end ?? r.date_start) >= fromDays && r.distances.some((d) => d.distance_km))
     .map((r) => ({
       id: r.id,
       slug: r.slug,
