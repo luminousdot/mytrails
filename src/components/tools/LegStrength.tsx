@@ -12,7 +12,9 @@ import {
   type ExerciseId, type Item, type LoggedSession, type Planner, type SeasonRace, type StrengthLog, type Version,
 } from "../../lib/strength";
 import { readPending, savePending, useOwnRace, useStrengthLog, type FinishResult } from "../../lib/strength-log";
+import { CLIPS } from "../../lib/exercise-loops";
 import { phaseWeeks, seasonBlocks } from "../../lib/trail-tools";
+import { ExerciseLoop } from "./ExerciseLoop";
 import type { Race } from "../../lib/types";
 
 const plan: Planner = (today, raceDate, km) => ({ blocks: seasonBlocks(today, raceDate, km), recoverWeeks: phaseWeeks(km).recover });
@@ -243,9 +245,18 @@ function ExerciseRow({ item, n, log, weight, onWeight, clean, onClean }: {
   const down = item.downSeconds ? ` · ${fill(s.dose.down, { s: item.downSeconds })}` : "";
   return (
     <Row as="li" gap="16" vertical="start" fillWidth>
-      <Row width="32" height="32" radius="full" background="brand-alpha-weak" center flex={0} style={{ flexShrink: 0 }}>
-        <Text textVariant="label-strong-s" onBackground="brand-strong">{n}</Text>
-      </Row>
+      {CLIPS.has(item.id) ? (
+        <Column background="brand-alpha-weak" radius="m" padding="4" style={{ flexShrink: 0, position: "relative" }}>
+          <ExerciseLoop id={item.id} size={128} />
+          <Row position="absolute" top="4" left="4" width="24" height="24" radius="full" background="page" center>
+            <Text textVariant="label-strong-xs" onBackground="brand-strong">{n}</Text>
+          </Row>
+        </Column>
+      ) : (
+        <Row width="32" height="32" radius="full" background="brand-alpha-weak" center flex={0} style={{ flexShrink: 0 }}>
+          <Text textVariant="label-strong-s" onBackground="brand-strong">{n}</Text>
+        </Row>
+      )}
       <Column gap="4" fillWidth>
         <Row gap="12" horizontal="between" vertical="baseline" wrap fillWidth>
           <Heading as="h3" textVariant="heading-strong-s">{text.name}</Heading>

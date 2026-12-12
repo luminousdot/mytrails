@@ -48,3 +48,6 @@ next-env.d.ts
 /public/uploads/
 /data/newsletter/
 /data/tool-leads/
+
+# Exercise loop render frames (re-made by tools/exercise-loops)
+/tools/exercise-loops/out/

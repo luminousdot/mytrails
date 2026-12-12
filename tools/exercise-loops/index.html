@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Exercise loops: render</title>
+<style>
+  body { margin: 0; font: 13px system-ui, sans-serif; background: #8a8a8a; }
+  #stage { display: flex; gap: 12px; padding: 12px; }
+  canvas { background: repeating-conic-gradient(#999 0 25%, #aaa 0 50%) 0 0 / 16px 16px; }
+  #log { padding: 0 12px; white-space: pre; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "three/addons/": "/node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="log"></div>
+<script type="module" src="./render.js"></script>
+</body>
+</html>
