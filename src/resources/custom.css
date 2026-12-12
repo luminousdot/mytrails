@@ -265,11 +265,15 @@ a,
 }
 
 /* The Tools mega menu: Once UI anchors the panel to the trigger, which pushes
-   a wide panel off to the right. Centre it on the viewport, under the top bar. */
+   a wide panel off to the right. Centre it on the viewport, under the top bar.
+   Centred with left/right + auto margins, not a transform: Once UI's open
+   animation sets `transform` itself, which would undo the centring while it
+   runs and make the panel open off to the right, then jump to the middle. */
 .site-mega-menu > .position-absolute {
   position: fixed !important;
   top: calc(var(--static-space-56) + var(--static-space-4)) !important;
-  left: 50% !important;
-  transform: translateX(-50%);
+  left: 0 !important;
+  right: 0 !important;
+  margin-inline: auto;
   max-width: calc(100vw - var(--static-space-32));
 }
