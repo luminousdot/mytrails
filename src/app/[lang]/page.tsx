@@ -1,6 +1,6 @@
 import { LandingNewsletter } from "../../components/landing/LandingNewsletter";
 import { Column, Heading, Row, SmartLink, Text } from "@once-ui-system/core";
-import { ToolCards } from "../../components/tools/ToolBits";
+import { ToolPhotoCards } from "../../components/tools/ToolBits";
 import { RaceHeader } from "../../components/RaceHeader";
 import { RaceExplorer } from "../../components/RaceExplorer";
 import { RaceExplorerSkeleton } from "../../components/RaceExplorerSkeleton";
@@ -9,7 +9,7 @@ import { ALL_RACES_ID } from "../../lib/anchors";
 import { TopBar } from "../../components/TopBar";
 import { HomeStats } from "../../components/HomeStats";
 import { HomeSeriesStrip } from "../../components/HomeSeriesStrip";
-import { getCourseRaces, getHeroCourses, getRaces, getUpcomingRaces } from "../../lib/races";
+import { getCourseRaces, getRaces, getUpcomingRaces } from "../../lib/races";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { intlLocale, locales, localePath } from "../../i18n";
@@ -26,7 +26,6 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { lang, t } = await pageLang(params);
   const { races, series, crawled_at } = await getRaces();
-  const courses = await getHeroCourses();
   const courseRaces = await getCourseRaces();
 
   const countryCount = new Set(races.map((r) => r.country)).size;
@@ -42,7 +41,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         races={races}
         countries={countryCount}
         crawledAt={crawled_at}
-        courses={courses}
       />
       <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="32" paddingBottom="80" s={{ paddingTop: "24" }}>
         <Column maxWidth="l" gap="64" fillWidth s={{ gap: "40" }}>
@@ -84,7 +82,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               </Column>
               <SmartLink href={localePath(lang, "/tools")} suffixIcon="arrowRight">{t.tools.allTools}</SmartLink>
             </Row>
-            <ToolCards />
+            <ToolPhotoCards columns="3" />
           </Column>
 
           {/* 5. Full race explorer */}

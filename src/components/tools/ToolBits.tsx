@@ -48,11 +48,11 @@ export function ToolCards({ only, columns }: { only?: "race" | "plan"; columns?:
  * the tool's photo, a small line with its icon and group, then the title.
  * Built by hand because OgCard draws borders, which the brand doesn't use.
  */
-export function ToolPhotoCards({ except }: { except?: ToolKey }) {
+export function ToolPhotoCards({ except, columns = "2" }: { except?: ToolKey; columns?: "2" | "3" }) {
   const { lang, t } = useI18n();
   const list = TOOLS.filter((x) => x.key !== except);
   return (
-    <Grid columns="2" gap="16" s={{ columns: "1" }} fillWidth>
+    <Grid columns={columns} gap="16" m={{ columns: "2" }} s={{ columns: "1" }} fillWidth>
       {list.map((tool) => {
         const photo = toolPhoto(tool.key);
         return (
@@ -63,7 +63,7 @@ export function ToolPhotoCards({ except }: { except?: ToolKey }) {
                 alt=""
                 aspectRatio="16 / 9"
                 radius="l"
-                sizes="(max-width: 768px) 100vw, 352px"
+                sizes="(max-width: 768px) 100vw, 400px"
                 style={{ background: photo.color }}
               />
             )}
