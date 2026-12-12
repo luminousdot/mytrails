@@ -42,6 +42,37 @@ function rawName(type: unknown): string | null {
   return t.displayName || t.name || t.render?.displayName || t.render?.name || null;
 }
 
+/** Once UI writes token props onto elements as classes; read them back as props. */
+const SIDES: Record<string, string> = { x: "X", y: "Y", top: "Top", bottom: "Bottom", left: "Left", right: "Right" };
+const FAMILIES = new Set(["display", "heading", "body", "label", "code"]);
+
+function tokens(el: Element): string {
+  const classes = (el.getAttribute("class") ?? "").split(/\s+/).filter(Boolean);
+  const out: string[] = [];
+  let family = "", weight = "", size = "";
+  for (const full of classes) {
+    // Breakpoint variants (s-padding-x-16) apply on smaller screens.
+    const bp = /^(xs|s|m|l|xl)-(.+)$/.exec(full);
+    const c = bp && /^(padding|margin|g-|radius|max-width)/.test(bp[2]) ? bp[2] : full;
+    const at = c === full ? "" : ` (${bp![1]})`;
+    let m: RegExpExecArray | null;
+    if ((m = /^(padding|margin)(?:-(x|y|top|bottom|left|right))?-(\w+)$/.exec(c))) out.push(`${m[1]}${m[2] ? SIDES[m[2]] : ""} ${m[3]}${at}`);
+    else if ((m = /^g-(\w+)$/.exec(c))) out.push(`gap ${m[1]}${at}`);
+    else if ((m = /^radius-([\w-]+)$/.exec(c))) out.push(`radius ${m[1]}${at}`);
+    else if ((m = /^max-width-(\w+)$/.exec(c))) out.push(`maxWidth ${m[1]}${at}`);
+    else if ((m = /^([a-z]+)-on-(background|solid)-(\w+)$/.exec(c))) out.push(`${m[2] === "solid" ? "onSolid" : "onBackground"} ${m[1]}-${m[3]}`);
+    else if ((m = /^([a-z]+)-background(?:-([\w-]+))?$/.exec(c))) out.push(`background ${m[2] ? `${m[1]}-${m[2]}` : m[1]}`);
+    else if ((m = /^([a-z]+)-solid-(\w+)$/.exec(c))) out.push(`solid ${m[1]}-${m[2]}`);
+    else if ((m = /^font-(\w+)$/.exec(c))) {
+      if (FAMILIES.has(m[1])) family = m[1];
+      else if (["strong", "default"].includes(m[1])) weight = m[1];
+      else if (/^(xs|s|m|l|xl)$/.test(m[1])) size = m[1];
+    }
+  }
+  if (family) out.unshift(`variant ${[family, weight || "default", size || "m"].join("-")}`);
+  return out.join(" · ");
+}
+
 /** "Card › Media › Image", outermost first, plus the nearest section id. */
 function describe(el: Element): string {
   const names: string[] = [];
@@ -92,7 +123,10 @@ function useEnabled(): boolean {
   return ok;
 }
 
-type Hover = { box: DOMRect; label: string };
+type Hover = { box: DOMRect; label: string; tokens: string };
+
+/** What Option-click copies: the names, then the tokens. */
+const copyText = (el: Element) => [describe(el), tokens(el)].filter(Boolean).join("\n");
 
 export function UiInspector() {
   const enabled = useEnabled();
@@ -109,7 +143,7 @@ function Overlay() {
   useEffect(() => {
     const show = (el: Element | null) => {
       last.current = el;
-      setHover(el ? { box: el.getBoundingClientRect(), label: describe(el) } : null);
+      setHover(el ? { box: el.getBoundingClientRect(), label: describe(el), tokens: tokens(el) } : null);
     };
     const stop = () => {
       held.current = false;
@@ -134,7 +168,7 @@ function Overlay() {
       if (!e.altKey || !(e.target instanceof Element)) return;
       e.preventDefault();
       e.stopPropagation();
-      void navigator.clipboard?.writeText(describe(e.target)).then(() => setCopied(true));
+      void navigator.clipboard?.writeText(copyText(e.target)).then(() => setCopied(true));
     };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
@@ -151,9 +185,11 @@ function Overlay() {
   }, []);
 
   if (!hover) return null;
-  const { box, label } = hover;
+  const { box, label, tokens: tokenLine } = hover;
+  const size = `${Math.round(box.width)} × ${Math.round(box.height)}`;
   // The label sits above the box, or inside its top edge when there's no room above.
-  const top = box.top > 40 ? box.top - 34 : box.top + 6;
+  const above = box.top > 96;
+  const top = above ? box.top - 4 : box.top + 6;
   return (
     <>
       <div
@@ -184,17 +220,23 @@ function Overlay() {
           position: "fixed",
           left: Math.max(4, Math.min(box.left, window.innerWidth - 484)),
           top,
+          transform: above ? "translateY(-100%)" : undefined,
           maxWidth: 480,
           pointerEvents: "none",
           zIndex: 2147483647,
         }}
       >
-        <Column>
+        <Column gap="2">
           <Text variant="code-default-xs" onSolid="brand-strong" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {label}
           </Text>
+          {tokenLine && (
+            <Text variant="code-default-xs" onSolid="brand-strong" wrap="pretty">
+              {tokenLine}
+            </Text>
+          )}
           <Text variant="label-default-xs" onSolid="brand-medium">
-            {copied ? t.inspector.copied : t.inspector.hint}
+            {size} · {copied ? t.inspector.copied : t.inspector.hint}
           </Text>
         </Column>
       </Row>
