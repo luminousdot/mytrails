@@ -1,4 +1,4 @@
-import { Background, Button, Column, Heading, Row, Text } from "@once-ui-system/core";
+import { Button, Column, Heading, Row, Text } from "@once-ui-system/core";
 import type { Metadata } from "next";
 import { LandingSteps } from "../../../components/landing/LandingSections";
 import { ClaimSearch } from "../../../components/organizer/ClaimSearch";
@@ -61,17 +61,6 @@ export default async function OrganizersPage({ params }: Props) {
           {t.org.addRace}
         </Button>
       </Row>
-
-      <Column background="surface" radius="l" overflow="hidden" padding="32" gap="16" align="center" horizontal="center">
-        <Background position="absolute" top="0" left="0" fill pointerEvents="none"
-          gradient={{ display: true, x: "65%", y: "100%", width: "100%", height: "120%", colorStart: "brand-alpha-medium", colorEnd: "static-transparent" }} />
-        <Heading as="h2" textVariant="heading-strong-l">{t.raceBlocks.organizerCta}</Heading>
-        <Text onBackground="neutral-weak">{t.raceBlocks.organizerLead}</Text>
-        <Row gap="8" wrap horizontal="center">
-          <Button href={localePath(lang, "/organizers/new")}>{t.org.addRace}</Button>
-          <Button variant="secondary" href={localePath(lang, "/plans")}>{t.raceBlocks.plans}</Button>
-        </Row>
-      </Column>
     </OrganizerShell>
   );
 }
