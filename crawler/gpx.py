@@ -5,16 +5,26 @@ Elevation profiles from GPX files published on race websites (Crawl4AI).
 GPX files dropped in public/gpx/<race slug>.gpx come first (they are also
 what the race page's download link serves). Neither ITRA nor
 mountain-race.rs publish tracks, so for the rest this visits each race's
-own site (and up to a few course pages linked from it) looking for .gpx
-links, downloads them, and keeps the track closest in length to the race's
-longest distance.
+own site (and up to a few course pages linked from it) looking for tracks,
+downloads them, and keeps the track closest in length to the race's
+longest distance. A track counts when it is:
+
+- a plain .gpx link,
+- a Google Drive file (shared with "anyone with the link"),
+- a Dropbox shared .gpx file,
+- a RideWithGPS route or trip, linked or embedded (public ones only).
+
+Strava, Komoot and Garmin routes need a login, so those stay manual.
 
 Writes data/profiles/<race id>.json — [km, metres] points, about 300 of them —
-plus data/sources/gpx.json with each race's track stats. Run after merge.py,
-then run merge.py again so races know they have a profile.
+plus data/sources/gpx.json with each race's track stats, and
+data/sources/gpx-missing.json listing the races that still have no usable
+track (with any links that were tried). Run after merge.py, then run
+merge.py again so races know they have a profile.
 
     uv run gpx.py               # local files + search race websites
     uv run gpx.py --local-only  # just public/gpx/, keep earlier web results
+    uv run gpx.py --missing     # only print which races still have no track
 """
 
 from __future__ import annotations
@@ -29,7 +39,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Optional
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qs, unquote, urlencode, urljoin, urlparse, urlunparse
 
 from crawl4ai import AsyncWebCrawler, BrowserConfig, CacheMode, CrawlerRunConfig
 
@@ -37,6 +47,7 @@ DATA = Path(__file__).resolve().parent.parent / 'data'
 PROFILES = DATA / 'profiles'
 LOCAL = DATA.parent / 'public' / 'gpx'
 OUT = DATA / 'sources' / 'gpx.json'
+MISSING = DATA / 'sources' / 'gpx-missing.json'
 UA = ('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36')
 
@@ -54,9 +65,51 @@ def log(msg: str) -> None:
     print(msg, file=sys.stderr, flush=True)
 
 
-def gpx_links(html: str, base: str) -> list[str]:
-    hrefs = re.findall(r'href=["\']([^"\']+)["\']', html, re.I)
-    return sorted({urljoin(base, h) for h in hrefs if re.search(r'\.gpx(\?|$)|[?&/]gpx\b', h, re.I)})
+def track_url(url: str) -> Optional[tuple[str, str]]:
+    """(download URL, host label) when a link can lead to a GPX file, else None."""
+    u = urlparse(url)
+    host = u.netloc.lower().removeprefix('www.')
+    q = parse_qs(u.query)
+
+    if host in ('drive.google.com', 'docs.google.com', 'drive.usercontent.google.com'):
+        m = re.search(r'/file/d/([\w-]{10,})', u.path)
+        fid = m.group(1) if m else (q.get('id') or [None])[0]
+        if fid and '/folders/' not in u.path:
+            return (f'https://drive.usercontent.google.com/download?id={fid}&export=download&confirm=t',
+                    'google-drive')
+        return None
+
+    if host in ('dropbox.com', 'dl.dropbox.com', 'dl.dropboxusercontent.com'):
+        if not re.search(r'\.gpx$', unquote(u.path), re.I):
+            return None
+        q.pop('dl', None)
+        q['dl'] = ['1']
+        return urlunparse(u._replace(query=urlencode(q, doseq=True))), 'dropbox'
+
+    if host == 'ridewithgps.com':
+        m = re.match(r'/(routes|trips)/(\d+)', u.path)
+        if m:
+            kind, rid = m.groups()
+        elif u.path.startswith('/embeds') and (q.get('id') or [''])[0].isdigit():
+            kind = 'trips' if (q.get('type') or ['route'])[0] == 'trip' else 'routes'
+            rid = q['id'][0]
+        else:
+            return None
+        return f'https://ridewithgps.com/{kind}/{rid}.gpx?sub_format=track', 'ridewithgps'
+
+    if re.search(r'\.gpx(\?|$)|[?&/]gpx\b', url, re.I):
+        return url, 'website'
+    return None
+
+
+def gpx_links(html: str, base: str) -> dict[str, str]:
+    """Every track link on a page (href or iframe/embed src), as {download URL: host label}."""
+    found = {}
+    for ref in re.findall(r'(?:href|src|data-src)=["\']([^"\']+)["\']', html, re.I):
+        hit = track_url(urljoin(base, ref.replace('&amp;', '&')))
+        if hit:
+            found.setdefault(*hit)
+    return found
 
 
 def course_pages(result, base: str) -> list[str]:
@@ -167,6 +220,7 @@ async def main(local_only: bool) -> None:
     if local_only:
         OUT.write_text(json.dumps(tracks, ensure_ascii=False, indent=2) + '\n')
         log(f'  ✓ {len(tracks)} races with a GPX profile')
+        report_missing(races, tracks)
         return
 
     sites = {r['id']: r.get('website') or r.get('registration_url') for r in races}
@@ -176,7 +230,7 @@ async def main(local_only: bool) -> None:
     cfg = CrawlerRunConfig(cache_mode=CacheMode.BYPASS, wait_until='domcontentloaded',
                            page_timeout=20000, delay_before_return_html=1)
     browser = BrowserConfig(headless=True, user_agent=UA, verbose=False)
-    links: dict[str, set[str]] = {k: set() for k in sites}
+    links: dict[str, dict[str, str]] = {k: {} for k in sites}
 
     async with AsyncWebCrawler(config=browser) as crawler:
         home = {r.url: r for r in await crawler.arun_many(urls=list(set(sites.values())), config=cfg)}
@@ -185,7 +239,7 @@ async def main(local_only: bool) -> None:
             res = home.get(url)
             if not res or not res.success:
                 continue
-            links[rid] |= set(gpx_links(res.html or '', url))
+            links[rid].update(gpx_links(res.html or '', url))
             sub_urls[rid] = course_pages(res, url)
         all_sub = sorted({u for us in sub_urls.values() for u in us})
         log(f'  opening {len(all_sub)} course pages…')
@@ -194,7 +248,7 @@ async def main(local_only: bool) -> None:
             for u in us:
                 res = sub.get(u)
                 if res and res.success:
-                    links[rid] |= set(gpx_links(res.html or '', u))
+                    links[rid].update(gpx_links(res.html or '', u))
 
     by_id = {r['id']: r for r in races}
     for rid, urls in links.items():
@@ -202,12 +256,14 @@ async def main(local_only: bool) -> None:
             continue
         want = (by_id[rid].get('distances') or [{}])[0].get('distance_km')
         best = None
-        for url in sorted(urls)[:8]:
+        # Plain .gpx links first, then the file-sharing hosts.
+        for url in sorted(urls, key=lambda u: (urls[u] != 'website', u))[:12]:
             raw = download(url)
             track = parse_gpx(raw) if raw else None
             if not track:
                 continue
             track['url'] = url
+            track['host'] = urls[url]
             # The longest distance's track, when the site has one per distance.
             score = abs(track['distance_km'] - want) if want else -track['distance_km']
             if best is None or score < best[0]:
@@ -216,13 +272,61 @@ async def main(local_only: bool) -> None:
             track = best[1]
             track['source'] = 'website'
             save(rid, track, tracks)
-            log(f"  ✓ {by_id[rid]['name']}: {track['distance_km']} km, {track['elevation_gain_m']} m D+")
+            log(f"  ✓ {by_id[rid]['name']} ({track['host']}): {track['distance_km']} km, {track['elevation_gain_m']} m D+")
 
     OUT.write_text(json.dumps(tracks, ensure_ascii=False, indent=2) + '\n')
     log(f'  ✓ {len(tracks)} races with a GPX profile')
+    report_missing(races, tracks, links)
+
+
+def fits(race: dict, track: dict) -> bool:
+    """Same rule as merge.py: a web track must be within 15% of one of the race's distances."""
+    if track.get('source') == 'manual':
+        return True
+    return any(d.get('distance_km') and abs(d['distance_km'] - track['distance_km']) <= 0.15 * d['distance_km']
+               for d in race.get('distances') or [])
+
+
+def report_missing(races: list[dict], tracks: dict, links: Optional[dict] = None) -> None:
+    """Write data/sources/gpx-missing.json and print the races that still need a track."""
+    old = {m['id']: m for m in json.loads(MISSING.read_text())} if MISSING.exists() else {}
+    missing = []
+    for r in sorted(races, key=lambda r: (r.get('date_start') or '', r['name'])):
+        track = tracks.get(r['id'])
+        if track and fits(r, track):
+            continue
+        if track:
+            reason = f"track is {track['distance_km']} km, no distance matches"
+        elif links is not None and links.get(r['id']):
+            reason = 'links found but none was a readable GPX'
+        elif links is not None and r['id'] in links:
+            reason = 'no track link on the site'
+        elif not (r.get('website') or r.get('registration_url')):
+            reason = 'no website'
+        elif 'itra.run' in (r.get('website') or r.get('registration_url')):
+            reason = 'only an ITRA link'
+        else:
+            reason = old.get(r['id'], {}).get('reason', 'not searched yet (run gpx.py without --missing)')
+        tried = sorted(links[r['id']]) if links is not None and links.get(r['id']) else old.get(r['id'], {}).get('tried', [])
+        missing.append({
+            'id': r['id'], 'slug': r['slug'], 'name': r['name'], 'date': r.get('date_start'),
+            'country': r.get('country_code'), 'website': r.get('website') or r.get('registration_url'),
+            'reason': reason, 'tried': tried,
+        })
+    MISSING.write_text(json.dumps(missing, ensure_ascii=False, indent=2) + '\n')
+    log(f'\n{len(missing)} of {len(races)} races still have no usable track '
+        f'(add one as public/gpx/<slug>.gpx, then run with --local-only):')
+    for m in missing:
+        log(f"  · {m['date'] or '?':10}  {m['slug']:40}  {m['reason']}  {m['website'] or ''}")
 
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--local-only', action='store_true', help='only read public/gpx/')
-    asyncio.run(main(ap.parse_args().local_only))
+    ap.add_argument('--missing', action='store_true', help='only list races with no usable track yet')
+    args = ap.parse_args()
+    if args.missing:
+        report_missing(json.loads((DATA / 'races.json').read_text())['races'],
+                       json.loads(OUT.read_text()) if OUT.exists() else {})
+    else:
+        asyncio.run(main(args.local_only))
