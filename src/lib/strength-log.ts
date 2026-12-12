@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { authClient } from "./auth/client";
-import type { LoggedSession, StrengthLog } from "./strength";
+import { ownRace, type LoggedSession, type SeasonRace, type StrengthLog } from "./strength";
 
 export type FinishResult = "ok" | "signed-out" | "error";
 /** "expired": the browser thinks it is signed in but the server doesn't. */
@@ -80,4 +80,47 @@ export function useStrengthLog() {
   );
 
   return { log, state, signedIn: !!userId, finish, retry: () => setAttempt((n) => n + 1) };
+}
+
+// A race the runner typed in because it isn't in the calendar: date and km,
+// kept in this browser (it has no id to save to My races).
+const OWN = "mytrails:strength:own-race";
+const OWN_EVENT = "mytrails:strength:own-race";
+let ownCache: { raw: string | null; race: SeasonRace | null } = { raw: null, race: null };
+
+function readOwn(): SeasonRace | null {
+  let raw: string | null = null;
+  try {
+    raw = window.localStorage.getItem(OWN);
+  } catch {}
+  if (raw !== ownCache.raw) {
+    let parsed: unknown = null;
+    try {
+      parsed = JSON.parse(raw ?? "null");
+    } catch {}
+    ownCache = { raw, race: ownRace(parsed) };
+  }
+  return ownCache.race;
+}
+
+function subscribeOwn(onChange: () => void) {
+  window.addEventListener(OWN_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(OWN_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+/** The runner's own race (date + km), or null; set it to null to remove it. */
+export function useOwnRace(): [SeasonRace | null, (r: { date: string; km: number } | null) => void] {
+  const race = useSyncExternalStore(subscribeOwn, readOwn, () => null);
+  const set = useCallback((r: { date: string; km: number } | null) => {
+    try {
+      if (r) window.localStorage.setItem(OWN, JSON.stringify(r));
+      else window.localStorage.removeItem(OWN);
+    } catch {}
+    window.dispatchEvent(new Event(OWN_EVENT));
+  }, []);
+  return [race, set];
 }

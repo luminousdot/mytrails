@@ -1,17 +1,17 @@
 "use client";
 
-import { Button, Checkbox, Column, Feedback, Heading, Icon, NumberInput, Row, SegmentedControl, Select, SmartLink, Text } from "@once-ui-system/core";
+import { Button, Checkbox, Column, DateInput, Feedback, Heading, Icon, Input, NumberInput, Option, Row, SegmentedControl, Select, Text } from "@once-ui-system/core";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { fill, localePath, plural } from "../../i18n";
+import { fill, intlLocale, localePath, plural } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
-import { formatDate, toDate } from "../../lib/race-utils";
+import { fold, formatDate, toDate } from "../../lib/race-utils";
 import { useSavedRaces } from "../../lib/saved-races";
 import {
   addWeightHint, adviceFor, seasonFor, sessionFor, sessionsThisWeek,
   type ExerciseId, type Item, type LoggedSession, type Planner, type SeasonRace, type StrengthLog, type Version,
 } from "../../lib/strength";
-import { readPending, savePending, useStrengthLog, type FinishResult } from "../../lib/strength-log";
+import { readPending, savePending, useOwnRace, useStrengthLog, type FinishResult } from "../../lib/strength-log";
 import { phaseWeeks, seasonBlocks } from "../../lib/trail-tools";
 import type { Race } from "../../lib/types";
 
@@ -40,18 +40,35 @@ export function LegStrength({ races }: { races: Race[] }) {
   const s = t.tools.strength;
   const pathname = usePathname();
   const today = useToday();
-  const { ids } = useSavedRaces();
+  const { ids, toggle } = useSavedRaces();
+  const [own, setOwn] = useOwnRace();
 
+  // Which race sets the season: one typed in, else one picked here, else the saved ones.
   const saved = useMemo(() => races.filter((r) => ids.includes(r.id)), [races, ids]);
   const [picked, setPicked] = useState<string | null>(null);
   const pickedRace = saved.find((r) => r.id === picked);
   const season = useMemo(() => {
     if (!today) return null;
-    const pool = (pickedRace ? [pickedRace] : saved).map(toSeasonRace);
+    const pool = own ? [own] : (pickedRace ? [pickedRace] : saved).map(toSeasonRace);
     return seasonFor(today, pool, plan);
-  }, [today, saved, pickedRace]);
+  }, [today, saved, pickedRace, own]);
   const advice = season ? adviceFor(season) : null;
   const race = season?.race ? saved.find((r) => r.id === season.race?.id) : undefined;
+  const raceName = season?.race?.id === "own" ? fill(s.ownName, { km: season.race.km }) : race?.name;
+
+  const [changing, setChanging] = useState(false);
+  const choosing = !!today && (changing || (!own && saved.length === 0));
+  const pickRace = (id: string) => {
+    if (!ids.includes(id)) toggle(id); // picking a race saves it to My races
+    setOwn(null);
+    setPicked(id);
+    setChanging(false);
+  };
+  const useOwn = (r: { date: string; km: number }) => {
+    setOwn(r);
+    setPicked(null);
+    setChanging(false);
+  };
 
   const [chosen, setChosen] = useState<Version | null>(null);
   const version: Version = chosen ?? advice?.version ?? "full";
@@ -113,18 +130,29 @@ export function LegStrength({ races }: { races: Race[] }) {
   return (
     <Column gap="24" fillWidth>
       <Column background="brand-alpha-weak" radius="l" padding="20" gap="8" fillWidth aria-live="polite">
-        {race && (
+        {raceName && (
           <Row gap="8" vertical="center" wrap>
             <Icon name="flag" size="s" onBackground="brand-medium" />
-            <Text textVariant="label-strong-m" onBackground="neutral-strong">{race.name}</Text>
+            <Text textVariant="label-strong-m" onBackground="neutral-strong">{raceName}</Text>
             {when && <Text textVariant="body-default-s" onBackground="neutral-medium">· {when}</Text>}
           </Row>
         )}
         <Text textVariant="body-default-m" onBackground="neutral-strong" wrap="pretty">{seasonText}</Text>
-        {today && saved.length === 0 && (
-          <SmartLink href={localePath(lang, "/")}>{s.addRace}</SmartLink>
-        )}
-        {saved.length > 1 && (
+        {choosing ? (
+          <RacePicker
+            races={races}
+            own={own}
+            onPick={pickRace}
+            onOwn={useOwn}
+            onRemoveOwn={own ? () => setOwn(null) : undefined}
+            onCancel={changing ? () => setChanging(false) : undefined}
+          />
+        ) : today ? (
+          <Row>
+            <Button size="s" variant="tertiary" prefixIcon="search" onClick={() => setChanging(true)}>{s.changeRace}</Button>
+          </Row>
+        ) : null}
+        {!own && !choosing && saved.length > 1 && (
           <Select
             id="strength-race"
             label={t.tools.pickRace}
@@ -300,6 +328,99 @@ function History({ log }: { log: StrengthLog }) {
           </Row>
         ))}
       </Column>
+    </Column>
+  );
+}
+
+/** Find a race in the calendar, or type in one that isn't there (date + km). */
+function RacePicker({ races, own, onPick, onOwn, onRemoveOwn, onCancel }: {
+  races: Race[];
+  own: SeasonRace | null;
+  onPick: (id: string) => void;
+  onOwn: (r: { date: string; km: number }) => void;
+  onRemoveOwn?: () => void;
+  onCancel?: () => void;
+}) {
+  const { lang, t } = useI18n();
+  const s = t.tools.strength;
+  const [q, setQ] = useState("");
+  const [typing, setTyping] = useState(!!own);
+  const [date, setDate] = useState(own?.date ?? "");
+  const [km, setKm] = useState(own?.km ?? 0);
+
+  const hits = useMemo(() => {
+    const term = fold(q.trim());
+    if (term.length < 2) return [];
+    return races.filter((r) => fold(`${r.name} ${r.city ?? ""} ${r.country}`).includes(term)).slice(0, 6);
+  }, [q, races]);
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+  return (
+    <Column gap="12" paddingTop="8" fillWidth>
+      {!own && !onCancel && <Text textVariant="body-default-s" onBackground="neutral-medium">{s.pickHint}</Text>}
+      <Input
+        id="strength-search"
+        label={s.searchLabel}
+        prefix={<Icon name="search" size="s" onBackground="neutral-weak" />}
+        value={q}
+        onValueChange={setQ}
+      />
+      {q.trim().length >= 2 && (
+        <Column as="ul" background="surface" radius="m" padding="4" gap="2" aria-live="polite">
+          {hits.length === 0 ? (
+            <Row as="li" padding="12">
+              <Text textVariant="body-default-s" onBackground="neutral-medium">{fill(s.noMatch, { q: q.trim() })}</Text>
+            </Row>
+          ) : (
+            hits.map((r) => (
+              <Row as="li" key={r.id}>
+                <Option
+                  value={r.id}
+                  fillWidth
+                  label={r.name}
+                  description={`${formatDate(lang, toDate(r.date_start), { day: "numeric", month: "short", year: "numeric" })}${r.city ? ` · ${r.city}` : ""} · ${r.country}`}
+                  suffix={<Icon name="chevronRight" size="s" onBackground="neutral-weak" />}
+                  onClick={onPick}
+                />
+              </Row>
+            ))
+          )}
+        </Column>
+      )}
+
+      {typing ? (
+        <Column gap="12" background="surface" radius="m" padding="16" fillWidth>
+          <Row gap="12" s={{ direction: "column" }} fillWidth>
+            <Row flex={1} minWidth="0" s={{ flex: undefined }} fillWidth>
+              <DateInput
+                id="strength-own-date"
+                fillWidth
+                label={s.ownDate}
+                locale={intlLocale[lang]}
+                minDate={new Date()}
+                value={date ? toDate(date) : undefined}
+                onValueChange={(d: Date) => setDate(iso(d))}
+              />
+            </Row>
+            <Row flex={1} minWidth="0" s={{ flex: undefined }} fillWidth>
+              <NumberInput id="strength-own-km" label={s.ownKm} min={1} max={400} step={1} value={km} onValueChange={setKm} />
+            </Row>
+          </Row>
+          <Row gap="8" wrap>
+            <Button size="m" prefixIcon="check" disabled={!date || km < 1} onClick={() => onOwn({ date, km })}>{s.useRace}</Button>
+            {onRemoveOwn && <Button size="m" variant="tertiary" prefixIcon="close" onClick={onRemoveOwn}>{s.removeRace}</Button>}
+          </Row>
+        </Column>
+      ) : (
+        <Row gap="8" wrap>
+          <Button size="s" variant="tertiary" prefixIcon="plus" onClick={() => setTyping(true)}>{s.notListed}</Button>
+        </Row>
+      )}
+      {onCancel && (
+        <Row>
+          <Button size="s" variant="tertiary" onClick={onCancel}>{s.cancel}</Button>
+        </Row>
+      )}
     </Column>
   );
 }

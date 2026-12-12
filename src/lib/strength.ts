@@ -85,6 +85,15 @@ export function seasonFor(today: string, races: SeasonRace[], plan: Planner): Se
   return { race: next, phase, daysToRace, daysSinceRace: null };
 }
 
+/** A race the runner typed in (not in the calendar): a real date and 1–400 km. Null otherwise. */
+export function ownRace(x: unknown): SeasonRace | null {
+  if (!x || typeof x !== "object") return null;
+  const { date, km } = x as { date?: unknown; km?: unknown };
+  if (typeof date !== "string" || !/^\d{4}-\d\d-\d\d$/.test(date) || iso(parse(date)) !== date) return null;
+  if (typeof km !== "number" || !Number.isFinite(km) || km < 1 || km > 400) return null;
+  return { id: "own", date, km };
+}
+
 export type Advice = { target: number; extra: number; version: Version; sets: 2 | 3; raceWeek: boolean; rest: boolean };
 
 /** Sessions a week and which version, from Željko's advice for each part of the season. */

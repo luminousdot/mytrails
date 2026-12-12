@@ -113,3 +113,14 @@ test("appendSession adds to the stored log instead of replacing it", () => {
   assert.deepEqual(out.weights, { rdl: 20, calf: 4 });
   assert.equal(S.appendSession(stored, { date: "nope" }), null);
 });
+
+test("ownRace keeps a valid date and distance and rejects anything else", () => {
+  assert.deepEqual(S.ownRace({ date: "2027-03-14", km: 42 }), { id: "own", date: "2027-03-14", km: 42 });
+  assert.equal(S.ownRace({ date: "2027-02-30", km: 42 }), null);
+  assert.equal(S.ownRace({ date: "2027-03-14", km: 0 }), null);
+  assert.equal(S.ownRace({ date: "2027-03-14", km: 900 }), null);
+  assert.equal(S.ownRace("junk"), null);
+  const season = S.seasonFor("2027-03-10", [S.ownRace({ date: "2027-03-14", km: 42 })], plan);
+  assert.equal(season.race.id, "own");
+  assert.equal(season.phase, "race");
+});

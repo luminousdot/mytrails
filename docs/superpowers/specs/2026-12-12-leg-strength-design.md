@@ -138,3 +138,10 @@ Keep at most 200 sessions.
 - The exact layout and components within the UI rules.
 - Serbian wording (natural Latin-script Serbian, matching the blog post's terms).
 - Copy for the one-line cues, kept to the meaning above.
+
+## Addendum (12 Dec 2026): picking a race on the tool
+
+Approved by Vlada ("A + C"):
+
+- **A, search:** with no race set, or after "Change race", the season box shows a race search over the tool's races (from 35 days ago onward), matching name, city and country. Picking one saves it to My races and makes it the season race.
+- **C, not listed:** "My race isn't listed" opens a date + distance (1–400 km) form. The race is kept in this browser (`mytrails:strength:own-race`), shown as "Your race · N km", and takes priority over saved races until removed. Validated by `ownRace()`.
