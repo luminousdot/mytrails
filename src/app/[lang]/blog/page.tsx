@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: t.blog.lead,
     baseURL: app.baseURL,
     path: localePath(lang, "/blog"),
-    image: `${app.baseURL}/brand/mark-light.svg`,
+    image: `${app.baseURL}/brand/share-card.png`,
     alternates: locales.map((l) => ({ hrefLang: l, href: `${app.baseURL}${localePath(l, "/blog")}` })),
   });
 }

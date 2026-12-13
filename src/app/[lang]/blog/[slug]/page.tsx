@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     path: localePath(lang, `/blog/${slug}`),
     type: "article",
     publishedTime: post.date,
-    image: race?.cover?.url ?? `${app.baseURL}/brand/mark-light.svg`,
+    image: race?.cover?.url ?? `${app.baseURL}/brand/share-card.png`,
     author: { name: post.author ?? getDictionary(lang).blog.by },
     alternates: locales.map((l) => ({ hrefLang: l, href: `${app.baseURL}${localePath(l, `/blog/${slug}`)}` })),
   });
