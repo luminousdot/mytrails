@@ -13,6 +13,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RaceIndexLoader } from "../../components/RaceIndexLoader";
 import { PageBackground } from "../../components/PageBackground";
+import { LoaderHold } from "../../components/PageLoader";
 import { SiteFooter } from "../../components/SiteFooter";
 import { TabBar } from "../../components/TabBar";
 import { UiInspector } from "../../components/UiInspector";
@@ -78,6 +79,7 @@ export default async function RootLayout({
           <Column as="body" background="page" fillWidth margin="0" padding="0" minHeight="100vh">
             <PageBackground effects={effects} fixed />
             {children}
+            <LoaderHold />
             <ScrollToTop offset={400} position="fixed" bottom={96} right={24} zIndex={10} />
             <CookieNotice />
             {/* The footer and tab bar read the address (to hide on full-screen pages, to mark the
