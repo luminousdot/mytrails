@@ -1,7 +1,8 @@
 "use client";
 
+import { SiteLogo } from "./SiteLogo";
 import {
-  Button, Column, Drawer, Dropdown, IconButton, Logo, NavIcon,
+  Button, Column, Drawer, Dropdown, IconButton, NavIcon,
   MegaMenu, Row, Text, VisuallyHidden,
 } from "@once-ui-system/core";
 import { usePathname } from "next/navigation";
@@ -9,7 +10,6 @@ import { useState } from "react";
 import { localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { authClient } from "../lib/auth/client";
-import { app } from "../resources/app";
 import { AccountMenu } from "./AccountMenu";
 import { HeaderSearch } from "./HeaderSearch";
 import { TOOLS } from "./tools/ToolBits";
@@ -24,8 +24,7 @@ function CalendarMenu({ links }: { links: string[][] }) {
       <Row hide s={{ hide: false }}>
         <NavIcon active={open} aria-label={t.nav.main} onClick={() => setOpen(true)} />
       </Row>
-      <Logo href={home} text={app.name} size="s" aria-label={app.name}
-        icon={{ light: "/brand/mark-compact-light.svg", dark: "/brand/mark-compact-dark.svg" }} />
+      <SiteLogo href={home} />
       <Drawer side="left" open={open} onClose={() => setOpen(false)} title={t.nav.main}>
         <Column fillWidth gap="4">
           {links.map(([path, label]) => <Button key={path} href={localePath(lang, path)} variant="secondary" onClick={() => setOpen(false)}>{label}</Button>)}
