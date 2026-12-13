@@ -51,6 +51,10 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: { default: app.name, template: `%s · ${app.name}` },
   description: getDictionary(defaultLocale).meta.description,
+  metadataBase: new URL(app.baseURL),
+  // The share card for every page that doesn't set its own image (race covers, the about map).
+  openGraph: { siteName: app.name, type: "website", images: [{ url: "/brand/share-card.png", width: 1200, height: 630, alt: app.name }] },
+  twitter: { card: "summary_large_image", images: ["/brand/share-card.png"] },
 };
 
 // The root layout sits under [lang] so <html lang> and every page know the language.
