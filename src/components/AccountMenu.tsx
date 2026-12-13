@@ -83,14 +83,23 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
     </>
   );
 
+  const signIn = localePath(lang, "/login") + "?next=" + encodeURIComponent(pathname);
   if (!session) return (
     <Row gap="4" vertical="center">
       <Dropdown placement="bottom-end" trigger={
         <IconButton icon="settings" size="m" variant="ghost" aria-label={t.nav.preferences} tooltip={t.nav.preferences} />
       }>
-        <Column padding="4">{preferences}</Column>
+        <Column padding="4">
+          {/* Phones have no room for Sign in in the bar, so it moves in here. */}
+          <Row hide s={{ hide: false }} paddingX="4" paddingY="4">
+            <Button fillWidth size="m" variant="secondary" href={signIn}>{t.auth.signIn}</Button>
+          </Row>
+          {preferences}
+        </Column>
       </Dropdown>
-      <Button size="m" variant="tertiary" href={localePath(lang, "/login") + "?next=" + encodeURIComponent(pathname)}>{t.auth.signIn}</Button>
+      <Row s={{ hide: true }}>
+        <Button size="m" variant="tertiary" href={signIn}>{t.auth.signIn}</Button>
+      </Row>
       <Button size="m" href={localePath(lang, "/login") + "?mode=signup&next=" + encodeURIComponent(pathname)}>{t.auth.signUp}</Button>
     </Row>
   );
