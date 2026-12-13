@@ -3,6 +3,7 @@
 import { Column, Media, Row } from "@once-ui-system/core";
 import { useEffect, useState } from "react";
 import type { Race } from "../lib/types";
+import { TriangleMark } from "./SiteLogo";
 
 const SIZE = 56;
 const TILE = 256;
@@ -108,17 +109,7 @@ function Course({ track }: { track: [number, number][] }) {
 function Mark() {
   return (
     <Row fill center>
-      {(["light", "dark"] as const).map((scheme) => (
-        <Media
-          key={scheme}
-          showIn={scheme}
-          src={`/brand/mark-compact-${scheme}.svg`}
-          alt=""
-          aspectRatio="1 / 1"
-          unoptimized
-          style={{ width: 24, height: 24, opacity: 0.6 }}
-        />
-      ))}
+      <TriangleMark size={24} style={{ opacity: 0.6 }} />
     </Row>
   );
 }

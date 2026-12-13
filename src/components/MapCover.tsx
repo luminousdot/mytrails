@@ -1,5 +1,6 @@
 import { Column, Media, Row, Text } from "@once-ui-system/core";
 import type { Race } from "../lib/types";
+import { TriangleMark } from "./SiteLogo";
 
 // A static map from raster tiles, not a live Map: dozens of cards would each
 // need a WebGL context, and browsers stop at around sixteen.
@@ -156,17 +157,7 @@ export function MapCover({ race, wide = false }: { race: Race; wide?: boolean })
           center
           pointerEvents="none"
         >
-          {(["light", "dark"] as const).map((scheme) => (
-            <Media
-              key={scheme}
-              showIn={scheme}
-              src={`/brand/mark-compact-${scheme}.svg`}
-              alt=""
-              aspectRatio="1 / 1"
-              unoptimized
-              style={{ width: 32, height: 32 }}
-            />
-          ))}
+          <TriangleMark size={32} />
         </Row>
       )}
       <Row

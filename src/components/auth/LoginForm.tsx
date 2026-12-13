@@ -8,7 +8,6 @@ import {
   Heading,
   Input,
   Media,
-  Logo,
   OTPInput,
   Row,
   SmartLink,
@@ -20,6 +19,7 @@ import { useEffect, useState, useTransition } from "react";
 import { fill, localePath } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
 import { authClient } from "../../lib/auth/client";
+import { TriangleMark } from "../SiteLogo";
 
 const photos = [
   { src: "https://images.unsplash.com/photo-1699959381686-2bb76f9a64c7?auto=format&fit=crop&w=1000&q=80", author: "Lucas Canino", url: "https://unsplash.com/photos/MFCzJQoFXzc" },
@@ -146,7 +146,7 @@ export function LoginForm({ dev, strava, google }: { dev: boolean; strava: boole
         <Column flex={1} minWidth="0" horizontal="center" vertical="center">
           <Column maxWidth="xs" gap="24" padding="32" s={{ padding: "24" }}>
             <Column horizontal="center" gap="12">
-              <Logo icon={{ light: "/brand/mark-light.svg", dark: "/brand/mark-dark.svg" }} size="l" />
+              <TriangleMark size={48} />
               <Heading as="h1" textVariant="heading-strong-xl" align="center" marginTop="8">
                 {step === "email" ? (signUp ? a.signUpHeading : a.heading) : step === "code" ? a.checkHeading : a.signedIn}
               </Heading>

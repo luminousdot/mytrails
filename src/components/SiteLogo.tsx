@@ -33,9 +33,23 @@ const PATH = roundedTriangle();
 /** The wordmark's stroke, measured from the "l": 2 px at the header size, 3.1 px at the footer's. */
 const STROKE = { s: 2, m: 3.1 } as const;
 
-function Triangle({ size, variant, stroke }: { size: number; variant: "outline" | "solid"; stroke: number }) {
+/**
+ * The triangle on its own, for covers, thumbnails and the login card. The line
+ * keeps the header's ratio (2 px at 24 px) unless a stroke is given.
+ */
+export function TriangleMark({
+  size,
+  variant = "outline",
+  stroke = size / 12,
+  style,
+}: {
+  size: number;
+  variant?: "outline" | "solid";
+  stroke?: number;
+  style?: CSSProperties;
+}) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden focusable="false" overflow="visible">
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden focusable="false" overflow="visible" style={style}>
       {variant === "outline" ? (
         // non-scaling-stroke keeps the line at real pixels, so it matches the letters exactly.
         <path d={PATH} fill="none" stroke={COLOR} strokeWidth={stroke} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
@@ -61,7 +75,7 @@ export function SiteLogo({
   return (
     <SmartLink href={href} unstyled aria-label={app.name}>
       <Row gap="4" vertical="center">
-        <Triangle size={px} variant={variant} stroke={STROKE[size]} />
+        <TriangleMark size={px} variant={variant} stroke={STROKE[size]} />
         <Logo text={app.name} size={size} style={style} />
       </Row>
     </SmartLink>

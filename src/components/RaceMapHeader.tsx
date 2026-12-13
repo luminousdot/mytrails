@@ -5,7 +5,6 @@ import {
   Button,
   Column,
   IconButton,
-  Logo,
   ProgressBar,
   Row,
   Text,
@@ -18,9 +17,9 @@ import { useI18n } from "../i18n/I18nProvider";
 import { seriesName } from "../lib/race-utils";
 import { useSavedRaces } from "../lib/saved-races";
 import type { Race } from "../lib/types";
-import { app } from "../resources/app";
 import { AccountMenu, type Viewer } from "./AccountMenu";
 import { HeaderSearch } from "./HeaderSearch";
+import { SiteLogo } from "./SiteLogo";
 
 // Shared with RaceMapLayout so the panels start under the islands and line up with them.
 export const PANEL_WIDTH = "22rem";
@@ -66,12 +65,7 @@ export function RaceMapHeader({ race }: { race: Race }) {
         paddingRight="16"
         style={{ width: `calc(${PANEL_WIDTH} + 1rem)`, flexShrink: 0 }}
       >
-        <Logo
-          icon={{ light: "/brand/mark-compact-light.svg", dark: "/brand/mark-compact-dark.svg" }}
-          text={app.name}
-          href={localePath(lang, "/")}
-          style={{ "--font-weight-heading-strong": 700, letterSpacing: "-0.03em" } as React.CSSProperties}
-        />
+        <SiteLogo href={localePath(lang, "/")} />
       </Row>
 
       {/* Where this page sits, the same for everyone. */}
