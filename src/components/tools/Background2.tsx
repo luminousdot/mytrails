@@ -3,9 +3,22 @@
 import { Background, Row } from "@once-ui-system/core";
 
 /** Once UI block "Background2": colourful rays with a glow that follows the cursor. */
-export const Background2: React.FC<React.ComponentProps<typeof Row>> = ({ ...flex }) => {
+// The block has a fixed height, so it fades out at the bottom instead of ending on a hard line.
+const fadeOut = "linear-gradient(to bottom, black 55%, transparent)";
+
+export const Background2: React.FC<React.ComponentProps<typeof Row>> = ({ style, ...flex }) => {
   return (
-    <Row position="absolute" top="0" left="0" fill overflow="hidden" aria-hidden pointerEvents="none" {...flex}>
+    <Row
+      position="absolute"
+      top="0"
+      left="0"
+      fill
+      overflow="hidden"
+      aria-hidden
+      pointerEvents="none"
+      style={{ maskImage: fadeOut, WebkitMaskImage: fadeOut, ...style }}
+      {...flex}
+    >
       <Background
         mask={{ x: "60%", y: 0, radius: "100vh" }}
         gradient={{
