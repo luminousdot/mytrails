@@ -1,6 +1,7 @@
 "use client";
 
-import { Column, Grid, IconButton, Line, Logo, Row, SmartLink, Text } from "@once-ui-system/core";
+import { SiteLogo } from "./SiteLogo";
+import { Column, Grid, IconButton, Line, Row, SmartLink, Text } from "@once-ui-system/core";
 import { usePathname } from "next/navigation";
 import { localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
@@ -55,9 +56,8 @@ export function SiteFooter() {
       <Column maxWidth="l" gap="40">
         <Row gap="40" s={{ direction: "column" }}>
           <Column gap="12" flex={1} minWidth="0">
-            <Logo
-              icon={{ light: "/brand/mark-compact-light.svg", dark: "/brand/mark-compact-dark.svg" }}
-              text={app.name}
+            <SiteLogo
+              size="m"
               href={localePath(lang, "/")}
               style={{ "--font-weight-heading-strong": 700, letterSpacing: "-0.03em" } as React.CSSProperties}
             />
