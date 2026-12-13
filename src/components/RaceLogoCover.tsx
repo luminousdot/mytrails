@@ -1,10 +1,11 @@
 "use client";
 
-import { Column, Logo, Media } from "@once-ui-system/core";
+import { Column, Media } from "@once-ui-system/core";
 import { fill } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import type { Race } from "../lib/types";
 import { MapCover } from "./MapCover";
+import { TriangleMark } from "./SiteLogo";
 
 /**
  * The race's cover in its details panel: the official race logo when the
@@ -25,7 +26,7 @@ export function RaceLogoCover({ race }: { race: Race }) {
       <MapCover race={race} wide />
       {/* Our mark in a corner, so the course in the middle stays visible. */}
       <Column position="absolute" top="8" left="8" background="surface" radius="full" padding="8" shadow="m">
-        <Logo size="s" icon={{ light: "/brand/mark-compact-light.svg", dark: "/brand/mark-compact-dark.svg" }} aria-hidden />
+        <TriangleMark size={24} />
       </Column>
     </Column>
   );
