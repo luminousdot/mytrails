@@ -18,6 +18,7 @@ What they told us:
 - He looks at pace, heart rate, elevation and effort (RPE).
 - What impressed him in a newer app: he typed a workout in chat and it landed in his library, complete and ready to plan.
 - What he misses in Final Surge: analysing many workouts together.
+- In that same chat he then asked for "a complete plan based on my philosophy let's say for an ultra".
 
 ## Goals
 
@@ -32,6 +33,7 @@ What they told us:
 
 - Teams, several coaches per athlete, group chats
 - A general AI assistant, or AI reading athlete data
+- Generating a whole plan (see *Right after version one*)
 - Sleep, HRV and recovery data
 - Cycling, swimming and triathlon
 - Watches other than Garmin (others can upload files)
@@ -93,7 +95,7 @@ Reasons, as fixed rules rather than AI: (call)
 2. Effort at least 2 above the target
 3. Unread message from the athlete. Asking to move a workout is a message, not a separate feature. (call)
 4. Planned workout not done by the next morning
-5. Nothing planned for the next 2 days, and not marked as rest
+5. Nothing published for the next 2 days, and not marked as rest. The reason says so when a draft is waiting.
 
 Željko can dismiss an item. It returns only if something new happens.
 
@@ -102,10 +104,11 @@ Reasons, as fixed rules rather than AI: (call)
 - Weeks start on Monday, with planned and completed totals: time, distance, climb, descent.
 - A day is a workout, rest, or not planned, and the three look different.
 - Workouts are dragged from the library. On a phone, and for keyboard users, the same thing works by choosing a workout and then a day.
+- A placed workout is a **draft** until the coach publishes it, one workout or a whole week at a time. Athletes don't see drafts, and drafts don't go to Garmin. Changes to a published workout go out when the coach saves them. (call)
 - Placing a workout makes a copy. Adjusting it never changes the library.
 - The athlete or coach picks a target race from mytrail.run, or enters a name, date, distance and climb by hand. It shows on the calendar with the season phases the site already calculates (`seasonBlocks`). The phases are a guide, not a generated plan.
 
-**Library** (`/coach/library`): saved workouts with search and tags, and the box for typing a new one.
+**Library** (`/coach/library`): saved workouts with search, tags and when each was last used, and the box for typing a new one.
 
 ### Athlete
 
@@ -130,11 +133,16 @@ Opening `/coach` as an athlete goes to Training. Signed in without a coach, it e
 
 > "dužina + intervali: 40 min lagano RPE 5, pa 3x5 min na 5:20-5:40 RPE 6, pauza 3 min, 5 min hlađenje"
 
+It also has to work from a loose request. Željko's own test was: "30min run workout with 4x 20s strides with 1min rest near the end of the workout".
+
 1. The coach types or pastes it.
-2. The server sends **only that text** to a language model, which returns data in our workout format.
-3. Our code validates it and calculates the totals. The model never does the sums.
-4. The coach sees the finished workout, with anything uncertain marked.
-5. The coach edits if needed, then saves. Nothing is saved or sent to an athlete automatically.
+2. The server sends **only the coach's text**, plus the workout being changed if there is one, to a language model, which returns data in our workout format.
+3. Our code validates it and does the sums. When the coach gives a total, the model marks which steps can stretch and our code fits them. For the request above, the strides and rests take 5:20, so the easy running fills the other 24:40.
+4. The workout is saved to the library straight away, marked as new, with Undo. The automatic save is part of what impressed Željko, and it only touches his own library.
+5. Anything the coach didn't say is listed in one line: "No targets given, so I used RPE."
+6. The coach can change it by typing ("longer strides") or in the normal builder. Earlier versions can be restored until they leave the page. (call)
+
+Nothing typed here ever reaches an athlete by itself.
 
 If it fails, the text stays in the box and the normal builder opens. The model is chosen during planning by testing on at least 20 of Željko's real workouts. There is a daily limit per coach to cap cost.
 
@@ -159,7 +167,7 @@ Example, a hill session: 20 min warm-up on the flat, 6 × (150 m climb uphill at
 Uses the Garmin Connect Developer Program, Starter level. Its [overview](https://developer.garmin.com/gc-developer-program/overview/) lists the Activity API (with .FIT files) and the Training API, push delivery only, with no historical data and limited users. [Press reports](https://www.dcrainmaker.com/2026/10/garmin-connect-api-revamps-connect-developer.html) say it is free up to 1,000 users.
 
 - The athlete connects Garmin and can choose to share runs, receive workouts, or both.
-- Placing, changing or removing a future workout updates Garmin. Status is *waiting*, *sent* or *failed, try again*. "Sent" means Garmin accepted it, not that the watch has synced, and the screen says so.
+- Publishing a future workout, or changing or removing a published one, updates Garmin. Status is *waiting*, *sent* or *failed, try again*. "Sent" means Garmin accepted it, not that the watch has synced, and the screen says so.
 - Completed activities arrive by webhook. It answers quickly, ignores duplicates, and does the processing afterwards.
 - Targets Garmin doesn't support, probably RPE and climb, go into the step note. **To confirm once we have the API documentation.**
 - Disconnecting stops new data at once. The athlete chooses whether to delete runs already received, within what Garmin's agreement allows.
@@ -206,7 +214,7 @@ New Postgres tables, all prefixed `coaching_`:
 | `links` | coach, athlete, status, consent time and version |
 | `invites` | hashed token, coach, expiry (7 days), used time |
 | `workouts` | library: coach, name, tags, steps (JSON) |
-| `planned` | athlete, date, workout or rest, copied steps, totals, Garmin id and status |
+| `planned` | athlete, date, draft or published, workout or rest, copied steps, totals, Garmin id and status |
 | `runs` | athlete, source, source id, start, time zone, totals, matched plan |
 | `feedback` | run, RPE, feeling, pain, fuelling, note |
 | `messages` | athlete, coach, optional run, text, read time |
@@ -251,6 +259,17 @@ Each step is its own branch and pull request, and hidden behind a setting until 
 4. **Garmin:** workouts to the watch, runs back. Needs approval.
 5. **Today and Progress,** with import of past runs.
 
+### Right after version one: plan drafts
+
+Željko describes how he trains people once, in his own words, and edits it whenever he likes. Then he picks an athlete's target race and gets a draft plan for the weeks before it.
+
+- It uses his text, his library, and the race's distance, climb and date from mytrail.run.
+- It lands as drafts on the calendar. Nothing is published until he does it.
+- It follows his library and his rules, and says where it had to guess.
+- It sends no athlete health or run data to the model unless a later spec covers consent for that.
+
+This is the strongest trail idea so far, because the race data is already ours. It comes second because it needs the library, calendar, drafts and race goals first. It gets its own spec.
+
 Pilot: Vlada alone, then 3–5 athletes, then all 30. Free during the pilot.
 
 ## How we know it works
@@ -265,7 +284,7 @@ Automated tests cover the workout format and totals, run matching, attention rul
 
 ## Risks
 
-- **The trail advantage is unproven.** Željko hasn't named anything trail-specific that he misses, and the Final Surge screens we saw are of flat running. augo shows elevation and supports RPE targets too. Climb-based steps, flat-only fitness trends and the race link are our bet. Test them with him in step 1.
+- **The trail advantage is unproven.** Željko hasn't named anything trail-specific that he misses, though the first full plan he asked for was for an ultra. The Final Surge screens we saw are of flat running. augo shows elevation and supports RPE targets too. Climb-based steps, flat-only fitness trends and the race link are our bet. Test them with him in step 1.
 - **Garmin** may refuse, or its Starter limits may not fit.
 - **Hosting:** the Vercel plan in use is for non-commercial projects. Charging coaches means moving to Pro.
 - **Dependence on one coach.** It may fit Željko and nobody else. Show it to a second trail coach before setting a price.
@@ -278,5 +297,6 @@ Automated tests cover the workout format and totals, run matching, attention rul
 4. Which watches do the 30 athletes use?
 5. How does Željko write a hill or mountain session today?
 6. Which numbers does he use when an athlete asks about progress?
+7. What is his training philosophy, in his own words? Needed for plan drafts, not for version one.
 
 Questions 1–3 need answers before anyone outside the pilot joins. Questions 4–6 refine steps 1, 4 and 5 and don't block step 1.
