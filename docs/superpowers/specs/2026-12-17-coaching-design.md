@@ -76,6 +76,9 @@ Vlada picked A on 17 Dec.
 - One active coach per athlete. (call)
 - Either side can end the coaching. The coach then loses access at once; the athlete keeps their own data.
 - Adults only in version one, confirmed when accepting. (call)
+- Joining asks for name, target race, weekly hours, running days and injuries. No birth date, gender, phone or country. Only the name is required. (call)
+- Coaching needs the consent to share health data, so withdrawing it ends the coaching. (call)
+- An invite works once. The coach sees the link only when making it, because we store a scrambled copy. (call)
 
 Every read and write checks on the server that the user is that athlete or their active coach. Superadmins get no special access to training data. (call)
 
@@ -126,7 +129,7 @@ Opening `/coach` as an athlete goes to Training. Signed in without a coach, it e
 
 **Run** (`/coach/training/[id]`): planned against completed, elevation profile, splits, feedback and the conversation about that run. The coach can select any part of the run on the chart, see its numbers, and start a comment tied to that part. Intervals show how even they were; uphill ones compare climb rate and heart rate instead of pace. (call)
 
-**Connections** (`/coach/connections`): Garmin, file upload, what the coach can see, export and delete.
+**Settings** (`/coach/settings`): its own menu, one topic per screen, as in augo (Vlada, 17 Dec). Account, zones, watch and files, emails, privacy. Privacy holds what the coach can see, ending the coaching, download and delete. Each topic appears when the step that needs it is built.
 
 ### Progress (coach and athlete see the same)
 
@@ -230,6 +233,7 @@ New Postgres tables, all prefixed `coaching_`:
 | `messages` | athlete, coach, optional run, text, read time |
 | `notes` | coach, athlete, private text |
 | `goals` | athlete, race id or typed race details, date |
+| `profiles` | athlete, name, weekly hours, running days, injuries |
 | `dismissed` | coach, athlete, reason, the run or message it was about |
 | `connections` | athlete, provider, encrypted tokens, permissions |
 | `events` | received webhooks, for duplicates and retries |
@@ -253,11 +257,11 @@ Pain, heart rate and feedback about health are sensitive data.
 ## Design
 
 - Once UI only, the mytrail.run theme, no component borders.
-- No red, orange or blue, including workout steps and charts. Steps are told apart by label, height and pattern, not only colour.
+- Training graphs use colour for effort (Vlada, 17 Dec): blue warm-up, aqua easy, yellow steady, red hard, orange cool-down. This is an exception for training graphs only; the rest of the site keeps no red, orange or blue. Steps also differ by label, height and pattern, never only by colour.
 - augo and Final Surge are references for functions, not for looks.
-- The public site's menu is replaced by a small coaching menu inside these screens. (call)
+- The public site's menu is replaced inside these screens: the coach has a side menu with pages and athletes (layout picked by Vlada, 17 Dec), the athlete a small top menu. (call)
 - **Library layout, picked by Vlada 17 Dec (mockup "B: beside"):** the library list is on the left; typing, the open workout and the editor share one panel on the right, which stays in view. On phones and tablets the panel comes first, the list under it. Workouts are drawn as bars: wider is longer, higher is harder, a slope is effort that builds. The same panel is where changing a whole plan by typing will live.
-- **The look of the other screens is not decided here.** Mockups of Today, Athlete calendar and Run come before building them.
+- **Athlete calendar, joining and settings** follow the mockup of 17 Dec, which Vlada chose to build from. Today, Run and Progress are sketched there too, but wait for Željko's corrections.
 
 ## Build order
 
@@ -320,6 +324,20 @@ From 20 screenshots of its feature pages that Vlada sent on 17 Dec. These are ma
 | Connector for Claude and ChatGPT | Not planned | Keep out for now |
 
 None of the 20 screenshots shows a step measured in climb, uphill or downhill terrain, or descent. Elevation appears once, as a weekly total. That fits our bet on trail, but doesn't prove it.
+
+### The athlete's side
+
+From 19 screenshots of Vlada's own new augo account, also 17 Dec. Sketched in the throwaway mockup; nothing decided until Vlada and Željko say so.
+
+| augo | Here | Suggestion |
+|---|---|---|
+| Seven or eight sign-up steps, then an empty screen asking for a coach code | Personal invite link | Start from the link; ask name, race, hours, days and injuries; end on the plan |
+| Date of birth, gender and phone required; also country and "how did you find us" | Not asked | Keep out |
+| Settings with a menu, one topic per screen | Connections page | Use the structure (Vlada likes it): account, zones, watch and files, emails, privacy |
+| "Performance anchors": test results the coach's zones are built from | Nothing stored | Ask Željko whether he sets zones, and from what |
+| A question before connecting Garmin, with consent for augo's AI to use the data | Consent to share with the coach | Use the step, but ask about sharing runs and receiving workouts. Version one sends no watch data to a model; if plan drafts ever do, ask again first |
+| Done, partially done, missed | Planned against completed | Use it; Željko sets the line for "partially" |
+| Trends for feeling and for pain | Progress | Use it |
 
 ## Risks
 
