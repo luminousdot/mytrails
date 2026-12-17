@@ -278,6 +278,14 @@ Each step is its own branch and pull request, and hidden behind a setting until 
 - It follows his library and his rules, and says where it had to guess.
 - It sends no athlete health or run data to the model unless a later spec covers consent for that.
 
+**Changing a plan by typing** belongs to the same spec. Željko, 17 Dec: what he expects to save the most time is adjusting the whole plan in words, without opening every workout to change paces or lengths. For example "make next week 20% shorter" or "her easy pace is now 5:40, update what's coming".
+
+- The chat shows every workout it would change, before and after, and he accepts all or some.
+- Published workouts that change are sent to the athlete again, and to the watch.
+- Our code does the arithmetic, as it does for single workouts.
+
+This is what impressed him in augo, so it ranks with plan drafts, not after them. He's testing augo now and will say what it lacks.
+
 This is the strongest trail idea so far, because the race data is already ours. It comes second because it needs the library, calendar, drafts and race goals first. It gets its own spec.
 
 Pilot: Vlada alone, then 3–5 athletes, then all 30. Free during the pilot.
