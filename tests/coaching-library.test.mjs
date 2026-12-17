@@ -1,6 +1,6 @@
 // The coach's workout library in Postgres (src/lib/coaching/library.ts), run on
 // an in-memory Postgres. Run: npm test
-import test, { beforeEach } from "node:test";
+import test, { before, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
@@ -15,10 +15,11 @@ const w = {
 };
 
 let db;
-beforeEach(async () => {
+before(async () => {
   db = new PGlite();
   await db.exec(sql);
 });
+beforeEach(() => db.exec("truncate coaching_coaches, coaching_workouts, coaching_typing_use"));
 
 test("a saved workout comes back as it went in", async () => {
   const s = await L.createWorkout(db, "a", w, R1);

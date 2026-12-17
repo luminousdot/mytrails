@@ -14,7 +14,10 @@ const client = new Client({ connectionString: process.env.DATABASE_URL });
 await client.connect();
 try {
   console.log(`Database: ${new URL(process.env.DATABASE_URL).host}`);
-  const { rows } = await client.query('select id from "user" where lower(email) = lower($1)', [email]);
+  const { rows: accounts } = await client.query(`select to_regclass('"user"') as name`);
+  const { rows } = accounts[0].name
+    ? await client.query('select id from "user" where lower(email) = lower($1)', [email])
+    : { rows: [] };
   if (!rows[0]) {
     console.error(`No account for ${email}. They need to sign in once first.`);
     process.exitCode = 1;
