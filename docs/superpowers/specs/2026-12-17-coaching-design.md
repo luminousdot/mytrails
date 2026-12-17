@@ -301,6 +301,26 @@ Pilot: Vlada alone, then 3–5 athletes, then all 30. Free during the pilot.
 
 Automated tests cover the workout format and totals, run matching, attention rules, duplicate webhooks, and that one athlete or coach can never read another's data.
 
+## What augo shows
+
+From 20 screenshots of its feature pages that Vlada sent on 17 Dec. These are marketing pages, not the product in use; Željko's own test of it will say more. Nothing here changes version one until Vlada and Željko decide.
+
+| augo | Here | Suggestion |
+|---|---|---|
+| Typed workout drawn as bars with a step list | Step 1, same idea | Done |
+| Planned bars behind the heart rate or pace line, feedback beside it | Run screen, planned against completed | Use it in the Run mockup (step 3) |
+| Effort slider with words ("can still hold conversation") | RPE 1–10 | Add words to the scale, in Željko's terms (step 3) |
+| Coach picks up to five feedback questions | Four fixed, plus fuelling on long runs | Keep fixed for the pilot, then ask Željko |
+| Own zones, set from each athlete's threshold | Paces and heart rate typed as numbers | Decide before changing plans by typing: "her easy pace is now 5:40" needs each athlete's paces stored |
+| "Who needs you today", private notes, chat per run, volume against earlier weeks | Today, notes, conversation, Progress | Already planned |
+| Strength on the same calendar, with videos | Not in version one | First one to reconsider: ask Željko how many of his athletes get strength from him |
+| Voice notes with transcript | Later | Keep for later |
+| Sleep, resting heart rate, HRV, steps | Not in version one | Keep out: more sensitive data, and Željko hasn't asked for it |
+| Teams, squads, group chat, other experts | Not in version one | Keep out: one coach |
+| Connector for Claude and ChatGPT | Not planned | Keep out for now |
+
+None of the 20 screenshots shows a step measured in climb, uphill or downhill terrain, or descent. Elevation appears once, as a weekly total. That fits our bet on trail, but doesn't prove it.
+
 ## Risks
 
 - **The trail advantage is promising but unproven.** Željko's method (uphill by RPE, two-part mountain long runs, judging evenness on climbs) is trail-specific, but he hasn't said that current tools fail at it. augo shows elevation and supports RPE targets too. Climb-based steps, flat-only fitness trends and the race link are our bet. Test them with him in step 1.
