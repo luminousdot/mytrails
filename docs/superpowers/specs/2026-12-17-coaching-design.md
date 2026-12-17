@@ -1,0 +1,282 @@
+# Coaching
+
+Date: 17 Dec 2026 · Branch: `feat/coaching` · Status: draft for Vlada's review
+
+Marked **(call)** = a decision made while writing this, not something Vlada or Željko said. Change any of them.
+
+## Why
+
+Željko coaches about 30 athletes, Vlada among them, in Final Surge. It works, but it feels old, its chat is poor, and he can't see an athlete's progress across months without opening every run. The newer tools solve that but cost a lot at his size: augo would be $360 a month for 30 athletes, against $39 for Final Surge.
+
+Vlada is a product designer and Željko is a coach, so they want to build their own service: the signed-in side of mytrail.run, for trail, mountain and skyrace running. The site helps a runner find a race. Coaching gets them ready for it.
+
+What they told us:
+
+- Željko plans a week or a day ahead, depending on how the last run went.
+- He drags saved workouts from his library into an athlete's calendar, then adjusts them.
+- Workouts sync to Garmin, and the watch guides the run.
+- He looks at pace, heart rate, elevation and effort (RPE).
+- What impressed him in a newer app: he typed a workout in chat and it landed in his library, complete and ready to plan.
+- What he misses in Final Surge: analysing many workouts together.
+
+## Goals
+
+1. Željko can plan, follow and adjust an athlete's training without opening Final Surge.
+2. A typed sentence, in Serbian or English, becomes a complete workout he can check and save.
+3. The planned workout reaches the athlete's Garmin watch.
+4. After a run, effort and feeling take the athlete under 20 seconds to give.
+5. "How have the last few months gone?" is answered on one screen.
+6. Climb and descent are shown wherever distance is shown.
+
+## Non-goals for version one
+
+- Teams, several coaches per athlete, group chats
+- A general AI assistant, or AI reading athlete data
+- Sleep, HRV and recovery data
+- Cycling, swimming and triathlon
+- Watches other than Garmin (others can upload files)
+- Native iPhone or Android apps
+- Payments, public coach profiles, a plan marketplace
+- Strength sessions on the calendar. Link to `/tools/leg-strength` instead; that tool stays as it is.
+
+## Anti-goals
+
+- Željko needs Final Surge or a spreadsheet open next to it.
+- Feedback feels like homework.
+- The app changes a plan by itself. Željko always decides.
+- It becomes a cheaper copy of augo with nothing for trail runners.
+
+## Approaches
+
+| | What | Trade-off |
+|---|---|---|
+| **A (picked)** | Signed-in area inside the mytrail.run codebase, phone first | Reuses accounts, races, database, Once UI and translations. A bad release can affect the public site, and notifications are weaker on iPhone. |
+| B | Separate web app at `app.getmytrail.run` | Can't break the site, but accounts, races and design must be shared or built twice. |
+| C | Web for the coach, native iPhone app for athletes | Best athlete experience, but leaves out Android, needs two codebases and App Store review. |
+
+Vlada picked A on 17 Dec.
+
+**Address:** `getmytrail.run/coach`. Vlada suggested this or `coach.getmytrail.run`. The path is the simpler start: sign-in, languages and links work as they do today. (call) The subdomain would need sign-in cookies shared across addresses and language routing that knows about the second address. Everything, athlete screens included, sits under `/coach`, so it can move to the subdomain later with redirects.
+
+## People and access
+
+- **Coach:** given by the superadmin in version one. No public coach sign-up. (call)
+- **Athlete:** joins through a personal invite link from the coach, signs in with an email code or Google, and sees what the coach will be able to see before accepting.
+- Runners who signed in with Strava have no real email on their account, so they can't get notifications. They accept the invite with an email code, which may create a second account. Joining the two accounts is not in version one. (call)
+- One active coach per athlete. (call)
+- Either side can end the coaching. The coach then loses access at once; the athlete keeps their own data.
+- Adults only in version one, confirmed when accepting. (call)
+
+Every read and write checks on the server that the user is that athlete or their active coach. Superadmins get no special access to training data. (call)
+
+## Screens
+
+Names are working titles. Every screen works on a phone and a desktop, in light and dark, in Serbian and English.
+
+### Coach
+
+**Today** (`/coach`, for a coach): athletes who need attention, each with the reason and a link to the run.
+
+```
+Danas                                   30 sportista
+----------------------------------------------------
+Ana M.     Napor 8, planirano 5         Jutros
+Marko P.   Bol: levo koleno             Juče
+Vlada D.   Nema plana posle petka
+----------------------------------------------------
+26 bez novosti
+```
+
+Reasons, as fixed rules rather than AI: (call)
+
+1. Pain reported
+2. Effort at least 2 above the target
+3. Unread message from the athlete. Asking to move a workout is a message, not a separate feature. (call)
+4. Planned workout not done by the next morning
+5. Nothing planned for the next 2 days, and not marked as rest
+
+Željko can dismiss an item. It returns only if something new happens.
+
+**Athlete** (`/coach/athletes/[id]`): calendar, progress, conversation and private notes.
+
+- Weeks start on Monday, with planned and completed totals: time, distance, climb, descent.
+- A day is a workout, rest, or not planned, and the three look different.
+- Workouts are dragged from the library. On a phone, and for keyboard users, the same thing works by choosing a workout and then a day.
+- Placing a workout makes a copy. Adjusting it never changes the library.
+- The athlete or coach picks a target race from mytrail.run, or enters a name, date, distance and climb by hand. It shows on the calendar with the season phases the site already calculates (`seasonBlocks`). The phases are a guide, not a generated plan.
+
+**Library** (`/coach/library`): saved workouts with search and tags, and the box for typing a new one.
+
+### Athlete
+
+Opening `/coach` as an athlete goes to Training. Signed in without a coach, it explains the pilot and that an invite is needed. Signed out, it goes to sign-in and back.
+
+**Training** (`/coach/training`): today's workout first, then the week. Each workout shows whether it has reached the watch.
+
+**Run** (`/coach/training/[id]`): planned against completed, elevation profile, splits, feedback and the conversation about that run.
+
+**Connections** (`/coach/connections`): Garmin, file upload, what the coach can see, export and delete.
+
+### Progress (coach and athlete see the same)
+
+- Period: 4 weeks, 3 months, 6 months, 12 months
+- Per week: time, distance, climb, descent
+- Effort per week: RPE × minutes, plus average RPE
+- Pace against heart rate on easy, mostly flat runs only, because hills make raw pace misleading (call)
+- Planned against completed
+- A missing value is shown as missing, never as zero
+
+## Typing a workout
+
+> "dužina + intervali: 40 min lagano RPE 5, pa 3x5 min na 5:20-5:40 RPE 6, pauza 3 min, 5 min hlađenje"
+
+1. The coach types or pastes it.
+2. The server sends **only that text** to a language model, which returns data in our workout format.
+3. Our code validates it and calculates the totals. The model never does the sums.
+4. The coach sees the finished workout, with anything uncertain marked.
+5. The coach edits if needed, then saves. Nothing is saved or sent to an athlete automatically.
+
+If it fails, the text stays in the box and the normal builder opens. The model is chosen during planning by testing on at least 20 of Željko's real workouts. There is a daily limit per coach to cap cost.
+
+## Workout format
+
+A workout has a name, type, notes, tags and an ordered list of steps or repeats (one level of repeats). A step has:
+
+| Field | Values |
+|---|---|
+| Kind | warm-up, run, recovery, rest, cool-down |
+| Length | time, distance, climb in metres, or "until lap button" with an **estimated** time |
+| Targets | any of RPE, pace range, heart rate range |
+| Terrain | any, flat, uphill, downhill |
+| Note | free text, shown on the watch if it fits |
+
+In Final Surge, Željko writes "~40, RPE 5" as a note on an open step, so the plan has no duration. Here the estimate is a real value, so days and weeks add up. Estimated totals carry "~".
+
+Example, a hill session: 20 min warm-up on the flat, 6 × (150 m climb uphill at RPE 8, easy descent until lap, ~4 min), 15 min cool-down.
+
+## Garmin
+
+Uses the Garmin Connect Developer Program, Starter level. Its [overview](https://developer.garmin.com/gc-developer-program/overview/) lists the Activity API (with .FIT files) and the Training API, push delivery only, with no historical data and limited users. [Press reports](https://www.dcrainmaker.com/2026/10/garmin-connect-api-revamps-connect-developer.html) say it is free up to 1,000 users.
+
+- The athlete connects Garmin and can choose to share runs, receive workouts, or both.
+- Placing, changing or removing a future workout updates Garmin. Status is *waiting*, *sent* or *failed, try again*. "Sent" means Garmin accepted it, not that the watch has synced, and the screen says so.
+- Completed activities arrive by webhook. It answers quickly, ignores duplicates, and does the processing afterwards.
+- Targets Garmin doesn't support, probably RPE and climb, go into the step note. **To confirm once we have the API documentation.**
+- Disconnecting stops new data at once. The athlete chooses whether to delete runs already received, within what Garmin's agreement allows.
+
+**Until approval, or if it is refused:** athletes upload .FIT files for completed runs. Workouts don't reach the watch, so nobody leaves Final Surge yet. Intervals.icu may work as a bridge; whether it can pass our workouts to Garmin is unconfirmed.
+
+**Strava is not used for coaching.** Its [agreement](https://www.strava.com/legal/api) limits a runner's data to that runner. `/me/strava` stays separate and nothing is copied from it.
+
+## Matching runs to the plan
+
+- A run matches a planned run on the same local day. With several, the closest duration wins. (call)
+- A second short run the same day is kept as an extra and counts in the totals.
+- The athlete or coach can correct a match, and a correction is never overwritten.
+- An unplanned run still appears and still asks for feedback.
+
+## Feedback and conversation
+
+When a run arrives, the athlete is asked for:
+
+1. Effort, RPE 1–10
+2. Feeling, 5 steps
+3. Pain: no, or where and how much
+4. Optional note
+
+Runs over 90 minutes also ask about fuelling. (call)
+
+Each run has one conversation, and there is one general conversation per athlete. Text only in version one; voice messages come later. (call)
+
+A new run, message or plan change sends an email through Resend, at most one per event, and each kind can be turned off. Web push follows if email proves too slow. (call)
+
+## Past runs
+
+Garmin Starter has no history, so progress would start empty. Athletes can upload .FIT files, or a Garmin export .zip, in the background, with duplicates skipped. These runs never trigger feedback requests or coach alerts.
+
+Željko's Final Surge library: no export has been confirmed. If there is none, he pastes workouts into the typing box.
+
+## Data
+
+New Postgres tables, all prefixed `coaching_`:
+
+| Table | Holds |
+|---|---|
+| `coaches` | user, status |
+| `links` | coach, athlete, status, consent time and version |
+| `invites` | hashed token, coach, expiry (7 days), used time |
+| `workouts` | library: coach, name, tags, steps (JSON) |
+| `planned` | athlete, date, workout or rest, copied steps, totals, Garmin id and status |
+| `runs` | athlete, source, source id, start, time zone, totals, matched plan |
+| `feedback` | run, RPE, feeling, pain, fuelling, note |
+| `messages` | athlete, coach, optional run, text, read time |
+| `notes` | coach, athlete, private text |
+| `goals` | athlete, race id or typed race details, date |
+| `dismissed` | coach, athlete, reason, the run or message it was about |
+| `connections` | athlete, provider, encrypted tokens, permissions |
+| `events` | received webhooks, for duplicates and retries |
+
+- Second-by-second data and original files go to private Vercel Blob storage, read only through a route that checks access.
+- Real tables rather than the `organizer_docs` JSON store, because progress and attention need queries across runs.
+- Local development needs a `DATABASE_URL` pointing at a Neon development branch. Coaching has no file fallback. (call)
+- Schema changes are numbered SQL files run by a script, not created on first request. (call)
+
+## Privacy
+
+Pain, heart rate and feedback about health are sensitive data.
+
+- Separate, explicit consent to share them with the named coach, recorded with date and version. It can be withdrawn.
+- Export and delete are in the athlete's settings.
+- Coach notes are private from the athlete in the app. If an athlete formally requests their data, notes about them may have to be included, and Željko should know that.
+- No athlete data goes to a language model in version one.
+- Emails say that something is new, never what it is.
+- The privacy policy needs updating, and a qualified person should check it before anyone beyond Vlada joins.
+
+## Design
+
+- Once UI only, the mytrail.run theme, no component borders.
+- No red, orange or blue, including workout steps and charts. Steps are told apart by label, height and pattern, not only colour.
+- augo and Final Surge are references for functions, not for looks.
+- The public site's menu is replaced by a small coaching menu inside these screens. (call)
+- **The look is not decided here.** Mockups of Today, Athlete calendar, Typing a workout and Run come before building them.
+
+## Build order
+
+Each step is its own branch and pull request, and hidden behind a setting until ready.
+
+0. **Garmin application** (Vlada). Starts now, runs alongside everything else.
+1. **Library and typing a workout.** Željko tries it with his real workouts.
+2. **Coach, invites, consent and calendar.**
+3. **Runs by file upload, matching, feedback, conversation.**
+4. **Garmin:** workouts to the watch, runs back. Needs approval.
+5. **Today and Progress,** with import of past runs.
+
+Pilot: Vlada alone, then 3–5 athletes, then all 30. Free during the pilot.
+
+## How we know it works
+
+- Vlada trains for 4 weeks without Final Surge, and every planned workout reaches the watch.
+- At least 18 of 20 of Željko's real workouts need no correction, or one small one, after typing.
+- Athletes give feedback on 8 of 10 runs.
+- Željko plans a week for 5 athletes at least as fast as in Final Surge.
+- He answers a progress question from one screen.
+
+Automated tests cover the workout format and totals, run matching, attention rules, duplicate webhooks, and that one athlete or coach can never read another's data.
+
+## Risks
+
+- **The trail advantage is unproven.** Željko hasn't named anything trail-specific that he misses, and the Final Surge screens we saw are of flat running. augo shows elevation and supports RPE targets too. Climb-based steps, flat-only fitness trends and the race link are our bet. Test them with him in step 1.
+- **Garmin** may refuse, or its Starter limits may not fit.
+- **Hosting:** the Vercel plan in use is for non-commercial projects. Charging coaches means moving to Pro.
+- **Dependence on one coach.** It may fit Željko and nobody else. Show it to a second trail coach before setting a price.
+
+## Open questions
+
+1. Who applies to Garmin: is there a registered company?
+2. Who owns the service, and how would income be split?
+3. Does Željko's work with Vert.run limit a competing product?
+4. Which watches do the 30 athletes use?
+5. How does Željko write a hill or mountain session today?
+6. Which numbers does he use when an athlete asks about progress?
+
+Questions 1–3 need answers before anyone outside the pilot joins. Questions 4–6 refine steps 1, 4 and 5 and don't block step 1.
