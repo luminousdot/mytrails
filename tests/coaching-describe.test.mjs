@@ -93,3 +93,19 @@ test("ranges accept any dash and either order", () => {
   const { items } = F.readForm(form);
   assert.deepEqual([items[0].pace, items[0].rpe, items[0].hr], [{ min: 320, max: 340 }, { min: 5, max: 7 }, undefined]);
 });
+
+test("editor steps move, copy and go away, in and out of repeats", () => {
+  const form = F.toForm(full, ",");
+  const [a, rep, c] = form;
+  const [up, down] = rep.steps;
+  const keys = (f) => f.map((i) => i.key);
+  assert.deepEqual(keys(F.editList(form, c.key, "up")), [a.key, c.key, rep.key]);
+  assert.deepEqual(keys(F.editList(form, a.key, "up")), keys(form));
+  assert.deepEqual(keys(F.editList(form, down.key, "up")[1].steps), [down.key, up.key]);
+  const copied = F.editList(form, rep.key, "duplicate");
+  assert.equal(copied.length, 4);
+  assert.equal(new Set(copied.flatMap((i) => [i.key, ...(i.steps ?? []).map((s) => s.key)])).size, 8);
+  assert.deepEqual(F.readForm(copied).items[2], full[1]);
+  const left = F.editList(F.editList(form, up.key, "remove"), down.key, "remove");
+  assert.deepEqual(keys(left), [a.key, c.key]);
+});

@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { CoachShell } from "../../../../components/coaching/CoachShell";
+import { Library } from "../../../../components/coaching/Library";
+import { LibraryLoading } from "../../../../components/coaching/LibraryLoading";
+import { NotCoach } from "../../../../components/coaching/NotCoach";
+import { localePath, type Locale } from "../../../../i18n";
+import { pageLang } from "../../../../i18n/server";
+import { coachingEnabled, getAccess } from "../../../../lib/coaching/access";
+import { listWorkouts } from "../../../../lib/coaching/library";
+
+type Props = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { t } = await pageLang(params);
+  return { title: t.coaching.title, robots: { index: false, follow: false } };
+}
+
+async function CoachLibrary({ lang }: { lang: Locale }) {
+  // Only ever for a real visit: the session check reads the clock, so it must not run while prefetching.
+  await connection();
+  const access = await getAccess();
+  if (access.kind === "off") notFound();
+  if (access.kind === "signed-out") redirect(`${localePath(lang, "/login")}?next=${encodeURIComponent(localePath(lang, "/coach/library"))}`);
+  if (access.kind === "not-coach") return <NotCoach />;
+  return <Library saved={await listWorkouts(access.db, access.userId)} />;
+}
+
+export default async function LibraryPage({ params }: Props) {
+  if (!coachingEnabled()) notFound();
+  const { lang } = await pageLang(params);
+  return (
+    <CoachShell>
+      <Suspense fallback={<LibraryLoading />}>
+        <CoachLibrary lang={lang} />
+      </Suspense>
+    </CoachShell>
+  );
+}

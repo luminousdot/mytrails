@@ -129,3 +129,32 @@ export function readForm(form: ItemForm[]): { items: Item[] | null; errors: Reco
   const items = form.map((f): Item => (f.type === "repeat" ? { type: "repeat", times: f.times, steps: f.steps.map(read) } : read(f)));
   return { items: Object.keys(errors).length ? null : items, errors };
 }
+
+export type ListEdit = "up" | "down" | "duplicate" | "remove";
+
+const copy = <T extends ItemForm>(f: T): T =>
+  f.type === "repeat" ? { ...f, key: newKey(), steps: f.steps.map(copy) } : { ...f, key: newKey() };
+
+function editOne<T extends ItemForm>(list: T[], at: number, edit: ListEdit): T[] {
+  const next = [...list];
+  if (edit === "remove") next.splice(at, 1);
+  else if (edit === "duplicate") next.splice(at + 1, 0, copy(list[at]));
+  else {
+    const to = at + (edit === "up" ? -1 : 1);
+    if (to < 0 || to >= list.length) return list;
+    [next[at], next[to]] = [next[to], next[at]];
+  }
+  return next;
+}
+
+/** Moves, copies or removes a step or a repeat. A step inside a repeat stays inside it; an emptied repeat goes away. */
+export function editList(form: ItemForm[], key: string, edit: ListEdit): ItemForm[] {
+  const at = form.findIndex((i) => i.key === key);
+  if (at >= 0) return editOne(form, at, edit);
+  return form
+    .map((i) => {
+      const k = i.type === "repeat" ? i.steps.findIndex((s) => s.key === key) : -1;
+      return i.type === "repeat" && k >= 0 ? { ...i, steps: editOne(i.steps, k, edit) } : i;
+    })
+    .filter((i) => i.type === "step" || i.steps.length > 0);
+}

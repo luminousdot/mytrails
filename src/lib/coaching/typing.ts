@@ -11,7 +11,6 @@ import type { Draft, Workout } from "./workout";
 export const TYPING_MODEL = "claude-opus-5-5";
 /** Typed workouts per coach per day, so a mistake or a loop can't run up a bill. */
 export const DAILY_LIMIT = 60;
-export const MAX_TEXT = 1500;
 
 const number = z.number().nullable();
 const StepSchema = z.object({

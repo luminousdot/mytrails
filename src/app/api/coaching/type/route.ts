@@ -1,7 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { coachOr, isUuid, problem, readBody } from "../../../../lib/coaching/access";
 import { createWorkout, getWorkout, takeTypingTurn, updateWorkout } from "../../../../lib/coaching/library";
-import { DAILY_LIMIT, draftWorkout, MAX_TEXT } from "../../../../lib/coaching/typing";
+import { MAX_TEXT } from "../../../../lib/coaching/limits";
+import { DAILY_LIMIT, draftWorkout } from "../../../../lib/coaching/typing";
 import { fromDraft } from "../../../../lib/coaching/workout";
 
 /**

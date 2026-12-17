@@ -303,3 +303,9 @@ a,
 .tool-photo-card:hover {
   box-shadow: inset 0 0 0 1px var(--neutral-alpha-strong);
 }
+
+/* Coaching: the panel beside the library stays in view and scrolls on its own
+   when it's taller than the screen. On smaller screens it's part of the page. */
+@media (min-width: 1025px) {
+  .coach-panel { position: sticky; top: 4.5rem; max-height: calc(100dvh - 5.5rem); overflow-y: auto; }
+}
