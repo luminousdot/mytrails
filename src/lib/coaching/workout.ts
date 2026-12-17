@@ -250,7 +250,10 @@ function fit(steps: DraftStep[], total: number): { steps: DraftStep[]; warning?:
     weights -= weight;
     return seconds;
   });
-  if (lengths.some((s) => s < SHORTEST)) return { steps, warning: "total-too-short" };
+  if (lengths.some((s) => s < SHORTEST)) {
+    // A stretchable step may come without a length of its own; it still needs one.
+    return { steps: steps.map((s) => (stretchable(s) && s.value <= 0 ? { ...s, value: SHORTEST } : s)), warning: "total-too-short" };
+  }
   return { steps: steps.map((s) => (stretchable(s) ? { ...s, value: lengths.shift()! } : s)) };
 }
 

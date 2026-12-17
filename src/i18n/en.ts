@@ -1299,6 +1299,7 @@ export const en = {
       manual: "Build by hand",
       unclear: "Nothing is saved yet.",
       failed: "The workout wasn't made. Your text is still here.",
+      unknown: "The connection dropped, so it may or may not be saved. Try again. It won't be saved twice.",
       limit: "You've reached today's limit for typed workouts. Build it by hand, or type again tomorrow.",
       signedOut: "You've been signed out. Copy your text, sign in and try again.",
       retry: "Try again",
@@ -1308,6 +1309,7 @@ export const en = {
       placeholder: "e.g. 4 repeats and a longer cool-down",
       send: "Send the change",
       failed: "The change didn't go through. The workout is as it was.",
+      unknown: "The connection dropped, so the change may or may not be saved. Send it again. It won't be applied twice.",
     },
     notice: {
       created: "Saved to your library",
@@ -1398,6 +1400,7 @@ export const en = {
       copyName: "{name} (copy)",
       leaveTitle: "Leave without saving?",
       leaveText: "The changes to this workout will be lost.",
+      close: "Close",
       stay: "Keep editing",
       leave: "Leave",
     },

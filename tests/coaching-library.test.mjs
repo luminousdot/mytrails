@@ -2,11 +2,12 @@
 // an in-memory Postgres. Run: npm test
 import test, { before, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import * as L from "../src/lib/coaching/library.ts";
 
-const sql = readFileSync(new URL("../db/coaching/001_library.sql", import.meta.url), "utf8");
+const dir = new URL("../db/coaching/", import.meta.url);
+const sql = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort().map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n");
 const R1 = "11111111-1111-4111-8111-111111111111";
 const R2 = "22222222-2222-4222-8222-222222222222";
 const w = {
@@ -79,4 +80,30 @@ test("daily limit, also for requests at the same moment", async () => {
 test("only active coaches count", async () => {
   await db.query("insert into coaching_coaches (user_id, status) values ('a','active'),('b','ended')");
   assert.deepEqual([await L.isCoach(db, "a"), await L.isCoach(db, "b"), await L.isCoach(db, "c")], [true, false, false]);
+});
+
+test("a typed change sent again is found, not applied twice", async () => {
+  const s = await L.createWorkout(db, "a", w, R1, { assumptions: ["RPE"], warnings: [] });
+  assert.deepEqual((await L.findTyped(db, "a", R1)).reply, { assumptions: ["RPE"], warnings: [] });
+  const reply = { assumptions: [], warnings: ["total-too-short"] };
+  const v2 = await L.updateWorkout(db, "a", s.id, { ...w, name: "B" }, 1, { requestId: R2, reply });
+  assert.deepEqual(await L.findTyped(db, "a", R2), { workout: v2, reply });
+  assert.equal(await L.findTyped(db, "b", R2), null);
+  await L.updateWorkout(db, "a", s.id, { ...w, name: "C" }, 2);
+  assert.equal(await L.findTyped(db, "a", R2), null, "a later save by hand is not that change");
+});
+
+test("the same save sent again after a lost reply is not a conflict", async () => {
+  const s = await L.createWorkout(db, "a", w, R1);
+  const v2 = await L.updateWorkout(db, "a", s.id, { ...w, name: "B" }, 1);
+  assert.deepEqual(await L.updateWorkout(db, "a", s.id, { ...w, name: "B" }, 1), v2);
+});
+
+test("deleting an older version leaves the newer one", async () => {
+  const s = await L.createWorkout(db, "a", w, R1);
+  await L.updateWorkout(db, "a", s.id, { ...w, name: "B" }, 1);
+  assert.equal(await L.setDeleted(db, "a", s.id, true, 1), "stale");
+  assert.equal((await L.getWorkout(db, "a", s.id)).name, "B");
+  assert.equal(await L.setDeleted(db, "a", s.id, true, 2), true);
+  assert.equal(await L.setDeleted(db, "a", s.id, true, 2), true, "sent again");
 });

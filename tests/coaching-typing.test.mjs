@@ -67,3 +67,10 @@ test("words that run long are cut instead of losing the workout", async () => {
   const { result } = await logged(() => draftWorkout(client({ draft: long }), { text: "x", lang: "en" }));
   assert.deepEqual([result.draft.name.length, result.draft.notes.length, result.draft.tags.length, result.draft.tags[0].length, result.draft.steps[0].note.length], [80, 1000, 8, 24, 200]);
 });
+
+test("a missing name or an effort of 0 doesn't lose the workout", async () => {
+  const odd = { ...draft, name: " ", steps: [{ ...step, kind: "rest", rpe_min: 0, rpe_max: 0 }] };
+  const { result } = await logged(() => draftWorkout(client({ draft: odd }), { text: "30 min pauza", lang: "sr" }));
+  assert.equal(result.draft.name, "30 min pauza");
+  assert.deepEqual([result.draft.steps[0].rpe_min, result.draft.steps[0].rpe_max], [null, null]);
+});

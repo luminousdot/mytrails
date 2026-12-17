@@ -30,6 +30,7 @@ export function ChangeWorkout({ workout, onSaved, onNewer, onBusy }: {
       <Live>
         {problem?.kind === "unclear" && <Note icon="help">{problem.question}</Note>}
         {problem?.kind === "failed" && <Note icon="refresh">{c.change.failed}</Note>}
+        {problem?.kind === "unknown" && <Note icon="refresh">{c.change.unknown}</Note>}
         {problem?.kind === "limit" && <Note icon="info">{c.typing.limit}</Note>}
         {problem?.kind === "signedOut" && <Note icon="info">{c.typing.signedOut}</Note>}
       </Live>

@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { coachOr, isUuid, problem, readBody } from "../../../../lib/coaching/access";
-import { createWorkout, getWorkout, takeTypingTurn, updateWorkout } from "../../../../lib/coaching/library";
+import { createWorkout, findTyped, getWorkout, takeTypingTurn, updateWorkout } from "../../../../lib/coaching/library";
 import { MAX_TEXT } from "../../../../lib/coaching/limits";
 import { DAILY_LIMIT, draftWorkout } from "../../../../lib/coaching/typing";
 import { fromDraft } from "../../../../lib/coaching/workout";
@@ -8,7 +8,8 @@ import { fromDraft } from "../../../../lib/coaching/workout";
 /**
  * Turns typed text into a workout and saves it: a new one, or with an `id` a
  * change to that one. Answers "unclear" with a question, and saves nothing,
- * when the text doesn't describe a workout.
+ * when the text doesn't describe a workout. The same requestId again gets the
+ * same answer, without calling the model or counting a turn.
  */
 export async function POST(request: Request) {
   const who = await coachOr();
@@ -22,6 +23,10 @@ export async function POST(request: Request) {
 
   const changing = body.id !== undefined;
   if (changing && (!isUuid(body.id) || !Number.isInteger(body.version))) return problem(400, "bad workout");
+  const requestId = body.requestId;
+  const before = await findTyped(db, userId, requestId);
+  if (before) return Response.json({ kind: "saved", workout: before.workout, ...before.reply });
+
   const current = changing ? await getWorkout(db, userId, body.id as string) : null;
   if (changing && !current) return problem(404, "not found");
   if (current && current.version !== body.version) return problem(409, "newer version", { workout: current });
@@ -42,10 +47,16 @@ export async function POST(request: Request) {
 
   const { workout, warnings } = fromDraft(draft);
   if (!workout) return problem(502, "model failed");
+  const reply = { assumptions: draft.assumptions.slice(0, 4), warnings };
   const saved = current
-    ? await updateWorkout(db, userId, current.id, workout, current.version)
-    : await createWorkout(db, userId, workout, body.requestId);
+    ? await updateWorkout(db, userId, current.id, workout, current.version, { requestId, reply })
+    : await createWorkout(db, userId, workout, requestId, reply);
+  if (saved === "stale") {
+    // The same request may have got there first.
+    const twin = await findTyped(db, userId, requestId);
+    if (twin) return Response.json({ kind: "saved", workout: twin.workout, ...twin.reply });
+  }
   if (saved === "stale") return problem(409, "newer version", { workout: await getWorkout(db, userId, current!.id) });
   if (!saved) return problem(404, "not found");
-  return Response.json({ kind: "saved", workout: saved, assumptions: draft.assumptions.slice(0, 4), warnings });
+  return Response.json({ kind: "saved", workout: saved, ...reply });
 }

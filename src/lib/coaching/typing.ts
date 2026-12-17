@@ -84,12 +84,13 @@ When to ask instead
 - If the text isn't a workout, or says too little to build one without inventing it, return status unclear with one short question, no steps, and empty name. A greeting, or "make something for Ana", is unclear. Missing paces or efforts are not: choose them and say so.`;
 
 /** Cuts text that runs past the workout limits, so a long note can't lose the whole workout. */
-const tidy = (d: Draft): Draft => ({
+const effort = (n: number | null) => (n !== null && n < 1 ? null : n);
+const tidy = (d: Draft, typed: string): Draft => ({
   ...d,
-  name: d.name.trim().slice(0, 80),
+  name: (d.name.trim() || typed.trim()).slice(0, 80),
   notes: d.notes.slice(0, 1000),
   tags: d.tags.slice(0, 8).map((t) => t.slice(0, 24)),
-  steps: d.steps.map((s) => ({ ...s, note: s.note.slice(0, 200) })),
+  steps: d.steps.map((s) => ({ ...s, note: s.note.slice(0, 200), rpe_min: effort(s.rpe_min), rpe_max: effort(s.rpe_max) })),
 });
 
 export type TypingResult = { ok: true; draft: Draft; usage: { input: number; output: number } } | { ok: false };
@@ -126,7 +127,7 @@ export async function draftWorkout(
     const ok = response.stop_reason === "end_turn" && !!response.parsed_output;
     // Sizes and times only: the text itself never goes into the logs.
     console.log(`[coaching] typed workout: ${ok ? "ok" : response.stop_reason}, ${usage.input} in, ${usage.output} out, ${Date.now() - started} ms`);
-    return ok ? { ok: true, draft: tidy(response.parsed_output!), usage } : { ok: false };
+    return ok ? { ok: true, draft: tidy(response.parsed_output!, text), usage } : { ok: false };
   } catch (e) {
     const what = e instanceof Anthropic.APIError ? `${e.name} ${e.status ?? ""}` : e instanceof Error ? e.name : "unknown";
     console.error(`[coaching] typed workout failed: ${what}, ${Date.now() - started} ms`);

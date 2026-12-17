@@ -21,6 +21,8 @@ export type Typed = { kind: "saved" | "unclear"; question: string; workout: Save
 export const createWorkout = (workout: Workout, requestId: string) => call<{ workout: SavedWorkout }>(BASE, "POST", { workout, requestId });
 export const saveWorkout = (id: string, workout: Workout, version: number) =>
   call<{ workout: SavedWorkout }>(`${BASE}/${id}`, "PUT", { workout, version });
-export const deleteWorkout = (id: string, deleted: boolean) => call<{ ok: boolean }>(`${BASE}/${id}`, "PATCH", { deleted });
+export const deleteWorkout = (id: string, version: number) =>
+  call<{ workout: SavedWorkout }>(`${BASE}/${id}`, "PATCH", { deleted: true, version });
+export const restoreWorkout = (id: string) => call<{ ok: boolean }>(`${BASE}/${id}`, "PATCH", { deleted: false });
 export const typeWorkout = (body: { text: string; lang: string; requestId: string; id?: string; version?: number }) =>
   call<Typed>("/api/coaching/type", "POST", body);

@@ -93,3 +93,10 @@ test("bars", () => {
     .map((b) => [b.kind, b.seconds, b.level]),
   [["warmup", 600, 2], ["run", 60, 5], ["rest", 30, 0], ["run", 60, 5], ["rest", 30, 0]]);
 });
+
+test("a stretchable step without a length still gives a workout, with the warning", () => {
+  const steps = [d("run", 0, { flexible: true }), d("run", 300, { group: 1, times: 6 })];
+  const { workout, warnings } = W.fromDraft(draft(steps, { total_seconds: 1200 }));
+  assert.deepEqual(warnings, ["total-too-short"]);
+  assert.deepEqual(workout.items, [time("run", 60), { type: "repeat", times: 6, steps: [time("run", 300)] }].map((i) => W.sanitizeWorkout({ name: "x", items: [i] }).items[0]));
+});

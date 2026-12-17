@@ -2,22 +2,21 @@
 
 import { Button, Column, Heading, Row, Text, Textarea } from "@once-ui-system/core";
 import { MAX_TEXT } from "../../lib/coaching/limits";
-import type { Typed } from "./api";
 import { Live } from "./Live";
 import { Note } from "./Note";
-import { useTyping } from "./useTyping";
+import type { Typing } from "./useTyping";
 import { useWords } from "./useWords";
 
 /** Type a workout and it lands in the library. The text stays here until it does. */
-export function TypeWorkout({ text, onText, onSaved, onManual }: {
+export function TypeWorkout({ typing, text, onText, onManual }: {
+  typing: Typing;
   text: string;
   onText: (text: string) => void;
-  onSaved: (result: Typed, text: string) => void;
   onManual: () => void;
 }) {
   const { c } = useWords();
   const t = c.typing;
-  const { busy, problem, send } = useTyping({ onSaved });
+  const { busy, problem, send } = typing;
   return (
     <Column as="form" fillWidth gap="16" onSubmit={(e) => { e.preventDefault(); send(text); }}>
       <Heading as="h2" textVariant="heading-strong-l">{t.title}</Heading>
@@ -32,6 +31,7 @@ export function TypeWorkout({ text, onText, onSaved, onManual }: {
       <Live>
         {problem?.kind === "unclear" && <Note icon="help">{problem.question} {t.unclear}</Note>}
         {problem?.kind === "failed" && <Note icon="refresh" action={<Button type="submit" size="s" variant="secondary">{t.retry}</Button>}>{t.failed}</Note>}
+        {problem?.kind === "unknown" && <Note icon="refresh" action={<Button type="submit" size="s" variant="secondary">{t.retry}</Button>}>{t.unknown}</Note>}
         {problem?.kind === "limit" && <Note icon="info">{t.limit}</Note>}
         {problem?.kind === "signedOut" && <Note icon="info">{t.signedOut}</Note>}
       </Live>

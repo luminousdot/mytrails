@@ -19,7 +19,8 @@ type Top = "name" | "notes" | "tags" | "items";
 /** Build or change a workout by hand. `workout` null starts an empty one. */
 export function WorkoutEditor({ workout, onSaved, onClose, onDirty, onNewer }: {
   workout: SavedWorkout | null;
-  onSaved: (saved: SavedWorkout) => void;
+  /** `before` is the version it replaced, or null for a new workout or a copy. */
+  onSaved: (saved: SavedWorkout, before: SavedWorkout | null) => void;
   onClose: () => void;
   onDirty: (dirty: boolean) => void;
   /** Someone else saved this workout meanwhile. */
@@ -54,6 +55,8 @@ export function WorkoutEditor({ workout, onSaved, onClose, onDirty, onNewer }: {
   };
 
   function update(nextHead: typeof head, nextForm: ItemForm[]) {
+    // What is being saved is what stays on screen until the answer comes.
+    if (busy) return;
     setHead(nextHead);
     setForm(nextForm);
     onDirty(true);
@@ -110,7 +113,7 @@ export function WorkoutEditor({ workout, onSaved, onClose, onDirty, onNewer }: {
       reply = await createWorkout(body, request.current.id);
     }
     setBusy(false);
-    if (reply.status === 200 && reply.data.workout) { onDirty(false); onSaved(reply.data.workout); }
+    if (reply.status === 200 && reply.data.workout) onSaved(reply.data.workout, asCopy ? null : base);
     else if (reply.status === 409 && reply.data.workout) { setNewer(reply.data.workout); onNewer(reply.data.workout); }
     else setFailed(true);
   }

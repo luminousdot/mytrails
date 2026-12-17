@@ -1296,6 +1296,7 @@ export const sr: Dictionary = {
       manual: "Sastavi ručno",
       unclear: "Još ništa nije sačuvano.",
       failed: "Trening nije napravljen. Tekst je ostao ovde.",
+      unknown: "Veza je pukla, pa se ne zna da li je trening sačuvan. Pokušaj ponovo, neće se sačuvati dvaput.",
       limit: "Za danas nema više pisanja rečima. Sastavi trening ručno ili nastavi sutra.",
       signedOut: "Prijava je istekla. Kopiraj tekst, prijavi se i pokušaj ponovo.",
       retry: "Pokušaj ponovo",
@@ -1305,6 +1306,7 @@ export const sr: Dictionary = {
       placeholder: "npr. 4 ponavljanja i duže hlađenje",
       send: "Pošalji izmenu",
       failed: "Izmena nije prošla. Trening je ostao isti.",
+      unknown: "Veza je pukla, pa se ne zna da li je izmena sačuvana. Pošalji ponovo, neće se primeniti dvaput.",
     },
     notice: {
       created: "Sačuvano u biblioteku",
@@ -1395,6 +1397,7 @@ export const sr: Dictionary = {
       copyName: "{name} (kopija)",
       leaveTitle: "Izaći bez čuvanja?",
       leaveText: "Izmene na ovom treningu biće izgubljene.",
+      close: "Zatvori",
       stay: "Nastavi uređivanje",
       leave: "Izađi",
     },

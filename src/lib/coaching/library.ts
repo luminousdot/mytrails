@@ -2,10 +2,14 @@
 // so a wrong or guessed id never reaches another coach's work. Takes the
 // database as an argument, which lets `node --test` run it on an in-memory one.
 
-import type { Item, Workout } from "./workout";
+import { isDeepStrictEqual } from "node:util";
+import type { Item, Warning, Workout } from "./workout";
 
 export type Db = { query: <T>(sql: string, params?: unknown[]) => Promise<{ rows: T[] }> };
 export type SavedWorkout = Workout & { id: string; version: number; createdAt: string; lastUsedAt: string | null };
+
+/** What a typed request answered besides the workout. */
+export type TypedReply = { assumptions: string[]; warnings: Warning[] };
 
 type Row = {
   id: string; name: string; notes: string; tags: string[]; items: Item[];
@@ -43,40 +47,57 @@ export async function getWorkout(db: Db, coachId: string, id: string): Promise<S
 }
 
 /** Saves a workout. The same `requestId` again (a double tap, a retry) returns the one already saved. */
-export async function createWorkout(db: Db, coachId: string, w: Workout, requestId: string): Promise<SavedWorkout> {
+export async function createWorkout(db: Db, coachId: string, w: Workout, requestId: string, reply?: TypedReply): Promise<SavedWorkout> {
   const { rows } = await db.query<Row>(
-    `insert into coaching_workouts (coach_id, request_id, name, notes, tags, items)
-     values ($1, $2, $3, $4, $5, $6)
+    `insert into coaching_workouts (coach_id, request_id, name, notes, tags, items, last_request, last_reply)
+     values ($1, $2, $3, $4, $5, $6, $7, $8)
      on conflict (coach_id, request_id) do update set request_id = excluded.request_id
      returning ${COLUMNS}`,
-    [coachId, requestId, w.name, w.notes, w.tags, JSON.stringify(w.items)],
+    [coachId, requestId, w.name, w.notes, w.tags, JSON.stringify(w.items), reply ? requestId : null, reply ? JSON.stringify(reply) : null],
   );
   return saved(rows[0]);
 }
 
-/** Saves over version `version` only. "stale" means someone saved a newer one; null means there is no such workout. */
+/** The workout and answer of a typed request that already went through, or null. */
+export async function findTyped(db: Db, coachId: string, requestId: string): Promise<{ workout: SavedWorkout; reply: TypedReply } | null> {
+  const { rows } = await db.query<Row & { last_reply: TypedReply }>(
+    `select ${COLUMNS}, last_reply from coaching_workouts where coach_id = $1 and last_request = $2 and deleted_at is null`,
+    [coachId, requestId],
+  );
+  return rows[0] ? { workout: saved(rows[0]), reply: rows[0].last_reply } : null;
+}
+
+const content = (w: Workout) => JSON.parse(JSON.stringify([w.name, w.notes, w.tags, w.items])) as unknown;
+
+/** Saves over version `version` only. The same save sent again is fine; "stale" means someone saved a newer one; null means there is no such workout. */
 export async function updateWorkout(
   db: Db, coachId: string, id: string, w: Workout, version: number,
+  typed?: { requestId: string; reply: TypedReply },
 ): Promise<SavedWorkout | "stale" | null> {
   const { rows } = await db.query<Row>(
     `update coaching_workouts
-     set name = $4, notes = $5, tags = $6, items = $7, version = version + 1, updated_at = now()
+     set name = $4, notes = $5, tags = $6, items = $7, version = version + 1, updated_at = now(),
+       last_request = $8, last_reply = $9
      where coach_id = $1 and id = $2 and version = $3 and deleted_at is null
      returning ${COLUMNS}`,
-    [coachId, id, version, w.name, w.notes, w.tags, JSON.stringify(w.items)],
+    [coachId, id, version, w.name, w.notes, w.tags, JSON.stringify(w.items), typed?.requestId ?? null, typed ? JSON.stringify(typed.reply) : null],
   );
   if (rows[0]) return saved(rows[0]);
-  return (await getWorkout(db, coachId, id)) ? "stale" : null;
+  const current = await getWorkout(db, coachId, id);
+  if (!current) return null;
+  const sentAgain = current.version === version + 1 && isDeepStrictEqual(content(current), content(w));
+  return sentAgain ? current : "stale";
 }
 
-/** Hides a workout, or brings it back. False when there is no such workout. */
-export async function setDeleted(db: Db, coachId: string, id: string, deleted: boolean): Promise<boolean> {
+/** Hides a workout, or brings it back. With a `version`, only that one: "stale" means a newer one exists. False when there is no such workout. */
+export async function setDeleted(db: Db, coachId: string, id: string, deleted: boolean, version?: number): Promise<boolean | "stale"> {
   const { rows } = await db.query(
     `update coaching_workouts set deleted_at = case when $3::boolean then now() end
-     where coach_id = $1 and id = $2 returning id`,
-    [coachId, id, deleted],
+     where coach_id = $1 and id = $2 and ($4::int is null or version = $4) returning id`,
+    [coachId, id, deleted, version ?? null],
   );
-  return rows.length > 0;
+  if (rows.length) return true;
+  return version !== undefined && (await getWorkout(db, coachId, id)) ? "stale" : false;
 }
 
 /** Counts one typed workout. False when the day's limit is used up. One statement, so two requests can't both take the last one. */
