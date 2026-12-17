@@ -1,6 +1,6 @@
 # Coaching
 
-Date: 17 Dec 2026 · Branch: `feat/coaching` · Status: draft for Vlada's review
+Date: 17 Dec 2026 · Branch: `feat/coaching` · Status: approved by Vlada, 17 Dec 2026
 
 Marked **(call)** = a decision made while writing this, not something Vlada or Željko said. Change any of them.
 
@@ -19,6 +19,14 @@ What they told us:
 - What impressed him in a newer app: he typed a workout in chat and it landed in his library, complete and ready to plan.
 - What he misses in Final Surge: analysing many workouts together.
 - In that same chat he then asked for "a complete plan based on my philosophy let's say for an ultra".
+
+How he coaches trail, in short (from his messages):
+
+- Uphill sessions are **always** set by RPE, with progressions across the intervals or depending on the target race.
+- A mountain long run starts with the first part, or the first two thirds, at RPE 4–5. Then it becomes a progression, a fartlek or downhill work.
+- There is no single progress number. It depends on the athlete: RPE for some, pace for others (mostly on asphalt), heart rate for those with an accurate sensor.
+- After a run he compares it with what he set, picks out the parts that interest him, checks how even the effort was across intervals, uphill or flat, and asks what happened where.
+- He values Final Surge for being simple and practical.
 
 ## Goals
 
@@ -116,7 +124,7 @@ Opening `/coach` as an athlete goes to Training. Signed in without a coach, it e
 
 **Training** (`/coach/training`): today's workout first, then the week. Each workout shows whether it has reached the watch.
 
-**Run** (`/coach/training/[id]`): planned against completed, elevation profile, splits, feedback and the conversation about that run.
+**Run** (`/coach/training/[id]`): planned against completed, elevation profile, splits, feedback and the conversation about that run. The coach can select any part of the run on the chart, see its numbers, and start a comment tied to that part. Intervals show how even they were; uphill ones compare climb rate and heart rate instead of pace. (call)
 
 **Connections** (`/coach/connections`): Garmin, file upload, what the coach can see, export and delete.
 
@@ -127,6 +135,8 @@ Opening `/coach` as an athlete goes to Training. Signed in without a coach, it e
 - Effort per week: RPE × minutes, plus average RPE
 - Pace against heart rate on easy, mostly flat runs only, because hills make raw pace misleading (call)
 - Planned against completed
+- The coach chooses which measures to show for each athlete: RPE, pace or heart rate. No overall score.
+- The same or similar workouts side by side, interval by interval
 - A missing value is shown as missing, never as zero
 
 ## Typing a workout
@@ -154,7 +164,7 @@ A workout has a name, type, notes, tags and an ordered list of steps or repeats 
 |---|---|
 | Kind | warm-up, run, recovery, rest, cool-down |
 | Length | time, distance, climb in metres, or "until lap button" with an **estimated** time |
-| Targets | any of RPE, pace range, heart rate range |
+| Targets | any of RPE, pace range, heart rate range. RPE can build from one value to another within a step |
 | Terrain | any, flat, uphill, downhill |
 | Note | free text, shown on the watch if it fits |
 
@@ -284,7 +294,7 @@ Automated tests cover the workout format and totals, run matching, attention rul
 
 ## Risks
 
-- **The trail advantage is unproven.** Željko hasn't named anything trail-specific that he misses, though the first full plan he asked for was for an ultra. The Final Surge screens we saw are of flat running. augo shows elevation and supports RPE targets too. Climb-based steps, flat-only fitness trends and the race link are our bet. Test them with him in step 1.
+- **The trail advantage is promising but unproven.** Željko's method (uphill by RPE, two-part mountain long runs, judging evenness on climbs) is trail-specific, but he hasn't said that current tools fail at it. augo shows elevation and supports RPE targets too. Climb-based steps, flat-only fitness trends and the race link are our bet. Test them with him in step 1.
 - **Garmin** may refuse, or its Starter limits may not fit.
 - **Hosting:** the Vercel plan in use is for non-commercial projects. Charging coaches means moving to Pro.
 - **Dependence on one coach.** It may fit Željko and nobody else. Show it to a second trail coach before setting a price.
@@ -295,8 +305,8 @@ Automated tests cover the workout format and totals, run matching, attention rul
 2. Who owns the service, and how would income be split?
 3. Does Željko's work with Vert.run limit a competing product?
 4. Which watches do the 30 athletes use?
-5. How does Željko write a hill or mountain session today?
-6. Which numbers does he use when an athlete asks about progress?
+5. Answered 17 Dec: uphill by RPE, see *Why*.
+6. Answered 17 Dec: it depends on the athlete, see *Why*. He offered to show how he works in Final Surge. Do that before designing the Run and Progress screens.
 7. What is his training philosophy, in his own words? Needed for plan drafts, not for version one.
 
-Questions 1–3 need answers before anyone outside the pilot joins. Questions 4–6 refine steps 1, 4 and 5 and don't block step 1.
+Questions 1–3 need answers before anyone outside the pilot joins. Question 4 refines step 4 and doesn't block step 1.
