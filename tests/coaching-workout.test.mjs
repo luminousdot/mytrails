@@ -52,6 +52,13 @@ test("mountain long run: first two thirds easy, then a progression", () => {
   assert.deepEqual([!!workout.items[0].build, workout.items[1].build], [false, true]);
 });
 
+test("a repeated step the model left without a group still repeats", () => {
+  const { workout } = W.fromDraft(draft([d("run", 1200, { flexible: true }), d("run", 60, { times: 6 })], { total_seconds: 1800 }));
+  assert.deepEqual(workout.items.map((i) => i.type), ["step", "repeat"]);
+  assert.equal(workout.items[1].times, 6);
+  assert.equal(W.totals(workout.items).seconds, 1800);
+});
+
 test("unclear text gives no workout", () => {
   assert.equal(W.fromDraft(draft([], { status: "unclear", question: "Koliko dugo?" })).workout, null);
 });

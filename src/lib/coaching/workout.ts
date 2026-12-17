@@ -216,6 +216,8 @@ function draftStep(d: DraftStep): Step {
   };
 }
 
+const repeated = (s: DraftStep) => !!s.group || s.times > 1;
+
 function groupSteps(steps: DraftStep[]): Item[] {
   const items: Item[] = [];
   for (let i = 0; i < steps.length; ) {
@@ -223,7 +225,7 @@ function groupSteps(steps: DraftStep[]): Item[] {
     let end = i + 1;
     if (group) while (end < steps.length && steps[end].group === group) end++;
     const run = steps.slice(i, end).map(draftStep);
-    if (group && times > 1) items.push({ type: "repeat", times, steps: run });
+    if (times > 1) items.push({ type: "repeat", times, steps: run });
     else items.push(...run);
     i = end;
   }
@@ -232,7 +234,7 @@ function groupSteps(steps: DraftStep[]): Item[] {
 
 /** Shares the total out over the flexible steps. Returns the same steps and a warning when it can't. */
 function fit(steps: DraftStep[], total: number): { steps: DraftStep[]; warning?: Warning } {
-  const stretchable = (s: DraftStep) => s.flexible && s.by === "time" && !s.group;
+  const stretchable = (s: DraftStep) => s.flexible && s.by === "time" && !repeated(s);
   const all = totals(groupSteps(steps));
   if (!all.unknown && all.seconds === total) return { steps };
   const flexible = steps.filter(stretchable);
@@ -260,7 +262,7 @@ export function fromDraft(draft: Draft): { workout: Workout | null; warnings: Wa
   const warnings: Warning[] = [];
   if (total) {
     steps = steps.map((s) =>
-      s.share && s.by === "time" && !s.group ? { ...s, value: Math.round((total * s.share) / ROUND) * ROUND, flexible: false } : s,
+      s.share && s.by === "time" && !repeated(s) ? { ...s, value: Math.round((total * s.share) / ROUND) * ROUND, flexible: false } : s,
     );
     const fitted = fit(steps, total);
     steps = fitted.steps;

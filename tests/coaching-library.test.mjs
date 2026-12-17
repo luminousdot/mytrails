@@ -32,8 +32,9 @@ test("a saved workout comes back as it went in", async () => {
 });
 
 test("newest first", async () => {
-  const one = await L.createWorkout(db, "a", w, R1);
   const two = await L.createWorkout(db, "a", { ...w, name: "Tempo" }, R2);
+  const one = await L.createWorkout(db, "a", w, R1);
+  await db.query("update coaching_workouts set created_at = now() - interval '1 day' where id = $1", [one.id]);
   assert.deepEqual((await L.listWorkouts(db, "a")).map((s) => s.id), [two.id, one.id]);
 });
 
