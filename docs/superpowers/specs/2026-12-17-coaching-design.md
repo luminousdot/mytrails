@@ -256,7 +256,8 @@ Pain, heart rate and feedback about health are sensitive data.
 - No red, orange or blue, including workout steps and charts. Steps are told apart by label, height and pattern, not only colour.
 - augo and Final Surge are references for functions, not for looks.
 - The public site's menu is replaced by a small coaching menu inside these screens. (call)
-- **The look is not decided here.** Mockups of Today, Athlete calendar, Typing a workout and Run come before building them.
+- **Library layout, picked by Vlada 17 Dec (mockup "B: beside"):** the library list is on the left; typing, the open workout and the editor share one panel on the right, which stays in view. On phones and tablets the panel comes first, the list under it. Workouts are drawn as bars: wider is longer, higher is harder, a slope is effort that builds. The same panel is where changing a whole plan by typing will live.
+- **The look of the other screens is not decided here.** Mockups of Today, Athlete calendar and Run come before building them.
 
 ## Build order
 
