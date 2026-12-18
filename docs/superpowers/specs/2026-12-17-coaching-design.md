@@ -48,6 +48,7 @@ How he coaches trail, in short (from his messages):
 - Native iPhone or Android apps
 - Payments, public coach profiles, a plan marketplace
 - Strength sessions on the calendar. Link to `/tools/leg-strength` instead; that tool stays as it is.
+- Later (Vlada, 18 Dec): sign-up and sign-in offer "For coaches" (`/coach`) and "For athletes" (`/athlete`); an athlete without a coach plans their own training (proposed: the coach's calendar and library pointed at themselves, no drafts); the runner's pages move to `/athlete`; the superadmin menu switches between the coach and athlete views.
 
 ## Anti-goals
 
