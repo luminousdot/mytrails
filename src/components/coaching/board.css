@@ -1,0 +1,18 @@
+/* The coach's calendar. A month on a computer, a list of weeks on a phone. */
+.board-wide { display: flex; }
+.board-narrow { display: none; }
+@media (max-width: 767px) {
+  .board-wide { display: none; }
+  .board-narrow { display: flex; }
+}
+/* A day's rows are one text line tall by default; a workout needs its name, bars and time. */
+.training-calendar [role="row"] { --calendar-lane-height: 7.25rem; border-radius: var(--radius-l); }
+/* The week whose totals are shown above. */
+.training-calendar [role="row"]:has([aria-selected="true"]) { background: var(--neutral-alpha-weak); }
+.training-calendar [role="gridcell"] { background: none; }
+.training-calendar [role="gridcell"] button[aria-label] { align-items: flex-start; padding: var(--static-space-8); border-radius: var(--radius-m); }
+.training-calendar [role="gridcell"] button[aria-label] > span { width: 100%; }
+/* Rest is quiet: a word, not a block. */
+.training-calendar [role="gridcell"] button[aria-label]:has([data-rest]) { background: none; }
+/* A drop target while a workout is dragged over it. */
+.training-calendar [role="gridcell"][data-drop="true"] { background: var(--brand-alpha-weak); border-radius: var(--radius-m); }

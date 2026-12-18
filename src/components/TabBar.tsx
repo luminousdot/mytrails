@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { useFullMap } from "../lib/full-map";
+import { isCoaching } from "../lib/coaching/paths";
 
 /**
  * Phones: the main sections as a bar along the bottom, in thumb reach.
@@ -24,6 +25,8 @@ export function TabBar() {
     const path = localePath(lang, href);
     return pathname === path || pathname.startsWith(`${path}/`);
   };
+  // Coaching has its own menu.
+  if (isCoaching(pathname)) return null;
 
   return (
     <>

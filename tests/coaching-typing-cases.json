@@ -1,0 +1,12 @@
+[
+  {"text": "dužina + intervali: ~40 min lagano RPE 5, pa 3x5 min na 5:20-5:40 RPE 6, pauza 3 min, 5 min hlađenje", "lang": "sr", "source": "Željko", "expect": {"seconds": 4140, "approx": true, "repeats": [3], "pace": [[320, 340]], "rpe": [[5, 5], [6, 6]]}},
+  {"text": "30min run workout with 4x 20s strides with 1min rest near the end of the workout", "lang": "en", "source": "Željko", "expect": {"seconds": 1800, "repeats": [4]}},
+  {"text": "20' zagrevanje, 3x5' na 5:20, pauza 3', hladjenje 10'", "lang": "sr", "source": "written", "expect": {"seconds": 3240, "repeats": [3], "pace": [[320, 320]]}},
+  {"text": "1,5 km lagano po 6:00 pa 5 km po 5:00", "lang": "sr", "source": "written", "expect": {"seconds": 2040}},
+  {"text": "20 min zagrevanje, 6x150m uspona uzbrdo RPE 8, spust lagano ~4 min, 15 min hlađenje", "lang": "sr", "source": "written", "expect": {"climb": 900, "approx": true, "repeats": [6], "rpe": [[8, 8]], "noPace": true}},
+  {"text": "planinska dužina 3h, prve 2/3 RPE 4-5, pa progresija do RPE 7", "lang": "sr", "source": "Željko's method", "expect": {"seconds": 10800, "rpe": [[4, 5]], "builds": 1, "noPace": true}},
+  {"text": "20 min zagrevanje, uzbrdo 4x6 min progresivno RPE 6, 7, 7, 8, spust lagano 4 min, 10 min hlađenje", "lang": "sr", "source": "Željko's method", "expect": {"seconds": 4200, "rpe": [[6, 6], [7, 7], [8, 8]], "noPace": true}},
+  {"text": "20 min sa 6x5 min", "lang": "sr", "source": "written", "expect": {"repeats": [6], "warns": true}},
+  {"text": "ćao, kako si", "lang": "sr", "source": "written", "expect": {"status": "unclear"}},
+  {"text": "napravi nešto za Anu", "lang": "sr", "source": "written", "expect": {"status": "unclear"}}
+]

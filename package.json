@@ -7,9 +7,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/*.test.mjs"
+    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/*.test.mjs",
+    "coaching:db": "pglite-server --db=data/db/coaching-pg --port=5433 --max-connections=10",
+    "coaching:migrate": "node --env-file=.env.local scripts/coaching-migrate.mjs",
+    "coaching:coach": "node --env-file=.env.local scripts/coaching-coach.mjs",
+    "coaching:typing-check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local scripts/coaching-typing-check.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
     "@once-ui-system/blocks": "^3.3.0",
     "@once-ui-system/core": "^3.3.1",
     "@vercel/blob": "^2.9.0",
@@ -23,9 +28,12 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "resend": "^6.41.0",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4",
     "@types/node": "^22.20.7",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",

@@ -7,6 +7,7 @@ import { localePath } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { app } from "../resources/app";
 import { useFullMap } from "../lib/full-map";
+import { isCoaching } from "../lib/coaching/paths";
 
 /**
  * The site footer, after the Once UI "Footer 5" block without its signup strip
@@ -18,7 +19,7 @@ export function SiteFooter() {
   const { lang, t } = useI18n();
   const pathname = usePathname();
   const fullMap = useFullMap();
-  if (fullMap || pathname.endsWith("/map") || pathname.endsWith("/mascot")) return null;
+  if (fullMap || pathname.endsWith("/map") || pathname.endsWith("/mascot") || isCoaching(pathname)) return null;
   const f = t.footer;
   const columns = [
     {
