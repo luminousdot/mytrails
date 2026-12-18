@@ -1,0 +1,35 @@
+"use client";
+// What the calendar's parts share: the actions Board offers them, and day words.
+import type { Board } from "../../lib/coaching/board";
+import type { Planned, Race } from "../../lib/coaching/days";
+import type { SavedWorkout } from "../../lib/coaching/library";
+
+export type BoardApi = {
+  s: Board;
+  races: Race[];
+  workouts: SavedWorkout[];
+  pending: Set<string>;
+  canPlan: (day: string) => boolean;
+  pick: (workoutId: string | null) => void;
+  open: (id: string | null) => void;
+  focus: (day: string) => void;
+  place: (day: string, workoutId: string) => void;
+  openDay: (day: string) => void;
+  move: (p: Planned, day: string) => void;
+  remove: (p: Planned) => void;
+  publish: (items: Planned[]) => void;
+};
+
+/** "18 Dec", "Friday, 18 December", … for a "YYYY-MM-DD" day, never shifted by time zones. */
+export function dayText(day: string, lang: string, o: Intl.DateTimeFormatOptions): string {
+  const f = (x: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(lang === "sr" ? "sr-Latn-RS" : "en-GB", { timeZone: "UTC", ...x }).format(new Date(`${day}T00:00:00Z`));
+  // Weekday and date apart: browsers and Node join them differently ("petak, 18." / "petak 18."),
+  // which would make the server's page and the browser's disagree.
+  const { weekday, ...date } = o;
+  return weekday && Object.keys(date).length ? `${f({ weekday })}, ${f(date)}` : f(o);
+}
+
+/** A day's entries in the order a day shows them. */
+export const ORDER: Record<Planned["kind"], number> = { workout: 0, note: 1, rest: 2 };
+export const byOrder = (a: Planned, b: Planned) => ORDER[a.kind] - ORDER[b.kind];

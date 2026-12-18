@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Join, JoinEnded, JoinSignIn } from "../../../../../components/coaching/Join";
-import { localePath, type Dictionary, type Locale } from "../../../../../i18n";
+import { localePath } from "../../../../../i18n";
 import { pageLang } from "../../../../../i18n/server";
 import { coachingDb, coachingEnabled, getAccess, realEmail } from "../../../../../lib/coaching/access";
 import { hashToken, viewInvite } from "../../../../../lib/coaching/people";
@@ -16,17 +16,17 @@ export const metadata: Metadata = { robots: { index: false, follow: false }, ref
 
 export default async function InvitePage({ params }: Props) {
   if (!coachingEnabled()) notFound();
-  const { lang, t } = await pageLang(params);
   return (
     <main id="main" style={{ display: "flex", justifyContent: "center", padding: "40px 16px 80px" }}>
-      <Suspense fallback={null}><Invite lang={lang} t={t} params={params} /></Suspense>
+      <Suspense fallback={null}><Invite params={params} /></Suspense>
     </main>
   );
 }
 
 /** Names the coach and what they'll see, before sign-in too. Looking never uses the link up. */
-async function Invite({ lang, t, params }: { lang: Locale; t: Dictionary; params: Props["params"] }) {
+async function Invite({ params }: { params: Props["params"] }) {
   await connection();
+  const { lang, t } = await pageLang(params);
   const { token } = await params;
   const db = coachingDb();
   if (!db) notFound();
