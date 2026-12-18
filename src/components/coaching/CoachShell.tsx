@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Avatar, Column, IconButton, Line, Nav, NavItem, Row, Sidebar, SidebarContent, SidebarHeader, SidebarProvider, SidebarTrigger,
+  Column, IconButton, Line, Nav, NavGroup, NavItem, Row, Sidebar, SidebarContent, SidebarHeader, SidebarProvider, SidebarTrigger,
   Text, VisuallyHidden, selectNavHref, useSidebar,
 } from "@once-ui-system/core";
 import { usePathname } from "next/navigation";
@@ -67,8 +67,6 @@ function Frame({ athletes, children }: { athletes: ReactNode; children: ReactNod
 
 export type MenuAthlete = { id: string; name: string; demo: boolean };
 
-const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
-
 /** The runners in the menu, and a way to one's own plan for a coach who is also someone's runner. */
 export function AthleteNav({ athletes, isAthlete }: { athletes: MenuAthlete[]; isAthlete: boolean }) {
   const { lang, t } = useI18n();
@@ -76,8 +74,11 @@ export function AthleteNav({ athletes, isAthlete }: { athletes: MenuAthlete[]; i
   const pathname = usePathname() ?? "";
   const { mobile, collapsed, setMobileOpen } = useSidebar();
   const wide = mobile || !collapsed;
-  const hrefs = athletes.map((a) => localePath(lang, `/coach/athletes/${encodeURIComponent(a.id)}`));
-  const current = selectNavHref(pathname, hrefs);
+  const base = (id: string) => localePath(lang, `/coach/athletes/${encodeURIComponent(id)}`);
+  // Each runner opens to their pages; the current runner's group stays open.
+  const pages = athletes.flatMap((a) => [base(a.id), `${base(a.id)}/profile`]);
+  const current = selectNavHref(pathname, pages);
+  const [opened, setOpened] = useState<Set<string>>(new Set());
   const close = () => setMobileOpen(false);
   const [inviting, setInviting] = useState(false);
   return (
@@ -91,10 +92,17 @@ export function AthleteNav({ athletes, isAthlete }: { athletes: MenuAthlete[]; i
       )}
       <InviteDialog open={inviting} onClose={() => setInviting(false)} />
       <Nav density="compact" tone="brand" aria-label={m.athletes}>
-        {athletes.map((a, i) => (
-          <NavItem key={a.id} href={hrefs[i]} label={a.name} selected={hrefs[i] === current} onClick={close}
-            prefix={<Avatar size="xs" value={initials(a.name)} />} badge={a.demo ? m.demo : undefined} />
-        ))}
+        {athletes.map((a) => {
+          const here = current?.startsWith(base(a.id)) ?? false;
+          return (
+            <NavGroup key={a.id} icon="person" label={a.name} badge={a.demo ? m.demo : undefined}
+              open={here || opened.has(a.id)}
+              onOpenChange={(on) => setOpened((s) => { const n = new Set(s); if (on) n.add(a.id); else n.delete(a.id); return n; })}>
+              <NavItem href={`${base(a.id)}/profile`} label={m.profile} selected={current === `${base(a.id)}/profile`} onClick={close} />
+              <NavItem href={base(a.id)} label={m.calendar} selected={current === base(a.id)} onClick={close} />
+            </NavGroup>
+          );
+        })}
       </Nav>
       {!athletes.length && wide && (
         <Text textVariant="body-default-s" onBackground="neutral-medium" style={{ paddingInline: 12 }}>{m.none}</Text>
