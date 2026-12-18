@@ -36,7 +36,7 @@ export async function cancelInvite(db: Db, coachId: string, id: string): Promise
   return rows.length > 0;
 }
 
-export type InviteView = { kind: "open"; coachName: string } | { kind: "own" } | { kind: "mine" } | { kind: "gone" };
+export type InviteView = { kind: "open" | "own"; coachName: string } | { kind: "mine" } | { kind: "gone" };
 
 type InviteRow = { coach_id: string; name: string; active: boolean; expired: boolean; used_by: string | null; linked: boolean };
 
@@ -53,7 +53,7 @@ async function findInvite(db: Db, hash: string): Promise<InviteRow | null> {
 
 function classify(i: InviteRow | null, userId: string | null): InviteView {
   if (!i || !i.active) return { kind: "gone" };
-  if (userId && i.coach_id === userId) return { kind: "own" };
+  if (userId && i.coach_id === userId) return { kind: "own", coachName: i.name };
   if (i.used_by) return i.used_by === userId && i.linked ? { kind: "mine" } : { kind: "gone" };
   if (i.expired) return { kind: "gone" };
   return { kind: "open", coachName: i.name };

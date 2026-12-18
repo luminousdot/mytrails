@@ -1,15 +1,16 @@
 "use client";
 
 import {
-  Avatar, Column, Line, Nav, NavItem, Row, Sidebar, SidebarContent, SidebarHeader, SidebarProvider, SidebarTrigger,
+  Avatar, Column, IconButton, Line, Nav, NavItem, Row, Sidebar, SidebarContent, SidebarHeader, SidebarProvider, SidebarTrigger,
   Text, VisuallyHidden, selectNavHref, useSidebar,
 } from "@once-ui-system/core";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { localePath } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
 import { AccountMenu } from "../AccountMenu";
 import { SiteLogo } from "../SiteLogo";
+import { InviteDialog } from "./InviteDialog";
 
 /**
  * The coach's frame: Once UI's Sidebar as in the Dashboard block, with the library
@@ -78,13 +79,17 @@ export function AthleteNav({ athletes, isAthlete }: { athletes: MenuAthlete[]; i
   const hrefs = athletes.map((a) => localePath(lang, `/coach/athletes/${encodeURIComponent(a.id)}`));
   const current = selectNavHref(pathname, hrefs);
   const close = () => setMobileOpen(false);
+  const [inviting, setInviting] = useState(false);
   return (
     <>
       {wide && (
         <Row fillWidth horizontal="between" vertical="center" paddingLeft="12" minHeight="32">
           <Text textVariant="label-default-s" onBackground="neutral-medium">{m.athletes}</Text>
+          <IconButton size="s" variant="ghost" icon="plus" tooltip={m.invite} aria-label={m.invite}
+            onClick={() => { close(); setInviting(true); }} />
         </Row>
       )}
+      <InviteDialog open={inviting} onClose={() => setInviting(false)} />
       <Nav density="compact" tone="brand" aria-label={m.athletes}>
         {athletes.map((a, i) => (
           <NavItem key={a.id} href={hrefs[i]} label={a.name} selected={hrefs[i] === current} onClick={close}

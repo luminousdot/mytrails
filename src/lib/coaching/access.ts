@@ -17,18 +17,22 @@ export type Access =
 /** False for the placeholder address a Strava sign-in gets. */
 export const realEmail = (email: string) => !email.toLowerCase().endsWith("@users.mytrails.invalid");
 
+/** The database, for what anyone may see (an invite's coach name). Null when coaching is off. */
+export function coachingDb(): Db | null {
+  const pool = getPool();
+  if (!coachingEnabled() || !pool) return null;
+  return { query: async <T>(sql: string, params?: unknown[]) => ({ rows: (await pool.query(sql, params)).rows as T[] }) };
+}
+
 /**
  * Who is asking, once per request. Reads the request's cookies, so in pages call it
  * inside a Suspense boundary.
  */
 export const getAccess = cache(async (): Promise<Access> => {
-  const pool = getPool();
-  if (!coachingEnabled() || !pool) return { kind: "off" };
+  const db = coachingDb();
+  if (!db) return { kind: "off" };
   const session = await getSession();
   if (!session) return { kind: "signed-out" };
-  const db: Db = {
-    query: async <T>(sql: string, params?: unknown[]) => ({ rows: (await pool.query(sql, params)).rows as T[] }),
-  };
   const userId = session.user.id;
   const [coach, { rows }] = await Promise.all([
     isCoach(db, userId),
