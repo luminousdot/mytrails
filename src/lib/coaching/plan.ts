@@ -68,6 +68,22 @@ export async function listTraining(db: Db, athleteId: string, from: string, to: 
   return rows.map(planned);
 }
 
+/**
+ * Days where the active coach has planned something not yet published, so the
+ * runner can be told it's coming. Only the days: never names, never private notes.
+ */
+export async function waitingDays(db: Db, athleteId: string, from: string, to: string): Promise<string[]> {
+  const { rows } = await db.query<{ day: string }>(
+    `select distinct p.day::text as day from coaching_planned p
+       join coaching_links l on l.athlete_id = p.athlete_id and l.coach_id = p.coach_id and l.ended_at is null
+      where p.athlete_id = $1 and p.day between $2::date and $3::date
+        and p.status = 'draft' and not p.private and p.deleted_at is null
+      order by day`,
+    [athleteId, from, to],
+  );
+  return rows.map((r) => r.day);
+}
+
 // A repeated request returns what it placed the first time, but never for another runner.
 const SAME_REQUEST = "on conflict (coach_id, request_id) do update set request_id = excluded.request_id where p.athlete_id = excluded.athlete_id";
 

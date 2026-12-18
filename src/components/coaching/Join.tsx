@@ -29,14 +29,14 @@ export function JoinStep({ step, title, children, actions }: { step: number; tit
 }
 
 /** What the coach will see. Shown before sign-in too. */
-export function CoachSees({ coach, heading = true }: { coach: string; heading?: boolean }) {
+export function CoachSees({ coach, heading = true, sees }: { coach: string; heading?: boolean; sees?: readonly string[] }) {
   const { t } = useI18n();
   const j = t.coaching.join;
   return (
     <Column fillWidth gap="16">
       {heading && <Text as="h2" textVariant="label-strong-m">{fill(j.seesTitle, { coach })}</Text>}
       <Column as="ul" gap="12" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-        {j.sees.map((s) => (
+        {(sees ?? j.sees).map((s) => (
           <Row as="li" key={s} gap="12" vertical="start">
             <Icon name="check" size="s" onBackground="brand-medium" />
             <Text textVariant="body-default-m">{fill(s, { coach })}</Text>
@@ -55,7 +55,7 @@ type Problem = "failed" | "dropped" | "consentChanged" | null;
  * Nothing is saved until the last button, which sends everything at once; sending
  * again is safe.
  */
-export function Join({ token, coach }: { token: string; coach: string }) {
+export function Join({ token, coach, saved }: { token: string; coach: string; saved?: Profile }) {
   const { lang, t } = useI18n();
   const j = t.coaching.join;
   const router = useRouter();
@@ -64,7 +64,8 @@ export function Join({ token, coach }: { token: string; coach: string }) {
   const [health, setHealth] = useState(false);
   const [ai, setAi] = useState(false);
   const [askedConsent, setAskedConsent] = useState(false);
-  const [profile, setProfile] = useState<Profile>({ name: "", hours: null, days: [], injuries: "" });
+  // Someone joining again starts from what they saved before.
+  const [profile, setProfile] = useState<Profile>(saved ?? { name: "", hours: null, days: [], injuries: "" });
   const [race, setRace] = useState<RaceInput | null>(null);
   const [askedAbout, setAskedAbout] = useState(false);
   const [sending, setSending] = useState(false);

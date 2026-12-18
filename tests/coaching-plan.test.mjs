@@ -141,3 +141,14 @@ test("ending coaching with the demo runner removes its plan too", async () => {
   await P.endCoaching(db, { coachId: "z", athleteId: id });
   assert.equal((await db.query("select 1 from coaching_planned where athlete_id = $1", [id])).rows.length, 0);
 });
+
+test("the runner learns which days wait for the coach, never what is on them", async () => {
+  const p = await place("2026-12-15");
+  await N.placeNote(db, who, { day: "2026-12-17", note: { title: "Pitaj za koleno", text: "", private: true }, requestId: crypto.randomUUID() });
+  assert.deepEqual(await N.waitingDays(db, "v", ...week), ["2026-12-15"]);
+  await N.publish(db, who, [{ id: p.id, version: 1 }]);
+  assert.deepEqual(await N.waitingDays(db, "v", ...week), []);
+  await place("2026-12-18");
+  await P.endCoaching(db, { athleteId: "v" });
+  assert.deepEqual(await N.waitingDays(db, "v", ...week), [], "nobody is coming to publish it");
+});

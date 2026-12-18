@@ -15,8 +15,8 @@ type Editing = { id: string | null; race: RaceInput | null; main: boolean };
  * A runner's races, any number, one of them main. `athleteId` null is the runner's
  * own side. `startDay` opens straight on a new race for that day.
  */
-export function RaceDialog({ open, onClose, athleteId, runner, races, onChange, startDay }: {
-  open: boolean; onClose: () => void; athleteId: string | null; runner: string;
+export function RaceDialog({ open, onClose, athleteId, runner, races, onChange, startDay, intro }: {
+  open: boolean; onClose: () => void; athleteId: string | null; runner: string; intro?: string;
   races: (Race & { unlisted?: boolean })[]; onChange: (races: Race[]) => void; startDay?: string | null;
 }) {
   const { lang, c } = useWords();
@@ -62,7 +62,7 @@ export function RaceDialog({ open, onClose, athleteId, runner, races, onChange, 
   return (
     <Dialog open={open} onClose={close} title={r.title} closeLabel={r.close}>
       <Column fillWidth gap="16">
-        <Text textVariant="body-default-m" onBackground="neutral-medium" wrap="pretty">{fill(r.text, { runner })}</Text>
+        <Text textVariant="body-default-m" onBackground="neutral-medium" wrap="pretty">{intro ?? fill(r.text, { runner })}</Text>
         <div aria-live="polite">
           {problem && <Feedback tone="danger" description={problem} />}
           {done && !problem && <Feedback tone="success" description={done} />}

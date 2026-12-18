@@ -7,7 +7,7 @@ import { Join, JoinEnded, JoinSignIn } from "../../../../../components/coaching/
 import { localePath } from "../../../../../i18n";
 import { pageLang } from "../../../../../i18n/server";
 import { coachingDb, coachingEnabled, getAccess, realEmail } from "../../../../../lib/coaching/access";
-import { hashToken, viewInvite } from "../../../../../lib/coaching/people";
+import { getMe, hashToken, viewInvite } from "../../../../../lib/coaching/people";
 
 type Props = { params: Promise<{ lang: string; token: string }> };
 
@@ -47,5 +47,6 @@ async function Invite({ params }: { params: Props["params"] }) {
     );
   if (access.kind !== "in") return <JoinSignIn coach={view.coachName} next={here} strava={false} />;
   if (!realEmail(access.email)) return <JoinSignIn coach={view.coachName} next={here} strava />;
-  return <Join token={token} coach={view.coachName} />;
+  const me = access.athlete ? await getMe(db, access.userId) : null;
+  return <Join token={token} coach={view.coachName} saved={me?.profile} />;
 }
