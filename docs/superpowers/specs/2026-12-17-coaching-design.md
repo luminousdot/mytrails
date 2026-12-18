@@ -113,11 +113,12 @@ Reasons, as fixed rules rather than AI: (call)
 **Athlete** (`/coach/athletes/[id]`): calendar, progress, conversation and private notes.
 
 - Weeks start on Monday, with planned and completed totals: time, distance, climb, descent.
-- A day is a workout, rest, or not planned, and the three look different.
+- A day is a workout, rest, or not planned, and the three look different. Clicking a day offers Workout, Rest, Note and Race, as in augo (Vlada, 18 Dec).
+- A note has a title and text, and is either shared with the athlete or "only me". A private note never reaches the athlete, even when its week is published.
 - Workouts are dragged from the library. On a phone, and for keyboard users, the same thing works by choosing a workout and then a day.
-- A placed workout is a **draft** until the coach publishes it, one workout or a whole week at a time. Athletes don't see drafts, and drafts don't go to Garmin. Changes to a published workout go out when the coach saves them. (call)
-- Placing a workout makes a copy. Adjusting it never changes the library.
-- The athlete or coach picks a target race from mytrail.run, or enters a name, date, distance and climb by hand. It shows on the calendar with the season phases the site already calculates (`seasonBlocks`). The phases are a guide, not a generated plan.
+- A placed workout is a **draft** until the coach publishes it, one workout or a whole week at a time. Athletes don't see drafts, and drafts don't go to Garmin. Changes to a published workout go out when the coach saves them. A whole week or a single day can be published. (call)
+- Placing a workout makes a copy. Adjusting it never changes the library, unless the coach chooses "Save and add to library", which adds a new library workout.
+- The athlete or coach adds races from mytrail.run, or by hand with a name, date, distance and climb, any number of them, each with an optional note (target, start time). One is the main race. Races show on the calendar, and the main one comes with the season phases the site already calculates (`seasonBlocks`). The phases are a guide, not a generated plan.
 
 **Library** (`/coach/library`): saved workouts with search, tags and when each was last used, and the box for typing a new one.
 
@@ -205,9 +206,11 @@ When a run arrives, the athlete is asked for:
 3. Pain: no, or where and how much
 4. Optional note
 
-Runs over 90 minutes also ask about fuelling. (call)
+Runs over 90 minutes also ask about fuelling: carbs per hour, and whether the stomach caused problems. These matter more on long trail races than on the road, which is why augo's optional questions about them (what you ate before and during, total carbs, stomach) are worth more here than there. (call)
 
-Each run has one conversation, and there is one general conversation per athlete. Text only in version one; voice messages come later. (call)
+Each athlete has one conversation with the coach. Runs appear in it as cards (time, distance, pace, heart rate, climb, feedback), with "Comment" on each, and the thread can be filtered to messages or runs, as in augo. A reply can be a quick reaction (thumbs up and a few others), so the coach can acknowledge 30 athletes without typing. Text only in version one; voice notes come when Željko uses it daily and wants them. (call)
+
+The coach's private notebook per athlete: a list with search, newest first, each note with a title and text. Calendar notes marked "only me" (step 2) are the first private notes.
 
 A new run, message or plan change sends an email through Resend, at most one per event, and each kind can be turned off. Web push follows if email proves too slow. (call)
 
@@ -224,7 +227,7 @@ New Postgres tables, all prefixed `coaching_`:
 | Table | Holds |
 |---|---|
 | `coaches` | user, status |
-| `links` | coach, athlete, status, consent time and version |
+| `links` | coach, athlete, status, consent time and version, assistant consent time, demo |
 | `invites` | hashed token, coach, expiry (7 days), used time |
 | `workouts` | library: coach, name, tags, steps (JSON) |
 | `planned` | athlete, date, draft or published, workout or rest, copied steps, totals, Garmin id and status |
@@ -232,7 +235,7 @@ New Postgres tables, all prefixed `coaching_`:
 | `feedback` | run, RPE, feeling, pain, fuelling, note |
 | `messages` | athlete, coach, optional run, text, read time |
 | `notes` | coach, athlete, private text |
-| `goals` | athlete, race id or typed race details, date |
+| `races` | athlete, race id or typed race details, date, note, main |
 | `profiles` | athlete, name, weekly hours, running days, injuries |
 | `dismissed` | coach, athlete, reason, the run or message it was about |
 | `connections` | athlete, provider, encrypted tokens, permissions |
@@ -250,7 +253,7 @@ Pain, heart rate and feedback about health are sensitive data.
 - Separate, explicit consent to share them with the named coach, recorded with date and version. It can be withdrawn.
 - Export and delete are in the athlete's settings.
 - Coach notes are private from the athlete in the app. If an athlete formally requests their data, notes about them may have to be included, and Željko should know that.
-- No athlete data goes to a language model in version one.
+- Joining also asks, separately and optionally, whether the coach may use an AI assistant (Anthropic's Claude) to review the athlete's training, feedback and notes, without the athlete's name (Vlada, 18 Dec). It can be changed in Privacy. Nothing about an athlete goes to a model before the assistant is built, and afterwards only for athletes who said yes.
 - Emails say that something is new, never what it is.
 - The privacy policy needs updating, and a qualified person should check it before anyone beyond Vlada joins.
 
@@ -338,6 +341,34 @@ From 19 screenshots of Vlada's own new augo account, also 17 Dec. Sketched in th
 | A question before connecting Garmin, with consent for augo's AI to use the data | Consent to share with the coach | Use the step, but ask about sharing runs and receiving workouts. Version one sends no watch data to a model; if plan drafts ever do, ask again first |
 | Done, partially done, missed | Planned against completed | Use it; Željko sets the line for "partially" |
 | Trends for feeling and for pain | Progress | Use it |
+
+### augo in use (18 Dec)
+
+From Vlada's tour of augo's demo athlete. Nothing here is decided beyond what Vlada approved on 18 Dec (marked).
+
+| augo | Here | Decision |
+|---|---|---|
+| Day menu: workout, note, event | Workout, rest, note, race | Approved, step 2 |
+| Notes with "coach and athlete" or "only me" | Same | Approved, step 2 |
+| Any number of race events, each with a description | Any number, one main, each with a note | Approved, step 2 |
+| Draft or scheduled per workout | Drafts until published, by week or by day | Approved, step 2 |
+| Save a calendar workout to the library | "Save and add to library" | Approved, step 2 |
+| Demo athlete with history, and a guided tour | A demo runner for each coach, no tour | Approved, step 2 (demo runner) |
+| AI consent before sending data | Separate optional consent when joining | Approved, step 2 |
+| Run page: totals, planned steps, intervals chart, stacked pace/heart rate/cadence/elevation with one hover, time in zones, feedback, comment, map | Run screen | Step 3. For trail: elevation as a full chart, climbing speed (m/h), pace adjusted for slope, and the hover also marks the map and the profile. Colours of run charts: decide then (Vlada) |
+| Coach comment: text up to 5,000 or a voice note | Text first | Step 3; voice later |
+| One message thread with run cards, filters, reactions | Same idea | Step 3 |
+| Private notebook with search | Same | Step 3 |
+| Feedback questions chosen by the coach: feel, pains, notes required; energy, RPE, fuel, stomach, recovery, performance optional | Four fixed plus fuelling | Step 3. Offer the fuel and stomach questions as standard for trail |
+| Assistant review: plan against what happened, rep by rep, then feedback, then context (race in N days, earlier knee note, missing sleep data) | The assistant | Step 4. Judge climbs and descents separately; grade per interval |
+| Assistant answers with run cards and charts; past conversations per athlete | Same idea | Step 4 |
+| Week summary: weekly duration with a 4-week average | Progress | Step 5 |
+| Coach home: athletes with unread counts, "signals" from messages, races in the next 2 weeks | Today | Step 5 |
+| Zones from lactate threshold heart rate, targets as % of threshold pace | Typed numbers | After Željko says how he sets zones |
+| Metric or imperial | Metric only | Keep out |
+| 2-week calendar view | Month and week list | Later |
+| $12 per athlete per month (about $360 for Željko's 30) | Free pilot | For pricing talks |
+| Feedback widget (Featurebase) | Željko tells Vlada directly | Keep out during the pilot |
 
 ## Risks
 
