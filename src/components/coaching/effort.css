@@ -1,0 +1,4 @@
+/* Training graphs only: what a part of a workout is for. Shades are picked apart by hand,
+   because Once UI's own chart red, orange and yellow look alike side by side. */
+:root { --effort-warmup: var(--scheme-blue-600); --effort-easy: var(--scheme-aqua-500); --effort-steady: var(--scheme-yellow-800); --effort-hard: var(--scheme-red-500); --effort-cooldown: var(--scheme-orange-700); }
+[data-theme="light"] { --effort-cooldown: var(--scheme-orange-600); }

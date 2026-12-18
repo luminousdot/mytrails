@@ -1,35 +1,107 @@
 "use client";
 
-import { Button, Column, Row, VisuallyHidden } from "@once-ui-system/core";
+import {
+  Avatar, Column, Line, Nav, NavItem, Row, Sidebar, SidebarContent, SidebarHeader, SidebarProvider, SidebarTrigger,
+  Text, VisuallyHidden, selectNavHref, useSidebar,
+} from "@once-ui-system/core";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import { localePath } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
 import { AccountMenu } from "../AccountMenu";
 import { SiteLogo } from "../SiteLogo";
 
-/** The frame of every coaching screen: its own small menu in place of the site's. */
-export function CoachShell({ children }: { children: React.ReactNode }) {
-  const { lang, t } = useI18n();
-  const pathname = usePathname();
-  const links = [{ href: localePath(lang, "/coach/library"), label: t.coaching.title }];
+/**
+ * The coach's frame: Once UI's Sidebar as in the Dashboard block, with the library
+ * and the runners. It folds, remembers its width, and is a drawer on a phone.
+ * `athletes` arrives later than the menu, inside Suspense, so the menu shows at once.
+ */
+export function CoachShell({ athletes, children }: { athletes: ReactNode; children: ReactNode }) {
   return (
-    <>
-      <Row as="header" fillWidth background="page" paddingX="24" height="56" minHeight="56" vertical="center" horizontal="between"
-        gap="16" position="sticky" top="0" zIndex={2} s={{ paddingX: "16" }}>
+    <SidebarProvider persist="coach" defaultWidth={232}>
+      <Frame athletes={athletes}>{children}</Frame>
+    </SidebarProvider>
+  );
+}
+
+function Frame({ athletes, children }: { athletes: ReactNode; children: ReactNode }) {
+  const { lang, t } = useI18n();
+  const m = t.coaching.menu;
+  const pathname = usePathname() ?? "";
+  const { mobile, setMobileOpen } = useSidebar();
+  const library = localePath(lang, "/coach/library");
+  return (
+    <Column fillWidth height="100dvh">
+      <Row as="header" fillWidth paddingX="16" height="56" minHeight="56" vertical="center" horizontal="between" gap="16">
         <VisuallyHidden as="a" href="#main" focusable>{t.coaching.skip}</VisuallyHidden>
-        <Row gap="16" vertical="center">
+        <Row gap="8" vertical="center">
+          <SidebarTrigger icon="sidebar" aria-label={m.open} />
           <SiteLogo href={localePath(lang, "/")} />
-          <Row as="nav" aria-label={t.coaching.nav} gap="4">
-            {links.map((l) => (
-              <Button key={l.href} href={l.href} size="s" variant="tertiary" aria-current={pathname === l.href ? "page" : undefined}>{l.label}</Button>
-            ))}
-          </Row>
         </Row>
         <AccountMenu />
       </Row>
-      <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="24" paddingBottom="80" s={{ paddingX: "16" }}>
-        <Column maxWidth="l" gap="24">{children}</Column>
-      </Column>
+      <Row fillWidth flex={1} minHeight={0} paddingX="8" paddingBottom="8" gap="8">
+        <Sidebar aria-label={m.label} labels={{ resize: m.resize, menu: m.open }}>
+          {mobile && (
+            <SidebarHeader>
+              <Row height="40" vertical="center" paddingLeft="12"><Text textVariant="heading-strong-s">{m.open}</Text></Row>
+            </SidebarHeader>
+          )}
+          <SidebarContent>
+            <Nav density="compact" tone="brand" aria-label={m.pages}>
+              <NavItem icon="book" label={m.library} href={library} selected={selectNavHref(pathname, [library]) === library}
+                onClick={() => setMobileOpen(false)} />
+            </Nav>
+            <Line marginY="8" background="neutral-alpha-weak" />
+            {athletes}
+          </SidebarContent>
+        </Sidebar>
+        <Column as="main" id="main" flex={1} minWidth={0} overflowY="auto" horizontal="center" background="surface" radius="l">
+          <Column maxWidth="xl" gap="24" padding="24" fitHeight s={{ padding: "16" }}>{children}</Column>
+        </Column>
+      </Row>
+    </Column>
+  );
+}
+
+export type MenuAthlete = { id: string; name: string; demo: boolean };
+
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
+
+/** The runners in the menu, and a way to one's own plan for a coach who is also someone's runner. */
+export function AthleteNav({ athletes, isAthlete }: { athletes: MenuAthlete[]; isAthlete: boolean }) {
+  const { lang, t } = useI18n();
+  const m = t.coaching.menu;
+  const pathname = usePathname() ?? "";
+  const { mobile, collapsed, setMobileOpen } = useSidebar();
+  const wide = mobile || !collapsed;
+  const hrefs = athletes.map((a) => localePath(lang, `/coach/athletes/${encodeURIComponent(a.id)}`));
+  const current = selectNavHref(pathname, hrefs);
+  const close = () => setMobileOpen(false);
+  return (
+    <>
+      {wide && (
+        <Row fillWidth horizontal="between" vertical="center" paddingLeft="12" minHeight="32">
+          <Text textVariant="label-default-s" onBackground="neutral-medium">{m.athletes}</Text>
+        </Row>
+      )}
+      <Nav density="compact" tone="brand" aria-label={m.athletes}>
+        {athletes.map((a, i) => (
+          <NavItem key={a.id} href={hrefs[i]} label={a.name} selected={hrefs[i] === current} onClick={close}
+            prefix={<Avatar size="xs" value={initials(a.name)} />} badge={a.demo ? m.demo : undefined} />
+        ))}
+      </Nav>
+      {!athletes.length && wide && (
+        <Text textVariant="body-default-s" onBackground="neutral-medium" style={{ paddingInline: 12 }}>{m.none}</Text>
+      )}
+      {isAthlete && (
+        <>
+          <Line marginY="8" background="neutral-alpha-weak" />
+          <Nav density="compact" aria-label={m.myPlan}>
+            <NavItem icon="person" label={m.myPlan} href={localePath(lang, "/coach/training")} onClick={close} />
+          </Nav>
+        </>
+      )}
     </>
   );
 }

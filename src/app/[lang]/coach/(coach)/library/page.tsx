@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { CoachShell } from "../../../../components/coaching/CoachShell";
-import { Library } from "../../../../components/coaching/Library";
-import { LibraryLoading } from "../../../../components/coaching/LibraryLoading";
-import { NotCoach } from "../../../../components/coaching/NotCoach";
-import { localePath, type Locale } from "../../../../i18n";
-import { pageLang } from "../../../../i18n/server";
-import { coachingEnabled, getAccess } from "../../../../lib/coaching/access";
-import { listWorkouts } from "../../../../lib/coaching/library";
+import { Library } from "../../../../../components/coaching/Library";
+import { LibraryLoading } from "../../../../../components/coaching/LibraryLoading";
+import { NotCoach } from "../../../../../components/coaching/NotCoach";
+import { localePath, type Locale } from "../../../../../i18n";
+import { pageLang } from "../../../../../i18n/server";
+import { coachingEnabled, getAccess } from "../../../../../lib/coaching/access";
+import { listWorkouts } from "../../../../../lib/coaching/library";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -32,10 +31,8 @@ export default async function LibraryPage({ params }: Props) {
   if (!coachingEnabled()) notFound();
   const { lang } = await pageLang(params);
   return (
-    <CoachShell>
-      <Suspense fallback={<LibraryLoading />}>
-        <CoachLibrary lang={lang} />
-      </Suspense>
-    </CoachShell>
+    <Suspense fallback={<LibraryLoading />}>
+      <CoachLibrary lang={lang} />
+    </Suspense>
   );
 }

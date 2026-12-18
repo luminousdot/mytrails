@@ -1,9 +1,29 @@
-import { redirect } from "next/navigation";
-import { localePath } from "../../../i18n";
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { NotCoach } from "../../../components/coaching/NotCoach";
+import { localePath, type Locale } from "../../../i18n";
 import { pageLang } from "../../../i18n/server";
+import { coachingEnabled, getAccess } from "../../../lib/coaching/access";
 
-/** The library is the coach's only screen for now; Today comes later. */
-export default async function CoachPage({ params }: { params: Promise<{ lang: string }> }) {
+type Props = { params: Promise<{ lang: string }> };
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
+/** Sends a coach to the library, a runner to their plan, and anyone else to the page explaining the pilot. */
+export default async function CoachPage({ params }: Props) {
+  if (!coachingEnabled()) notFound();
   const { lang } = await pageLang(params);
-  redirect(localePath(lang, "/coach/library"));
+  return <Suspense fallback={null}><Route lang={lang} /></Suspense>;
+}
+
+async function Route({ lang }: { lang: Locale }) {
+  await connection();
+  const access = await getAccess();
+  if (access.kind === "off") notFound();
+  if (access.kind === "signed-out") redirect(`${localePath(lang, "/login")}?next=${encodeURIComponent(localePath(lang, "/coach"))}`);
+  if (access.coach) redirect(localePath(lang, "/coach/library"));
+  if (access.athlete) redirect(localePath(lang, "/coach/training"));
+  return <main id="main" style={{ display: "flex", justifyContent: "center", padding: "0 16px" }}><NotCoach /></main>;
 }

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { getSession } from "../auth/session";
 import { getPool } from "../db";
 import { isCoach, type Db } from "./library";
@@ -16,8 +17,11 @@ export type Access =
 /** False for the placeholder address a Strava sign-in gets. */
 export const realEmail = (email: string) => !email.toLowerCase().endsWith("@users.mytrails.invalid");
 
-/** Who is asking. Reads the request's cookies, so in pages call it inside a Suspense boundary. */
-export async function getAccess(): Promise<Access> {
+/**
+ * Who is asking, once per request. Reads the request's cookies, so in pages call it
+ * inside a Suspense boundary.
+ */
+export const getAccess = cache(async (): Promise<Access> => {
   const pool = getPool();
   if (!coachingEnabled() || !pool) return { kind: "off" };
   const session = await getSession();
@@ -31,7 +35,7 @@ export async function getAccess(): Promise<Access> {
     db.query("select 1 from coaching_profiles where athlete_id = $1", [userId]),
   ]);
   return { kind: "in", userId, email: session.user.email, db, coach, athlete: rows.length > 0 };
-}
+});
 
 export const problem = (status: number, error: string, extra?: object) => Response.json({ error, ...extra }, { status });
 
