@@ -15,6 +15,7 @@
 ## Global Constraints
 
 - Once UI components only. No component borders, no Tailwind, never JetBrains Mono. Read `node_modules/@once-ui-system/core/AGENTS.md` first.
+- **Reuse Once UI before inventing anything** (Vlada, 18 Dec). For each screen, look first for a Once UI block or layout (Dashboard blocks, `Sidebar`, `Calendar`, `Dialog`, charts, `Feedback`, lists) and adapt it. Write a new component only when nothing in Once UI comes close, and say which one was missing in the task's commit message.
 - Every string in `src/i18n/en.ts` and `src/i18n/sr.ts`, Serbian in Latin script. Links through `localePath(lang, …)`.
 - **Names stay in the nominative in Serbian copy**, because we can't decline a stored name: "Šta Željko vidi", "Tvoj trener: Željko", never "sa {name}om". Avoid gendered verbs about the reader.
 - Red, orange and blue only in training graphs.
