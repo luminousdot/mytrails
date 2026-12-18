@@ -1,8 +1,8 @@
 "use client";
 
-import { Button, Column, Heading, Icon, Input, Row, Tag, Text } from "@once-ui-system/core";
+import { Button, Column, DateInput, Heading, Icon, Input, Row, Tag, Text } from "@once-ui-system/core";
 import { useState, type DragEvent } from "react";
-import { fill, localePath } from "../../i18n";
+import { fill, intlLocale, localePath } from "../../i18n";
 import { matches } from "../../lib/coaching/describe";
 import type { Planned } from "../../lib/coaching/days";
 import type { SavedWorkout } from "../../lib/coaching/library";
@@ -49,6 +49,10 @@ export function PickList({ b, onPick }: { b: BoardApi; onPick: (w: SavedWorkout)
 }
 
 /** What a planned day entry is, with what can be done to it. Used in the side panel and in a dialog on phones. */
+// The date field works in the browser's local dates; the plan in YYYY-MM-DD days.
+const asDate = (day: string) => { const [y, m, d] = day.split("-").map(Number); return new Date(y, m - 1, d); };
+const ofDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 export function PlannedDetail({ b, planned, onBack, backLabel }: { b: BoardApi; planned: Planned; onBack: () => void; backLabel?: string }) {
   const { lang, c, line, total, climb } = useWords();
   const w = c.board;
@@ -75,7 +79,15 @@ export function PlannedDetail({ b, planned, onBack, backLabel }: { b: BoardApi; 
           ? <Tag size="s" prefixIcon="lock">{w.onlyMe}</Tag>
           : <Tag size="s" tone={planned.status === "published" ? "brand" : "neutral"}>{planned.status === "published" ? w.published : w.draft}</Tag>}
       </Row>
+      {b.canPlan(planned.day) && (
+        <DateInput id={`move-${planned.id}`} label={w.moveTo} locale={intlLocale[lang]} disabled={busy} value={asDate(planned.day)}
+          minDate={asDate(b.s.today)} onValueChange={(d: Date) => {
+            const day = ofDate(d);
+            if (day !== planned.day && b.canPlan(day)) b.move(planned, day);
+          }} />
+      )}
       <Row gap="8" wrap paddingTop="8">
+        {planned.kind === "workout" && planned.workout && <Button size="s" variant="secondary" prefixIcon="edit" disabled={busy} onClick={() => b.adjust(planned)}>{w.adjust}</Button>}
         {planned.status === "draft" && !isPrivate && <Button size="s" loading={busy} disabled={busy} onClick={() => b.publish([planned])}>{w.publish}</Button>}
         <Button size="s" variant="secondary" disabled={busy} onClick={() => b.remove(planned)}>{w.remove}</Button>
         <Button size="s" variant="tertiary" onClick={onBack}>{backLabel ?? w.back}</Button>

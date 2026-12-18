@@ -8,10 +8,11 @@ import { NotCoach } from "@/components/coaching/NotCoach";
 import { localePath } from "@/i18n";
 import { pageLang } from "@/i18n/server";
 import { coachingEnabled, getAccess, isPersonId } from "@/lib/coaching/access";
-import { monthGrid, todayIn } from "@/lib/coaching/days";
+import { followListing, monthGrid, todayIn } from "@/lib/coaching/days";
 import { listWorkouts } from "@/lib/coaching/library";
 import { getAthlete, listRaces } from "@/lib/coaching/people";
 import { listPlan } from "@/lib/coaching/plan";
+import { getListedRace } from "@/lib/races";
 
 type Props = { params: Promise<{ lang: string; id: string }> };
 
@@ -55,7 +56,12 @@ async function AthleteBoard({ params }: { params: Props["params"] }) {
     listRaces(access.db, who),
     listWorkouts(access.db, access.userId),
   ]);
+  // Races from mytrail.run show on the calendar's current date.
+  const saved = races ?? [];
+  const listed = new Map(await Promise.all(saved.filter((r) => r.raceId).map(async (r) =>
+    [r.raceId!, (await getListedRace(r.raceId!))?.date_start ?? null] as const)));
+  const shown = followListing(saved, (raceId) => listed.get(raceId)).sort((a, b) => a.day.localeCompare(b.day));
   return (
-    <Board key={id} athleteId={id} name={athlete.profile.name} today={today} plan={plan ?? []} races={races ?? []} workouts={workouts} />
+    <Board key={id} athleteId={id} name={athlete.profile.name} today={today} plan={plan ?? []} races={shown} workouts={workouts} />
   );
 }

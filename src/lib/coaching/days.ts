@@ -127,3 +127,16 @@ export function cleanNote(x: unknown): Note | null {
 export function mainRace(races: Race[]): Race | null {
   return races.find((r) => r.main) ?? null;
 }
+
+/**
+ * A race picked from mytrail.run shows on the date the calendar has now, so a
+ * moved race moves here too. One no longer listed keeps the saved details and
+ * is marked `unlisted`. `listedDay` gives a listed race's start day, or null.
+ */
+export function followListing(races: Race[], listedDay: (raceId: string) => string | null | undefined): (Race & { unlisted?: true })[] {
+  return races.map((r) => {
+    if (!r.raceId) return r;
+    const day = listedDay(r.raceId);
+    return day ? { ...r, day } : { ...r, unlisted: true as const };
+  });
+}

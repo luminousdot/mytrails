@@ -1,7 +1,8 @@
 "use client";
 // What the calendar's parts share: the actions Board offers them, and day words.
 import type { Board } from "../../lib/coaching/board";
-import type { Planned, Race } from "../../lib/coaching/days";
+import { mainRace, type Planned, type Race } from "../../lib/coaching/days";
+import { weekPhase, type Phase } from "../../lib/trail-tools";
 import type { SavedWorkout } from "../../lib/coaching/library";
 
 export type BoardApi = {
@@ -18,7 +19,15 @@ export type BoardApi = {
   move: (p: Planned, day: string) => void;
   remove: (p: Planned) => void;
   publish: (items: Planned[]) => void;
+  adjust: (p: Planned) => void;
+  addRace: (day: string) => void;
 };
+
+/** The season phase of a week, from the main race; none without one. */
+export function phaseFor(races: Race[], today: string, monday: string): Phase | null {
+  const main = mainRace(races);
+  return main ? weekPhase(today, main.day, Number(main.km), monday) : null;
+}
 
 /** "18 Dec", "Friday, 18 December", … for a "YYYY-MM-DD" day, never shifted by time zones. */
 export function dayText(day: string, lang: string, o: Intl.DateTimeFormatOptions): string {

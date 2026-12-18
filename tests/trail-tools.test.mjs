@@ -69,3 +69,19 @@ test("other races in the plan", () => {
   assert.equal(T.otherRaceFit(b, "2027-04-10", 21, "2027-06-12"), "tune-up");
   assert.equal(T.otherRaceFit(b, "2027-09-10", 21, "2027-06-12"), "after");
 });
+
+// The coach's calendar names a week's phase, counted back from the main race.
+test("weekPhase: the phase of a week before a race 18 weeks away", () => {
+  const today = "2026-12-18", race = "2027-04-25"; // a 30 km race on a Sunday
+  assert.equal(T.weekPhase(today, race, 30, "2026-12-14"), "base"); // this week
+  assert.equal(T.weekPhase(today, race, 30, "2027-04-19"), "taper"); // race week
+  assert.equal(T.weekPhase(today, race, 30, "2027-03-29"), "peak");
+});
+test("weekPhase: none for past weeks, after the race, or when it has passed", () => {
+  assert.equal(T.weekPhase("2026-12-18", "2027-04-25", 30, "2026-12-07"), null);
+  assert.equal(T.weekPhase("2026-12-18", "2027-04-25", 30, "2027-04-26"), null);
+  assert.equal(T.weekPhase("2026-12-18", "2026-12-10", 30, "2026-12-14"), null);
+});
+test("weekPhase: a race tomorrow puts this week in the taper", () => {
+  assert.equal(T.weekPhase("2026-12-18", "2026-12-19", 30, "2026-12-14"), "taper");
+});

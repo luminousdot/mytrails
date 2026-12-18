@@ -15,7 +15,17 @@ import { useTyping } from "./useTyping";
 import { useWords } from "./useWords";
 import { WorkoutCard } from "./WorkoutCard";
 import { WorkoutDetail } from "./WorkoutDetail";
-import { WorkoutEditor } from "./WorkoutEditor";
+import { WorkoutEditor, type Store } from "./WorkoutEditor";
+import { createWorkout } from "./api";
+
+/** The library saves to itself; a clash is solved by saving a copy. */
+const libraryStore: Store<SavedWorkout> = {
+  copy: true,
+  async save(w, base, requestId) {
+    const r = base ? await saveWorkout(base.id, w, base.version) : await createWorkout(w, requestId);
+    return { status: r.status, saved: r.status === 200 ? r.data.workout : undefined, newer: r.status === 409 ? r.data.workout : undefined };
+  },
+};
 
 /** The coach's library: the list on the left, and typing, the open workout or the editor beside it. */
 export function Library({ saved }: { saved: SavedWorkout[] }) {
@@ -158,7 +168,7 @@ export function Library({ saved }: { saved: SavedWorkout[] }) {
             {noticeRow()}
           </Live>
           {view.mode === "edit" ? (
-            <WorkoutEditor key={view.key} workout={current} onNewer={newer} onDirty={(value) => dispatch({ type: "dirty", dirty: value })}
+            <WorkoutEditor key={view.key} workout={current} store={libraryStore} onNewer={newer} onDirty={(value) => dispatch({ type: "dirty", dirty: value })}
               onClose={() => go(current ? { mode: "open", id: current.id } : { mode: "type" })}
               onSaved={(after, before) => {
                 dispatch({ type: "edited", key: view.key, before, after });

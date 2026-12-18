@@ -2,7 +2,7 @@
 
 import { Column, DateInput, Input, NumberInput, Select } from "@once-ui-system/core";
 import { useMemo, useState } from "react";
-import { fill } from "../../i18n";
+import { fill, intlLocale } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
 import { todayIn, type RaceInput } from "../../lib/coaching/days";
 import { useRaceIndex } from "../../lib/race-index";
@@ -58,7 +58,7 @@ export function RacePicker({ value, onChange, error }: { value: RaceInput | null
       {mode === "hand" && value && (
         <Column fillWidth gap="16">
           <Input id="race-name" label={r.name} value={value.name} maxLength={120} onChange={(e) => set({ name: e.target.value })} />
-          <DateInput id="race-day" label={r.day} value={asDate(value.day)} minDate={asDate(today)} onValueChange={(d: Date) => set({ day: asDay(d) })} />
+          <DateInput id="race-day" label={r.day} locale={intlLocale[lang]} value={asDate(value.day)} minDate={asDate(today)} onValueChange={(d: Date) => set({ day: asDay(d) })} />
           <NumberInput id="race-km" label={r.km} min={0} max={400} step={0.1} value={value.km || undefined}
             onValueChange={(km: number) => set({ km })} />
           <NumberInput id="race-climb" label={r.climb} min={0} max={30000} step={10} value={value.climb ?? undefined}

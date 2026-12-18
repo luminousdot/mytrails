@@ -205,3 +205,17 @@ export function otherRaceFit(blocks: Block[], date: string, km: number, aDate: s
   if (block.phase === "build") return km <= 45 ? "tune-up" : "good";
   return "good";
 }
+
+/**
+ * The season phase a training week (from `monday`) falls in, counted back from
+ * the main race, as a guide for the coach. Null for weeks already past, weeks
+ * after the race, or a race that has been run.
+ */
+export function weekPhase(today: string, raceDate: string, raceKm: number, monday: string): Phase | null {
+  const sunday = addDays(monday, 6);
+  if (raceDate <= today || sunday < today || monday > raceDate) return null;
+  // Mid-week names the week; this week is named from today, as the plan starts today.
+  const mid = addDays(monday, 3);
+  const at = mid < today ? today : mid > raceDate ? raceDate : mid;
+  return seasonBlocks(today, raceDate, raceKm).find((b) => b.start <= at && b.end >= at)?.phase ?? null;
+}

@@ -11,6 +11,7 @@ export function useWords() {
   const c = t.coaching;
   return {
     lang,
+    t,
     c,
     words: c.words,
     line: (items: Item[]) => lineText(items, c.words),

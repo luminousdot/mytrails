@@ -1,13 +1,11 @@
 "use client";
 
 import { Button, Column, IconButton, Input, Row, Text, Textarea } from "@once-ui-system/core";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { fill } from "../../i18n";
 import { lengthText, targetText } from "../../lib/coaching/describe";
 import { editList, emptyStep, newKey, readForm, toForm, type FieldName, type ItemForm, type ListEdit, type StepForm } from "../../lib/coaching/fields";
-import type { SavedWorkout } from "../../lib/coaching/library";
 import { LIMITS, type Item, type Workout } from "../../lib/coaching/workout";
-import { createWorkout, saveWorkout } from "./api";
 import { Live } from "./Live";
 import { Note } from "./Note";
 import { StepEditor } from "./StepEditor";
@@ -16,15 +14,34 @@ import { WorkoutBars } from "./WorkoutBars";
 
 type Top = "name" | "notes" | "tags" | "items";
 
+export type Saved = Workout & { id: string; version: number };
+/** `saved` on success; `newer` when someone saved a newer version meanwhile. */
+export type StoreReply<T extends Saved> = { status: number; saved?: T; newer?: T };
+/**
+ * Where the editor saves. The library saves to itself (`copy`: a clash is solved by
+ * saving a copy); the calendar saves the planned workout (a clash is solved by saving
+ * over the newer one, since a copy would put two workouts on the day). `alsoLibrary`
+ * adds a second button that also files this workout in the library as a new one.
+ */
+export type Store<T extends Saved> = {
+  save(w: Workout, base: T | null, requestId: string): Promise<StoreReply<T>>;
+  copy: boolean;
+  alsoLibrary?: { label: string; save(w: Workout, requestId: string): Promise<{ status: number }> };
+};
+
 /** Build or change a workout by hand. `workout` null starts an empty one. */
-export function WorkoutEditor({ workout, onSaved, onClose, onDirty, onNewer }: {
-  workout: SavedWorkout | null;
+export function WorkoutEditor<T extends Saved>({ workout, store, note, saveLabel, onSaved, onClose, onDirty, onNewer }: {
+  workout: T | null;
+  store: Store<T>;
+  /** Said above the form, as "Only for Vlada. Your library stays the same." */
+  note?: ReactNode;
+  saveLabel?: string;
   /** `before` is the version it replaced, or null for a new workout or a copy. */
-  onSaved: (saved: SavedWorkout, before: SavedWorkout | null) => void;
+  onSaved: (saved: T, before: T | null) => void;
   onClose: () => void;
   onDirty: (dirty: boolean) => void;
   /** Someone else saved this workout meanwhile. */
-  onNewer: (current: SavedWorkout) => void;
+  onNewer: (current: T) => void;
 }) {
   const { c, words, total } = useWords();
   const e = c.editor;
@@ -38,8 +55,9 @@ export function WorkoutEditor({ workout, onSaved, onClose, onDirty, onNewer }: {
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [newer, setNewer] = useState<SavedWorkout | null>(null);
+  const [newer, setNewer] = useState<T | null>(null);
   const request = useRef({ body: "", id: "" });
+  const libraryRequest = useRef({ body: "", id: "" });
   const addStep = useRef<HTMLDivElement>(null);
 
   const read = (nextHead: typeof head, nextForm: ItemForm[]) => {
@@ -90,8 +108,17 @@ export function WorkoutEditor({ workout, onSaved, onClose, onDirty, onNewer }: {
     setOpen(steps[0].key);
   };
 
-  async function save(asCopy = false) {
+  /** One id per content: trying again can't save it twice, and a later edit is never mistaken for the first try. */
+  const idFor = (ref: typeof request, body: Workout) => {
+    const text = JSON.stringify(body);
+    if (ref.current.body !== text) ref.current = { body: text, id: crypto.randomUUID() };
+    return ref.current.id;
+  };
+
+  /** `how`: as is, as a copy (library), over a newer version (calendar), or also into the library. */
+  async function save(how: "plain" | "copy" | "over" | "library" = "plain") {
     if (busy) return;
+    const asCopy = how === "copy";
     const { result, wrong, top } = read(head, form);
     setChecked(true);
     setErrors(wrong);
@@ -104,21 +131,24 @@ export function WorkoutEditor({ workout, onSaved, onClose, onDirty, onNewer }: {
     const body = asCopy ? { ...result, name: fill(e.copyName, { name: result.name }).slice(0, LIMITS.name) } : result;
     setBusy(true);
     setFailed(false);
-    let reply;
-    if (base && !asCopy) reply = await saveWorkout(base.id, body, base.version);
-    else {
-      // One id per content: trying again can't save it twice, and a later edit is never mistaken for the first try.
-      const text = JSON.stringify(body);
-      if (request.current.body !== text) request.current = { body: text, id: crypto.randomUUID() };
-      reply = await createWorkout(body, request.current.id);
+    const over = how === "over" && newer ? newer : base;
+    const reply = await store.save(body, asCopy ? null : over, idFor(request, body));
+    if (reply.status === 200 && reply.saved && how === "library" && store.alsoLibrary) {
+      const filed = await store.alsoLibrary.save(body, idFor(libraryRequest, body));
+      if (filed.status !== 200) {
+        // The planned copy is saved; only filing it failed. Stay, so another try files it.
+        setBase(reply.saved);
+        setBusy(false);
+        return setFailed(true);
+      }
     }
     setBusy(false);
-    if (reply.status === 200 && reply.data.workout) onSaved(reply.data.workout, asCopy ? null : base);
-    else if (reply.status === 409 && reply.data.workout) { setNewer(reply.data.workout); onNewer(reply.data.workout); }
+    if (reply.status === 200 && reply.saved) { setNewer(null); onSaved(reply.saved, asCopy ? null : over); }
+    else if (reply.status === 409 && reply.newer) { setNewer(reply.newer); onNewer(reply.newer); }
     else setFailed(true);
   }
 
-  function loadNewer(w: SavedWorkout) {
+  function loadNewer(w: T) {
     const next = toForm(w.items, words.decimal);
     setBase(w);
     setHead({ name: w.name, notes: w.notes, tags: w.tags.join(", ") });
@@ -171,9 +201,11 @@ export function WorkoutEditor({ workout, onSaved, onClose, onDirty, onNewer }: {
         <Text textVariant="heading-strong-l" data-tabular>{preview.length ? total(preview) : e.newTitle}</Text>
         <Row gap="8">
           <Button type="button" variant="tertiary" disabled={busy} onClick={onClose}>{e.cancel}</Button>
-          <Button type="submit" loading={busy} disabled={busy}>{e.save}</Button>
+          {store.alsoLibrary && <Button type="button" variant="secondary" disabled={busy} onClick={() => save("library")}>{store.alsoLibrary.label}</Button>}
+          <Button type="submit" loading={busy} disabled={busy}>{saveLabel ?? e.save}</Button>
         </Row>
       </Row>
+      {note}
       <Live>
         {anyWrong && <Text textVariant="body-default-m" onBackground="danger-medium">{bad("items") ? e.errors.items : e.errors.fix}</Text>}
         {failed && <Note icon="refresh">{e.failed}</Note>}
@@ -184,7 +216,9 @@ export function WorkoutEditor({ workout, onSaved, onClose, onDirty, onNewer }: {
               <Text textVariant="body-default-m" onBackground="neutral-medium">{e.newerText}</Text>
             </Column>
             <Row gap="8" wrap>
-              <Button type="button" size="s" disabled={busy} onClick={() => save(true)}>{e.saveCopy}</Button>
+              {store.copy
+                ? <Button type="button" size="s" disabled={busy} onClick={() => save("copy")}>{e.saveCopy}</Button>
+                : <Button type="button" size="s" disabled={busy} onClick={() => save("over")}>{e.saveOver}</Button>}
               <Button type="button" size="s" variant="secondary" disabled={busy} onClick={() => loadNewer(newer)}>{e.loadNewer}</Button>
             </Row>
           </Column>

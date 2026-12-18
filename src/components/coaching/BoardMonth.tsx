@@ -6,7 +6,7 @@ import type { CSSProperties, DragEvent } from "react";
 import { fill } from "../../i18n";
 import { addDays, mondayOf, weekLoad, type Planned, type Race } from "../../lib/coaching/days";
 import { totals } from "../../lib/coaching/workout";
-import { byOrder, dayText, type BoardApi } from "./boardKit";
+import { byOrder, dayText, phaseFor, type BoardApi } from "./boardKit";
 import { useWords } from "./useWords";
 import { WorkoutBars } from "./WorkoutBars";
 
@@ -15,18 +15,20 @@ const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 
 /** A week's planned time, distance and climb, and the way to publish its drafts. Private notes never count. */
 export function WeekHead({ b, monday }: { b: BoardApi; monday: string }) {
-  const { lang, c, total, climb } = useWords();
+  const { lang, t, c, total, climb } = useWords();
   const w = c.board;
   const sunday = addDays(monday, 6);
   const { items, drafts } = weekLoad(b.s.plan.filter((p) => p.day >= monday && p.day <= sunday));
   const meters = totals(items).meters;
   const busy = drafts.some((d) => b.pending.has(d.id));
+  const phase = phaseFor(b.races, b.s.today, monday);
   return (
     <Row fillWidth horizontal="between" vertical="center" gap="8" minHeight="32" wrap>
       <Row gap="16" vertical="center" wrap>
         <Text as="h2" textVariant="heading-strong-s">
           {fill(w.week, { from: dayText(monday, lang, { day: "numeric", month: "short" }), to: dayText(sunday, lang, { day: "numeric", month: "short" }) })}
         </Text>
+        {phase && <Text textVariant="label-default-s" onBackground="brand-medium">{fill(w.phase, { phase: t.tools.season.phases[phase] })}</Text>}
         {items.length > 0 && (
           <Text textVariant="body-default-s" onBackground="neutral-medium" data-tabular>
             {[fill(w.planned, { time: total(items) }), meters ? fill(w.distance, { km: (meters / 1000).toLocaleString(lang, { maximumFractionDigits: 1 }) }) : "", climb(items)]
