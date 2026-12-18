@@ -1,10 +1,11 @@
 // Server only: reads the race calendar.
-import { getListedRace } from "../races";
-import { followListing, type Race } from "./days";
+import { getRaces } from "../races";
+import { onCalendar, type Race } from "./days";
 
-/** A runner's races with each mytrail.run race on the calendar's current date, in date order. */
+/**
+ * A runner's races on the calendar the site shows: organiser races and edits included,
+ * hidden races left out (so they read as unlisted). In date order.
+ */
 export async function withListedDates(races: Race[]) {
-  const listed = new Map(await Promise.all(races.filter((r) => r.raceId).map(async (r) =>
-    [r.raceId!, (await getListedRace(r.raceId!))?.date_start ?? null] as const)));
-  return followListing(races, (id) => listed.get(id)).sort((a, b) => a.day.localeCompare(b.day));
+  return onCalendar(races, races.some((r) => r.raceId) ? (await getRaces()).races : []);
 }

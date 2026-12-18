@@ -140,3 +140,9 @@ export function followListing(races: Race[], listedDay: (raceId: string) => stri
     return day ? { ...r, day } : { ...r, unlisted: true as const };
   });
 }
+
+/** Races on the calendar the site shows (pass every race it lists), in date order. */
+export function onCalendar(races: Race[], calendar: { id: string; date_start: string }[]) {
+  const listed = new Map(calendar.map((r) => [r.id, r.date_start] as const));
+  return followListing(races, (id) => listed.get(id)).sort((a, b) => a.day.localeCompare(b.day));
+}
