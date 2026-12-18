@@ -102,14 +102,22 @@ export function BoardMonth({ b }: { b: BoardApi }) {
         const day = dayAt(e);
         const cell = (e.target as Element).closest("[role=gridcell]");
         mark(e.currentTarget, day && b.canPlan(day) ? cell : null);
-        if (day && b.canPlan(day) && cell) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; cell.setAttribute("data-drop", "true"); }
+        if (day && b.canPlan(day) && cell) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = e.dataTransfer.effectAllowed === "move" ? "move" : "copy";
+          cell.setAttribute("data-drop", "true");
+        }
       }}
       onDragLeave={(e: DragEvent) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) mark(e.currentTarget, null); }}
       onDrop={(e: DragEvent) => {
         mark(e.currentTarget, null);
         const day = dayAt(e);
         const data = e.dataTransfer.getData("text/plain");
-        if (day && data.startsWith("workout:") && b.canPlan(day)) { e.preventDefault(); b.place(day, data.slice(8)); }
+        if (!day || !b.canPlan(day)) return;
+        if (data.startsWith("workout:")) { e.preventDefault(); b.place(day, data.slice(8)); }
+        // A planned item dragged from its day moves; Once UI's month has no drag of its own.
+        const moving = data.startsWith("planned:") ? b.s.plan.find((p) => p.id === data.slice(8)) : undefined;
+        if (moving) { e.preventDefault(); if (moving.day !== day) b.move(moving, day); }
       }}>
       <WeekHead b={b} monday={mondayOf(b.s.focus)} />
       <Calendar<Ev> className="training-calendar" events={events} views={["month"]} date={date} weekStartsOn={1}
@@ -117,14 +125,18 @@ export function BoardMonth({ b }: { b: BoardApi }) {
         labels={{ today: w.today, previous: w.previous, next: w.next, allDay: w.allDay, more: (n) => fill(w.more, { n }) }} aria-label={w.label}
         style={{ "--calendar-line": "transparent" } as CSSProperties}
         onEventSelect={(e) => { b.focus(e.planned?.day ?? e.race?.day ?? b.s.focus); if (e.planned) b.open(e.planned.id); else if (e.race) b.openDay(e.race.day); }}
-        onEventChange={({ event, start }) => { const day = key(start); if (event.planned && day !== event.planned.day && b.canPlan(day)) b.move(event.planned, day); }}
         onSlotSelect={({ start }) => {
           const day = key(start);
           b.focus(day);
           if (b.s.picked && b.canPlan(day)) b.place(day, b.s.picked);
           else b.openDay(day);
         }}
-        renderEvent={(e) => <Entry planned={e.planned} race={e.race} />} />
+        renderEvent={(e) => e.planned && e.editable !== false ? (
+          <span draggable style={{ display: "block", minWidth: 0, cursor: "grab" }}
+            onDragStart={(d: DragEvent) => { d.stopPropagation(); d.dataTransfer.setData("text/plain", `planned:${e.planned!.id}`); d.dataTransfer.effectAllowed = "move"; }}>
+            <Entry planned={e.planned} />
+          </span>
+        ) : <Entry planned={e.planned} race={e.race} />} />
     </Column>
   );
 }
