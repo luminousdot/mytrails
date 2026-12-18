@@ -1,13 +1,17 @@
-// Gives someone the coach's tools, or takes them away.
+// Gives someone the coach's tools, takes them away, or gives a coach a demo runner.
 //
-//   node --env-file=.env.local scripts/coaching-coach.mjs add someone@example.com
+//   node --env-file=.env.local scripts/coaching-coach.mjs add someone@example.com "Željko"
 //   node --env-file=.env.local scripts/coaching-coach.mjs end someone@example.com
+//   node --env-file=.env.local scripts/coaching-coach.mjs demo someone@example.com
+//
+// The name is what runners see on the invite and in their plan.
 import { Client } from "pg";
+import { addDemo } from "../src/lib/coaching/people.ts";
 
-const [action, email] = process.argv.slice(2);
-const status = { add: "active", end: "ended" }[action];
-if (!status || !email || !process.env.DATABASE_URL) {
-  console.error("Use: coaching-coach.mjs add|end <email>, with DATABASE_URL set.");
+const [action, email, name] = process.argv.slice(2);
+const usage = 'Use: coaching-coach.mjs add <email> "<name>" | end <email> | demo <email>, with DATABASE_URL set.';
+if (!["add", "end", "demo"].includes(action) || !email || !process.env.DATABASE_URL || (action === "add" && !name?.trim())) {
+  console.error(usage);
   process.exit(1);
 }
 const client = new Client({ connectionString: process.env.DATABASE_URL });
@@ -18,16 +22,26 @@ try {
   const { rows } = accounts[0].name
     ? await client.query('select id from "user" where lower(email) = lower($1)', [email])
     : { rows: [] };
-  if (!rows[0]) {
+  const userId = rows[0]?.id;
+  if (!userId) {
     console.error(`No account for ${email}. They need to sign in once first.`);
     process.exitCode = 1;
-  } else {
+  } else if (action === "add") {
     await client.query(
-      `insert into coaching_coaches (user_id, status) values ($1, $2)
-       on conflict (user_id) do update set status = excluded.status`,
-      [rows[0].id, status],
+      `insert into coaching_coaches (user_id, status, name) values ($1, 'active', $2)
+       on conflict (user_id) do update set status = 'active', name = excluded.name`,
+      [userId, name.trim()],
     );
-    console.log(`${email}: ${status}`);
+    console.log(`${email}: active, shown as ${name.trim()}`);
+  } else if (action === "end") {
+    await client.query("update coaching_coaches set status = 'ended' where user_id = $1", [userId]);
+    console.log(`${email}: ended`);
+  } else {
+    const { rows: coach } = await client.query("select 1 from coaching_coaches where user_id = $1 and status = 'active'", [userId]);
+    if (!coach[0]) {
+      console.error(`${email} isn't an active coach. Add them first.`);
+      process.exitCode = 1;
+    } else console.log(`${email}: demo runner ${await addDemo(client, userId)}`);
   }
 } catch (e) {
   console.error(e.message);
