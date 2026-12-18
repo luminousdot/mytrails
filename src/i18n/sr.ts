@@ -1545,6 +1545,7 @@ export const sr: Dictionary = {
     times: "{n} puta",
     shape: "Oblik treninga: {steps}",
     typing: {
+      offText: "Napravi ga korak po korak: zagrevanje, glavni deo, hlađenje. Kucanje treninga rečima stiže kasnije.",
       title: "Novi trening",
       label: "Napiši trening",
       placeholder: "20 min zagrevanje, 6 x 3 min uzbrdo RPE 8, spust lagano, 10 min hlađenje",

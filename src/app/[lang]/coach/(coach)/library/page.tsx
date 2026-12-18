@@ -24,7 +24,8 @@ async function CoachLibrary({ lang }: { lang: Locale }) {
   if (access.kind === "off") notFound();
   if (access.kind === "signed-out") redirect(`${localePath(lang, "/login")}?next=${encodeURIComponent(localePath(lang, "/coach/library"))}`);
   if (!access.coach) return <NotCoach />;
-  return <Library saved={await listWorkouts(access.db, access.userId)} />;
+  // Without a model key, typing would only fail, so the library offers building step by step.
+  return <Library saved={await listWorkouts(access.db, access.userId)} canType={!!process.env.ANTHROPIC_API_KEY} />;
 }
 
 export default async function LibraryPage({ params }: Props) {

@@ -28,7 +28,8 @@ const libraryStore: Store<SavedWorkout> = {
 };
 
 /** The coach's library: the list on the left, and typing, the open workout or the editor beside it. */
-export function Library({ saved }: { saved: SavedWorkout[] }) {
+/** `canType`: the server can turn typed text into a workout (it has a model key). */
+export function Library({ saved, canType }: { saved: SavedWorkout[]; canType: boolean }) {
   const { c } = useWords();
   const [state, dispatch] = useReducer(desk, saved, startDesk);
   const { workouts, view, text, dirty, deleted } = state;
@@ -177,8 +178,8 @@ export function Library({ saved }: { saved: SavedWorkout[] }) {
           ) : current ? (
             <>
               <WorkoutDetail workout={current} />
-              <ChangeWorkout key={current.id} workout={current} onBusy={setBusy} onNewer={newer}
-                onSaved={(r) => dispatch({ type: "changed", before: current, after: r.workout, assumptions: r.assumptions, warnings: r.warnings })} />
+              {canType && <ChangeWorkout key={current.id} workout={current} onBusy={setBusy} onNewer={newer}
+                onSaved={(r) => dispatch({ type: "changed", before: current, after: r.workout, assumptions: r.assumptions, warnings: r.warnings })} />}
               <Row gap="8" wrap>
                 <Button variant="secondary" prefixIcon="edit" disabled={busy} onClick={() => edit(current.id)}>{c.edit}</Button>
                 <Button variant="secondary" prefixIcon="plus" onClick={() => go({ mode: "type" })}>{c.add}</Button>
@@ -186,7 +187,7 @@ export function Library({ saved }: { saved: SavedWorkout[] }) {
               </Row>
             </>
           ) : (
-            <TypeWorkout typing={typing} text={text} onText={(value) => dispatch({ type: "text", text: value })} onManual={() => edit(null)} />
+            <TypeWorkout off={!canType} typing={typing} text={text} onText={(value) => dispatch({ type: "text", text: value })} onManual={() => edit(null)} />
           )}
         </Column>
       </Row>

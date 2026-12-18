@@ -1548,6 +1548,7 @@ export const en = {
     times: "{n} times",
     shape: "Shape of the workout: {steps}",
     typing: {
+      offText: "Build it step by step: warm-up, the work, cool-down. Typing a workout in words comes later.",
       title: "New workout",
       label: "Type a workout",
       placeholder: "20 min warm-up, 6 x 3 min uphill RPE 8, easy down, 10 min cool-down",

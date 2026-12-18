@@ -7,16 +7,28 @@ import { Note } from "./Note";
 import type { Typing } from "./useTyping";
 import { useWords } from "./useWords";
 
-/** Type a workout and it lands in the library. The text stays here until it does. */
-export function TypeWorkout({ typing, text, onText, onManual }: {
+/**
+ * Type a workout and it lands in the library. The text stays here until it does.
+ * `off` when the server has no model key: then only building it step by step is offered.
+ */
+export function TypeWorkout({ typing, text, onText, onManual, off = false }: {
   typing: Typing;
   text: string;
   onText: (text: string) => void;
   onManual: () => void;
+  off?: boolean;
 }) {
   const { c } = useWords();
   const t = c.typing;
   const { busy, problem, send } = typing;
+  if (off)
+    return (
+      <Column fillWidth gap="16">
+        <Heading as="h2" textVariant="heading-strong-l">{t.title}</Heading>
+        <Text textVariant="body-default-m" onBackground="neutral-medium" wrap="pretty">{t.offText}</Text>
+        <Row><Button prefixIcon="plus" onClick={onManual}>{t.manual}</Button></Row>
+      </Column>
+    );
   return (
     <Column as="form" fillWidth gap="16" onSubmit={(e) => { e.preventDefault(); send(text); }}>
       <Heading as="h2" textVariant="heading-strong-l">{t.title}</Heading>
