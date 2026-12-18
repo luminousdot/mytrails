@@ -34,7 +34,8 @@ async function linked(db: Db, who: Pair): Promise<boolean> {
   return rows.length > 0;
 }
 
-async function getOne(db: Db, who: Pair, id: string): Promise<Planned | null> {
+/** One planned item of this coach's runner, or null. */
+export async function getPlanned(db: Db, who: Pair, id: string): Promise<Planned | null> {
   const { rows } = await db.query<Row>(
     `select ${COLUMNS} from coaching_planned p
       where p.coach_id = $1 and p.athlete_id = $2 and p.id = $3 and p.deleted_at is null and ${LINKED}`,
@@ -126,7 +127,7 @@ export async function placeNote(db: Db, who: Pair, a: { day: string; note: Note;
  * the current one, and the screen can see it already matches.
  */
 async function afterMiss(db: Db, who: Pair, id: string) {
-  return (await getOne(db, who, id)) ? ("stale" as const) : null;
+  return (await getPlanned(db, who, id)) ? ("stale" as const) : null;
 }
 
 /** Changes the note over version `version` only. Making it private takes it back from the runner. */
@@ -194,7 +195,7 @@ export async function setRemoved(db: Db, who: Pair, id: string, removed: boolean
     if ((e as { code?: string }).code === "23505") return false;
     throw e;
   }
-  return version !== undefined && (await getOne(db, who, id)) ? "stale" : false;
+  return version !== undefined && (await getPlanned(db, who, id)) ? "stale" : false;
 }
 
 /** Publishes only the versions the coach was looking at, never a private note. Returns the ones it published. */
@@ -232,7 +233,7 @@ export async function exportAthlete(db: Db, athleteId: string): Promise<object |
         order by p.day, p.created_at`,
       [athleteId],
     )
-  ).rows.map(planned).map(({ id, version, libraryId, status, ...rest }) => rest);
+  ).rows.map(planned).map(({ day, kind, workout, note }) => ({ day, kind, workout, note }));
   return { profile: profile ?? null, races, coaching, training };
 }
 

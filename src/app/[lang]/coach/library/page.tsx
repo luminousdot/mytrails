@@ -24,7 +24,7 @@ async function CoachLibrary({ lang }: { lang: Locale }) {
   const access = await getAccess();
   if (access.kind === "off") notFound();
   if (access.kind === "signed-out") redirect(`${localePath(lang, "/login")}?next=${encodeURIComponent(localePath(lang, "/coach/library"))}`);
-  if (access.kind === "not-coach") return <NotCoach />;
+  if (!access.coach) return <NotCoach />;
   return <Library saved={await listWorkouts(access.db, access.userId)} />;
 }
 

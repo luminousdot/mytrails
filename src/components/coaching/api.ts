@@ -1,10 +1,12 @@
 // Calls to the coaching routes from the screens. A dropped connection comes
 // back as status 0, so callers only ever look at the status.
 
+import type { Note, Planned, Race, RaceInput } from "../../lib/coaching/days";
 import type { SavedWorkout } from "../../lib/coaching/library";
+import type { Profile } from "../../lib/coaching/person";
 import type { Warning, Workout } from "../../lib/coaching/workout";
 
-type Reply<T> = { status: number; data: Partial<T> };
+export type Reply<T> = { status: number; data: Partial<T> };
 
 async function call<T>(url: string, method: string, body: unknown): Promise<Reply<T>> {
   try {
@@ -26,3 +28,48 @@ export const deleteWorkout = (id: string, version: number) =>
 export const restoreWorkout = (id: string) => call<{ ok: boolean }>(`${BASE}/${id}`, "PATCH", { deleted: false });
 export const typeWorkout = (body: { text: string; lang: string; requestId: string; id?: string; version?: number }) =>
   call<Typed>("/api/coaching/type", "POST", body);
+
+// Invites and joining.
+export const createInvite = () => call<{ id: string; token: string; expiresAt: string }>("/api/coaching/invites", "POST", {});
+export const cancelInvite = (id: string) => call<{ ok: boolean }>(`/api/coaching/invites/${id}`, "DELETE", {});
+export type Joining = { token: string; adult: boolean; health: boolean; ai: boolean; consent: string; profile: Profile; race: RaceInput | null };
+export const acceptInvite = (body: Joining) => call<{ ok: boolean; error: string }>("/api/coaching/invites/accept", "POST", body);
+
+// A runner's plan, from the coach's side.
+const athlete = (id: string) => `/api/coaching/athletes/${encodeURIComponent(id)}`;
+export async function loadPlan(id: string, from: string, to: string): Promise<Reply<{ plan: Planned[] }>> {
+  try {
+    const r = await fetch(`${athlete(id)}/plan?from=${from}&to=${to}`, { cache: "no-store" });
+    return { status: r.status, data: ((await r.json().catch(() => ({}))) ?? {}) as Partial<{ plan: Planned[] }> };
+  } catch {
+    return { status: 0, data: {} };
+  }
+}
+type One = { planned: Planned };
+export const placeWorkout = (id: string, day: string, workoutId: string, requestId: string) =>
+  call<One>(`${athlete(id)}/plan`, "POST", { day, workoutId, requestId });
+export const placeRest = (id: string, day: string, requestId: string) => call<One>(`${athlete(id)}/plan`, "POST", { day, rest: true, requestId });
+export const placeNote = (id: string, day: string, note: Note, requestId: string) =>
+  call<One>(`${athlete(id)}/plan`, "POST", { day, note, requestId });
+export const savePlanned = (id: string, plannedId: string, change: { workout: Workout } | { note: Note }, version: number) =>
+  call<One>(`${athlete(id)}/plan/${plannedId}`, "PUT", { ...change, version });
+export const movePlanned = (id: string, plannedId: string, day: string, version: number) =>
+  call<One>(`${athlete(id)}/plan/${plannedId}`, "PATCH", { day, version });
+export const removePlanned = (id: string, plannedId: string, version: number) =>
+  call<One>(`${athlete(id)}/plan/${plannedId}`, "PATCH", { removed: true, version });
+export const restorePlanned = (id: string, plannedId: string) => call<One>(`${athlete(id)}/plan/${plannedId}`, "PATCH", { removed: false });
+export const publishPlanned = (id: string, items: { id: string; version: number }[]) =>
+  call<{ published: Planned[] }>(`${athlete(id)}/publish`, "POST", { items });
+export const endCoaching = (id: string) => call<{ ok: boolean }>(athlete(id), "DELETE", {});
+
+// Races, from either side: the coach passes the runner's id, the runner passes null.
+const races = (id: string | null) => (id ? `${athlete(id)}/races` : "/api/coaching/me/races");
+export const saveRace = (id: string | null, race: RaceInput & { main: boolean }, raceId?: string) =>
+  call<{ race: Race }>(raceId ? `${races(id)}/${raceId}` : races(id), raceId ? "PUT" : "POST", { race });
+export const removeRace = (id: string | null, raceId: string) => call<{ ok: boolean }>(`${races(id)}/${raceId}`, "DELETE", {});
+
+// The runner's own settings.
+export const saveProfile = (profile: Profile) => call<{ ok: boolean }>("/api/coaching/me/profile", "PUT", { profile });
+export const setAi = (on: boolean) => call<{ ok: boolean }>("/api/coaching/me/ai", "PUT", { on });
+export const endMyCoaching = () => call<{ ok: boolean }>("/api/coaching/me/end", "POST", {});
+export const deleteMe = () => call<{ ok: boolean }>("/api/coaching/me", "DELETE", {});
