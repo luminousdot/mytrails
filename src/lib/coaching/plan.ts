@@ -218,7 +218,7 @@ export async function setRemoved(db: Db, who: Pair, id: string, removed: boolean
 export async function publish(db: Db, who: Pair, items: { id: string; version: number }[]): Promise<Planned[] | null> {
   if (!(await linked(db, who))) return null;
   const { rows } = await db.query<Row>(
-    `update coaching_planned p set status = 'published', published_at = now()
+    `update coaching_planned p set status = 'published', published_at = now(), version = p.version + 1
        from jsonb_to_recordset($3::jsonb) as x(id uuid, version int)
       where p.id = x.id and p.version = x.version and p.coach_id = $1 and p.athlete_id = $2
         and p.status = 'draft' and not p.private and p.deleted_at is null and ${LINKED}

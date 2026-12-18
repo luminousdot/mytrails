@@ -77,15 +77,23 @@ test("a private note never reaches the runner, even when the week is published",
   const seen = JSON.stringify([await N.listTraining(db, "v", ...week), await N.exportAthlete(db, "v")]);
   assert.equal(seen.includes("koleno"), false);
   assert.equal(seen.includes("Broj"), true);
-  await N.updateNote(db, who, s.id, { title: "Broj podigni do 10h", text: "", private: true }, 1);
+  await N.updateNote(db, who, s.id, { title: "Broj podigni do 10h", text: "", private: true }, 2);
   assert.deepEqual(await N.listTraining(db, "v", ...week), []);
 });
 
 test("changing a published workout keeps it published", async () => {
   const p = await place("2026-12-15");
   await N.publish(db, who, [{ id: p.id, version: 1 }]);
-  await N.updatePlanned(db, who, p.id, { ...w, name: "Kraće" }, 1);
+  await N.updatePlanned(db, who, p.id, { ...w, name: "Kraće" }, 2);
   assert.deepEqual((await N.listTraining(db, "v", ...week)).map((x) => x.workout.name), ["Kraće"]);
+});
+
+test("an edit opened before publishing doesn't go live unseen", async () => {
+  const p = await place("2026-12-15");
+  await N.publish(db, who, [{ id: p.id, version: 1 }]);
+  const r = await N.updatePlanned(db, who, p.id, { ...w, name: "Mislio da je nacrt" }, 1);
+  assert.notEqual(r.status, "saved");
+  assert.deepEqual((await N.listTraining(db, "v", ...week)).map((x) => x.workout.name), [w.name]);
 });
 
 test("publishing skips what changed since the coach looked", async () => {
