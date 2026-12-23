@@ -6,12 +6,12 @@ import { CoachHome } from "@/components/coaching/CoachHome";
 import { localePath, type Locale } from "@/i18n";
 import { pageLang } from "@/i18n/server";
 import { coachingEnabled, getAccess } from "@/lib/coaching/access";
-import { addDays, todayIn } from "@/lib/coaching/days";
-import { demoRuns, mergeRuns } from "@/lib/coaching/demoRuns";
+import { todayIn } from "@/lib/coaching/days";
+import { mergeRuns } from "@/lib/coaching/demoRuns";
 import type { Db } from "@/lib/coaching/library";
 import { menuAthletes } from "@/lib/coaching/menu";
 import { listAthletes } from "@/lib/coaching/people";
-import { listPlan } from "@/lib/coaching/plan";
+import { madeUpRuns } from "./[id]/runs";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -39,9 +39,7 @@ async function Runners({ lang }: { lang: Locale }) {
   return <CoachHome athletes={athletes} runs={runs} today={today} />;
 }
 
-/** Finished runs can't be stored yet, so only demo runners have any, and those are made up. */
+/** Every runner's runs in one feed. */
 async function feedRuns(db: Db, coachId: string, today: string) {
-  const demo = (await listAthletes(db, coachId)).filter((a) => a.demo);
-  return mergeRuns(await Promise.all(demo.map(async ({ id, profile }) =>
-    demoRuns({ id, name: profile.name, injuries: profile.injuries, hours: profile.hours }, (await listPlan(db, { coachId, athleteId: id }, addDays(today, -14), today)) ?? [], today))));
+  return mergeRuns(await Promise.all((await listAthletes(db, coachId)).map((a) => madeUpRuns(db, coachId, a, today))));
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, Button, Card, ChatComposer, Column, Grid, Heading, Icon, Reactions, Row, SmartLink, Text } from "@once-ui-system/core";
+import { Avatar, Button, Card, ChatComposer, Column, EmptyState, Grid, Heading, Icon, Reactions, Row, SmartLink, Text } from "@once-ui-system/core";
 import { useState } from "react";
 import { fill, localePath } from "../../i18n";
 import { addDays } from "../../lib/coaching/days";
@@ -18,16 +18,17 @@ const STEP = 8;
  * What the runners did, newest first, one post each, after the feed in Once UI's Social
  * blocks. A demo: the runs are made up, and reactions and comments aren't stored.
  */
-export function RunFeed({ runs, today }: { runs: FeedRun[]; today: string }) {
+export function RunFeed({ runs, today, title }: { runs: FeedRun[]; today: string; /** One runner's feed is a page of its own, with this heading. */ title?: string }) {
   const { c } = useWords();
   const f = c.feed;
   const [shown, setShown] = useState(STEP);
   return (
     <Column as="section" aria-labelledby="feed" fillWidth gap="16">
       <Column gap="4">
-        <Heading as="h2" id="feed" textVariant="heading-strong-l">{f.title}</Heading>
-        <Text textVariant="body-default-s" onBackground="neutral-medium" wrap="pretty">{f.demo}</Text>
+        <Heading as={title ? "h1" : "h2"} id="feed" textVariant="heading-strong-l">{title ?? f.title}</Heading>
+        {runs.length > 0 && <Text textVariant="body-default-s" onBackground="neutral-medium" wrap="pretty">{f.demo}</Text>}
       </Column>
+      {runs.length === 0 && <EmptyState icon="shoe" title={f.emptyTitle} description={f.emptyText} paddingY="40" />}
       {runs.slice(0, shown).map((run) => <Post key={run.id} run={run} today={today} />)}
       {runs.length > shown && <Row horizontal="center"><Button variant="secondary" onClick={() => setShown(shown + STEP)}>{f.more}</Button></Row>}
     </Column>

@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Avatar, Column, Icon, Row, SegmentedControl, SidebarProvider, Text, WorkspaceSwitcher, useLayout, useSidebar,
+  Avatar, Column, Icon, Row, SidebarProvider, Text, WorkspaceSwitcher, useLayout, useSidebar,
 } from "@once-ui-system/core";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -9,7 +9,7 @@ import { localePath } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
 import { fold } from "../../lib/race-utils";
 import { dayText } from "./boardKit";
-import { PageLinks, SideFrame, useFolded } from "./SideFrame";
+import { PageLinks, PageStrip, SideFrame, useFolded } from "./SideFrame";
 import { InviteDialog } from "./InviteDialog";
 
 /** `race` is the main race, while it is still ahead. */
@@ -77,7 +77,7 @@ function Frame({ switcher, runners, assistant, children }: Slots) {
   const shown = maxWidth("l") ? asked === true : docked;
   const full = docked && expanded;
   // Beside a calendar with less room, the menu folds to its rail while the assistant is open.
-  const squeezed = inRunner && docked && !roomy;
+  const squeezed = inRunner && page === "" && docked && !roomy;
   const folded = collapsed || squeezed;
   const close = () => { setAsked(false); setExpanded(false); };
   const [panel, setPanel] = useState<HTMLElement | null>(null);
@@ -98,7 +98,7 @@ function Frame({ switcher, runners, assistant, children }: Slots) {
         invite={m.invite} assistant={{ shown, toggle: toggleAssistant, label: t.coaching.assistant.title }} aside={assistant}
         panel={inRunner ? <>{switcher}<PageLinks title={m.runnerPages} pages={runnerPages} /></>
           : pathname === library ? null : runners}
-        strip={inRunner ? <Column maxWidth="xs" gap="8" s={{ maxWidth: "s" }}>{switcher}<RunnerTabs /></Column> : null}>
+        strip={inRunner ? <Column fillWidth gap="8"><Column maxWidth="xs" s={{ maxWidth: "s" }}>{switcher}</Column><PageStrip title={m.runnerPages} pages={runnerPages} /></Column> : null}>
         {children}
       </SideFrame>
     </AssistantContext>
@@ -116,6 +116,9 @@ function useRunner() {
   const pages = [
     { page: "profile", icon: "person", label: m.profile },
     { page: "", icon: "calendar", label: m.calendar },
+    { page: "feed", icon: "shoe", label: m.feed },
+    { page: "goals", icon: "trophy", label: m.goals },
+    { page: "messages", icon: "chat", label: m.messages },
   ] as const;
   return { id, page, link, pages };
 }
@@ -123,18 +126,6 @@ function useRunner() {
 const decode = (s: string) => {
   try { return decodeURIComponent(s); } catch { return s; }
 };
-
-/** The runner's pages where the sidebar's names don't show. */
-function RunnerTabs() {
-  const { t } = useI18n();
-  const router = useRouter();
-  const { id, page, link, pages } = useRunner();
-  return (
-    <SegmentedControl fillWidth aria-label={t.coaching.menu.runnerPages} value={page || "calendar"}
-      onValueChange={(v) => router.push(link(id, v === "calendar" ? "" : v))}
-      buttons={pages.map((p) => ({ value: p.page || "calendar", label: p.label }))} />
-  );
-}
 
 /** Who is open, and a searchable list to switch. Switching keeps the page: calendar to calendar. */
 export function RunnerSwitcher({ athletes }: { athletes: MenuAthlete[] }) {

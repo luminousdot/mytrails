@@ -11,6 +11,7 @@ import { AccountMenu } from "../AccountMenu";
 import { SiteLogo, TriangleMark } from "../SiteLogo";
 import { TOOLS } from "../tools/ToolBits";
 import { InviteDialog } from "./InviteDialog";
+import "./sideFrame.css";
 
 export type SideLink = { href: string; icon: IconName; label: string; current: boolean };
 
@@ -47,7 +48,7 @@ export function SideFrame({ panel, strip, panelNode, onPanel, contentWidth, asid
   const [site, setSite] = useState(false);
   return (
     <PanelContext value={panelNode}>
-      <Column fillWidth height="100dvh">
+      <Column className="side-frame" fillWidth height="100dvh">
         <VisuallyHidden as="a" href="#main" focusable>{t.coaching.skip}</VisuallyHidden>
         <Row as="header" hide s={{ hide: false }} fillWidth paddingX="16" height="56" minHeight="56" vertical="center" horizontal="between" gap="16">
           <Row gap="4" vertical="center">
@@ -141,10 +142,11 @@ function SideMenu({ label, home, invite, places, children, assistant, onSite, fo
         </Column>
       </Column>
 
-      <Column fillHeight width="16rem" gap="16" padding="16" hide={folded} m={{ hide: true }}>
-        <Column minHeight={0} fillWidth gap="16" overflowY="auto" style={{ flex: "0 1 auto" }}>{children}</Column>
+      <Column fillHeight width="16rem" gap="12" padding="12" hide={folded} m={{ hide: true }}>
+        {/* The inner padding keeps focus rings from being cut off where these scroll. */}
+        <Column minHeight={0} fillWidth gap="16" padding="4" overflowY="auto" style={{ flex: "0 1 auto" }}>{children}</Column>
         {/* Always in reach: a long list above it scrolls on its own. */}
-        <Column fillWidth overflowY="auto" style={{ flex: "0 0 auto", maxHeight: "55%" }}><SiteLinks titled /></Column>
+        <Column fillWidth padding="4" overflowY="auto" style={{ flex: "0 0 auto", maxHeight: "55%" }}><SiteLinks titled /></Column>
         <Column flex={1} />
         <Line background="neutral-alpha-weak" />
         <AccountMenu named placement="top-start" />
