@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { getSession } from "../auth/session";
 import { getPool } from "../db";
+import { addApprovedCoach, approvedCoachName } from "./approved";
 import { isCoach, type Db } from "./library";
 
 /** Coaching is off unless COACHING_ENABLED=1, and it needs the database. */
@@ -34,10 +35,14 @@ export const getAccess = cache(async (): Promise<Access> => {
   const session = await getSession();
   if (!session) return { kind: "signed-out" };
   const userId = session.user.id;
-  const [coach, { rows }] = await Promise.all([
+  const [active, { rows }] = await Promise.all([
     isCoach(db, userId),
     db.query("select 1 from coaching_profiles where athlete_id = $1", [userId]),
   ]);
+  // Someone approved by email becomes a coach on their first visit, once the address is proven theirs.
+  const approved = !active && session.user.emailVerified ? approvedCoachName(session.user.email) : null;
+  // Asked again when nothing was added: another request of the same visit may have just done it.
+  const coach = active || (!!approved && (await addApprovedCoach(db, userId, approved) || await isCoach(db, userId)));
   return { kind: "in", userId, email: session.user.email, db, coach, athlete: rows.length > 0 };
 });
 

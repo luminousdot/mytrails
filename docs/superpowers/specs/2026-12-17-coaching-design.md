@@ -71,7 +71,7 @@ Vlada picked A on 17 Dec.
 
 ## People and access
 
-- **Coach:** given by the superadmin in version one. No public coach sign-up. (call)
+- **Coach:** given by the superadmin in version one. No public coach sign-up. (call) An address listed in `COACH_EMAILS` becomes a coach at its first sign-in (Vlada, 23 Dec).
 - **Athlete:** joins through a personal invite link from the coach, signs in with an email code or Google, and sees what the coach will be able to see before accepting.
 - Runners who signed in with Strava have no real email on their account, so they can't get notifications. They accept the invite with an email code, which may create a second account. Joining the two accounts is not in version one. (call)
 - One active coach per athlete. (call)
