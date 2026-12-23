@@ -1,17 +1,15 @@
 "use client";
 
 import {
-  Avatar, Column, Icon, Row, SegmentedControl, SidebarProvider, TabBar, TabBarItem, Text, ToggleButton, VisuallyHidden, WorkspaceSwitcher, useLayout, useSidebar,
+  Avatar, Column, Icon, Row, SegmentedControl, SidebarProvider, Text, WorkspaceSwitcher, useLayout, useSidebar,
 } from "@once-ui-system/core";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
 import { localePath } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
 import { fold } from "../../lib/race-utils";
-import { AccountMenu } from "../AccountMenu";
-import { SiteLogo } from "../SiteLogo";
 import { dayText } from "./boardKit";
-import { CoachSidebar, PageLinks } from "./CoachSidebar";
+import { PageLinks, SideFrame, useFolded } from "./SideFrame";
 import { InviteDialog } from "./InviteDialog";
 
 /** `race` is the main race, while it is still ahead. */
@@ -37,14 +35,7 @@ export function useAssistant() {
 }
 
 /**
- * Where a page can put its own second level of navigation in the side panel (with a
- * portal), so its state stays in the page. Null until the panel is there.
- */
-const PanelContext = createContext<HTMLElement | null>(null);
-export const useSidePanel = () => useContext(PanelContext);
-
-/**
- * The coach's frame: CoachSidebar on the left, the page, and the assistant on the right.
+ * The coach's frame: the side menu on the left, the page, and the assistant on the right.
  * On a phone Home and Library sit at the bottom, under a small top bar. Wherever the
  * sidebar's names don't show, the runner's menu is a strip above the page.
  * `switcher`, `runners` and `assistant` arrive later than the frame, inside Suspense, so the frame shows at once.
@@ -67,32 +58,6 @@ const onRoomyChange = (listener: () => void) => {
   query.addEventListener("change", listener);
   return () => query.removeEventListener("change", listener);
 };
-
-const FOLDED = "mytrails.coach-menu.v1";
-const foldListeners = new Set<() => void>();
-const onFoldChange = (listener: () => void) => {
-  foldListeners.add(listener);
-  return () => { foldListeners.delete(listener); };
-};
-// Where the browser refuses storage, the fold still works until the page is left.
-let foldedNow: boolean | null = null;
-const readFolded = () => {
-  if (foldedNow === null) {
-    try { foldedNow = localStorage.getItem(FOLDED) === "folded"; } catch { foldedNow = false; }
-  }
-  return foldedNow;
-};
-
-/** Whether the coach folded the menu, remembered on this device. Open in the server's HTML. */
-function useFolded() {
-  const folded = useSyncExternalStore(onFoldChange, readFolded, () => false);
-  const set = (next: boolean) => {
-    foldedNow = next;
-    try { localStorage.setItem(FOLDED, next ? "folded" : "open"); } catch { /* not remembered */ }
-    foldListeners.forEach((listener) => listener());
-  };
-  return [folded, set] as const;
-}
 
 function Frame({ switcher, runners, assistant, children }: Slots) {
   const { lang, t } = useI18n();
@@ -128,48 +93,15 @@ function Frame({ switcher, runners, assistant, children }: Slots) {
   const runnerPages = inRunner ? pages.map((p) => ({ href: link(id, p.page), icon: p.icon, label: p.label, current: page === p.page })) : [];
   return (
     <AssistantContext value={state}>
-    <PanelContext value={panel}>
-    <Column fillWidth height="100dvh">
-      <VisuallyHidden as="a" href="#main" focusable>{t.coaching.skip}</VisuallyHidden>
-      <Row as="header" hide s={{ hide: false }} fillWidth paddingX="16" height="56" minHeight="56" vertical="center" horizontal="between" gap="16">
-        <SiteLogo href={localePath(lang, "/")} />
-        <Row gap="8" vertical="center">
-          <ToggleButton size="m" prefixIcon="sparkle" label={t.coaching.assistant.title} selected={shown} aria-expanded={shown} onClick={toggleAssistant} />
-          <AccountMenu />
-        </Row>
-      </Row>
-      <Row fillWidth flex={1} minHeight={0} padding="8" gap="8" s={{ paddingTop: "0" }}>
-        <CoachSidebar places={places} assistant={{ shown, toggle: toggleAssistant }} folded={folded}
-          onFold={(next) => { if (!next && squeezed) close(); setCollapsed(next); }}>
-          {inRunner ? <>{switcher}<PageLinks title={m.runnerPages} pages={runnerPages} /></>
-            : pathname === library ? <Column ref={setPanel} fillWidth gap="16" /> : runners}
-        </CoachSidebar>
-        <Column as="main" id="main" hide={full} l={{ hide: false }} flex={1} minWidth={0} overflowY="auto" horizontal="center" background="surface" radius="l">
-          <Column maxWidth="xl" gap="24" padding="24" fitHeight s={{ padding: "16" }}>
-            {inRunner && (
-              <Column hide={!folded} m={{ hide: false }} maxWidth="xs" gap="8" s={{ maxWidth: "s" }}>
-                {switcher}
-                <RunnerTabs />
-              </Column>
-            )}
-            {children}
-          </Column>
-        </Column>
-        {assistant}
-      </Row>
-      <TabBar aria-label={m.pages}>
-        {places.map((p) => <TabBarItem key={p.href} href={p.href} icon={p.icon} label={p.label} selected={p.current} />)}
-      </TabBar>
-    </Column>
-    </PanelContext>
+      <SideFrame label={m.label} home={home} places={places} folded={folded} contentWidth="xl" hideMain={full} onPanel={setPanel} panelNode={panel}
+        onFold={(next) => { if (!next && squeezed) close(); setCollapsed(next); }}
+        invite={m.invite} assistant={{ shown, toggle: toggleAssistant, label: t.coaching.assistant.title }} aside={assistant}
+        panel={inRunner ? <>{switcher}<PageLinks title={m.runnerPages} pages={runnerPages} /></>
+          : pathname === library ? null : runners}
+        strip={inRunner ? <Column maxWidth="xs" gap="8" s={{ maxWidth: "s" }}>{switcher}<RunnerTabs /></Column> : null}>
+        {children}
+      </SideFrame>
     </AssistantContext>
-  );
-}
-
-/** A link in a coaching top bar. The page you are on is filled. */
-export function TopLink({ href, label, icon, current }: { href: string; label: string; icon?: "home" | "book"; current: boolean }) {
-  return (
-    <ToggleButton href={href} size="m" prefixIcon={icon} label={label} selected={current} aria-current={current ? "page" : undefined} />
   );
 }
 

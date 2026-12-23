@@ -8,7 +8,7 @@ import { matches } from "../../lib/coaching/describe";
 import { desk, startDesk, type Action, type View } from "../../lib/coaching/desk";
 import type { SavedWorkout } from "../../lib/coaching/library";
 import { deleteWorkout, restoreWorkout, saveWorkout } from "./api";
-import { useSidePanel } from "./CoachShell";
+import { useSidePanel } from "./SideFrame";
 import { ChangeWorkout } from "./ChangeWorkout";
 import { Live } from "./Live";
 import { Note } from "./Note";

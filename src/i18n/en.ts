@@ -1466,6 +1466,7 @@ export const en = {
       coachSide: "Coaching",
       home: "Home",
       raceAhead: "Have a race",
+      racesHome: "Races home page",
       collapse: "Fold the menu",
       expand: "Open the menu",
       runnerPages: "Runner's pages",

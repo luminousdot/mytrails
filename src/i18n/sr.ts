@@ -1463,6 +1463,7 @@ export const sr: Dictionary = {
       coachSide: "Treniranje",
       home: "Početna",
       raceAhead: "Imaju trku",
+      racesHome: "Početna za trke",
       collapse: "Skupi meni",
       expand: "Raširi meni",
       runnerPages: "Strane trkača",
