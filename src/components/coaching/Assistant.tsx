@@ -33,9 +33,9 @@ export function Assistant({ athletes }: { athletes: MenuAthlete[] }) {
   const assistant = useAssistant();
   const { runnerId, expanded, close } = assistant;
   // This part arrives after the frame, so the coach may have opened or closed it already.
-  // Its first render still has to match the server's: open beside a runner, otherwise closed.
+  // Its first render still has to match the server's, which is closed.
   const ready = useSyncExternalStore(noChange, () => true, () => false);
-  const docked = ready ? assistant.docked : runnerId !== null;
+  const docked = ready && assistant.docked;
   const drawer = ready && assistant.drawer;
   const { maxWidth } = useLayout();
   const [chats, setChats] = useState<Record<string, Turn[]>>({});

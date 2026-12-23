@@ -60,6 +60,14 @@ export function CoachShell({ children, ...slots }: Slots) {
   );
 }
 
+// Menu, workout library, month and assistant side by side, with days about 100px wide.
+const ROOMY = "(min-width: 1800px)";
+const onRoomyChange = (listener: () => void) => {
+  const query = matchMedia(ROOMY);
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
+};
+
 const FOLDED = "mytrails.coach-menu.v1";
 const foldListeners = new Set<() => void>();
 const onFoldChange = (listener: () => void) => {
@@ -96,12 +104,16 @@ function Frame({ switcher, runners, assistant, children }: Slots) {
   const { id, page, link, pages } = useRunner();
   const { collapsed, setCollapsed } = useSidebar();
   const { maxWidth } = useLayout();
-  // Until the coach decides, the assistant is open beside a runner when there is room for both.
+  // Until the coach decides, the assistant is open beside a runner when the calendar keeps readable days.
+  const roomy = useSyncExternalStore(onRoomyChange, () => matchMedia(ROOMY).matches, () => false);
   const [asked, setAsked] = useState<boolean | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const docked = asked ?? inRunner;
+  const docked = asked ?? (inRunner && roomy);
   const shown = maxWidth("l") ? asked === true : docked;
   const full = docked && expanded;
+  // Beside a calendar with less room, the menu folds to its rail while the assistant is open.
+  const squeezed = inRunner && docked && !roomy;
+  const folded = collapsed || squeezed;
   const close = () => { setAsked(false); setExpanded(false); };
   const [panel, setPanel] = useState<HTMLElement | null>(null);
   const toggleAssistant = () => (shown ? close() : setAsked(true));
@@ -127,14 +139,15 @@ function Frame({ switcher, runners, assistant, children }: Slots) {
         </Row>
       </Row>
       <Row fillWidth flex={1} minHeight={0} padding="8" gap="8" s={{ paddingTop: "0" }}>
-        <CoachSidebar places={places} assistant={{ shown, toggle: toggleAssistant }} folded={collapsed} onFold={setCollapsed}>
+        <CoachSidebar places={places} assistant={{ shown, toggle: toggleAssistant }} folded={folded}
+          onFold={(next) => { if (!next && squeezed) close(); setCollapsed(next); }}>
           {inRunner ? <>{switcher}<PageLinks title={m.runnerPages} pages={runnerPages} /></>
             : pathname === library ? <Column ref={setPanel} fillWidth gap="16" /> : runners}
         </CoachSidebar>
         <Column as="main" id="main" hide={full} l={{ hide: false }} flex={1} minWidth={0} overflowY="auto" horizontal="center" background="surface" radius="l">
           <Column maxWidth="xl" gap="24" padding="24" fitHeight s={{ padding: "16" }}>
             {inRunner && (
-              <Column hide={!collapsed} m={{ hide: false }} maxWidth="xs" gap="8" s={{ maxWidth: "s" }}>
+              <Column hide={!folded} m={{ hide: false }} maxWidth="xs" gap="8" s={{ maxWidth: "s" }}>
                 {switcher}
                 <RunnerTabs />
               </Column>

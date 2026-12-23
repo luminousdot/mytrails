@@ -186,6 +186,8 @@ export function Board({ athleteId, name, today, plan, races: startRaces, workout
   }
 
   const main = mainRace(races);
+  const racesLabel = races.length ? c.races.title : c.races.add;
+  const openRaces = () => setRacesOpen({ day: null });
   const mainLine = (() => {
     if (!main || main.day < s.today) return null;
     const days = daysBetween(s.today, main.day);
@@ -253,14 +255,17 @@ export function Board({ athleteId, name, today, plan, races: startRaces, workout
           <Heading as="h1" textVariant="heading-strong-l">{fill(w.athletePlan, { name })}</Heading>
           {mainLine && <Text textVariant="body-default-m" onBackground="neutral-medium">{mainLine}</Text>}
         </Column>
+        <Row gap="8" vertical="center">
+        <Row s={{ hide: true }}><Button size="m" variant="secondary" prefixIcon="trophy" onClick={openRaces}>{racesLabel}</Button></Row>
+        <Row hide s={{ hide: false }}><IconButton icon="trophy" variant="secondary" aria-label={racesLabel} tooltip={racesLabel} onClick={openRaces} /></Row>
         <Dropdown placement="bottom-end" closeAfterClick
           trigger={<IconButton icon="moreHorizontal" variant="secondary" aria-label={w.menu} tooltip={w.menu} />}
-          onSelect={(v) => (v === "races" ? setRacesOpen({ day: null }) : setEnding("ask"))}>
+          onSelect={() => setEnding("ask")}>
           <Column padding="4" gap="2" minWidth={12}>
-            <Option value="races" label={w.races} />
             <Option value="end" label={w.endCoaching} />
           </Column>
         </Dropdown>
+        </Row>
       </Row>
       <div aria-live="polite">
         {notice && (

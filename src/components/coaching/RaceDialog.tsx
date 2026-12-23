@@ -21,7 +21,7 @@ export function RaceDialog({ open, onClose, athleteId, runner, races, onChange, 
 }) {
   const { lang, c } = useWords();
   const r = c.races;
-  const fresh = (day = ""): Editing => ({ id: null, race: { raceId: null, name: "", day, km: 0, climb: null, note: "" }, main: races.length === 0 });
+  const fresh = (day = ""): Editing => ({ id: null, race: day ? { raceId: null, name: "", day, km: 0, climb: null, note: "" } : null, main: races.length === 0 });
   const [editing, setEditing] = useState<Editing | null>(startDay ? fresh(startDay) : null);
   const [asked, setAsked] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -69,7 +69,7 @@ export function RaceDialog({ open, onClose, athleteId, runner, races, onChange, 
         </div>
         {editing ? (
           <Column fillWidth gap="16">
-            <RacePicker key={editing.id ?? "new"} value={editing.race} onChange={(race) => setEditing({ ...editing, race })}
+            <RacePicker key={editing.id ?? "new"} none={r.pick} value={editing.race} onChange={(race) => setEditing({ ...editing, race })}
               error={asked && !(editing.race && cleanRace(editing.race)) ? c.racePicker.error : undefined} />
             <Checkbox id="race-main" checked={editing.main} onCheckedChange={(main) => setEditing({ ...editing, main })} label={r.makeMain} />
             <Row gap="8">

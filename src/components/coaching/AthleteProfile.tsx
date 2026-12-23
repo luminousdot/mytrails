@@ -1,6 +1,7 @@
 "use client";
 
 import { Avatar, Background, Button, Column, EmptyState, Grid, Heading, Icon, Row, StatTile, StatTiles, Text } from "@once-ui-system/core";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { fill, localePath, plural } from "../../i18n";
 import { daysUntil } from "../../lib/coaching/assistant";
@@ -9,6 +10,7 @@ import type { Profile } from "../../lib/coaching/person";
 import { dayText } from "./boardKit";
 import { initials } from "./CoachShell";
 import { Pill } from "./Pill";
+import { RaceDialog } from "./RaceDialog";
 import { useWords } from "./useWords";
 import { WorkoutBars } from "./WorkoutBars";
 
@@ -29,11 +31,14 @@ const FEED_STEP = 6;
 /**
  * A runner as their coach sees them, laid out like Once UI's social profile: cover and
  * photo, key numbers, who they are on the left and the training feed on the right.
- * Read-only; the runner keeps their answers up to date.
+ * The runner keeps their answers up to date; the coach can add and change races.
  */
-export function AthleteProfile({ id, profile, races, plan, today, since, demo, ai }: Props) {
+export function AthleteProfile({ id, profile, races: startRaces, plan, today, since, demo, ai }: Props) {
   const { lang, c, total, climb } = useWords();
   const p = c.athleteProfile;
+  const router = useRouter();
+  const [races, setRaces] = useState(startRaces);
+  const [racesOpen, setRacesOpen] = useState(false);
   const date = (day: string) => dayText(day, lang, { day: "numeric", month: "long", year: "numeric" });
   const main = mainRace(races);
   const ahead = main && main.day >= today ? main : null;
@@ -92,7 +97,7 @@ export function AthleteProfile({ id, profile, races, plan, today, since, demo, a
             <Text textVariant="body-default-s" onBackground="neutral-medium" wrap="pretty">{p.answersText}</Text>
           </Section>
 
-          <Section id="races" title={p.races}>
+          <Section id="races" title={c.races.title}>
             {races.length ? (
               <Column as="ul" fillWidth gap="16" margin="0" padding="0" style={{ listStyle: "none" }}>
                 {races.map((r) => (
@@ -114,11 +119,19 @@ export function AthleteProfile({ id, profile, races, plan, today, since, demo, a
                 ))}
               </Column>
             ) : <Text textVariant="body-default-m" onBackground="neutral-medium">{c.races.empty}</Text>}
+            <Row>
+              <Button size="s" variant="secondary" prefixIcon={races.length ? "edit" : "plus"} onClick={() => setRacesOpen(true)}>
+                {races.length ? p.changeRaces : c.races.add}
+              </Button>
+            </Row>
           </Section>
         </Column>
 
         <TrainingFeed plan={plan} today={today} time={(e) => [total(e.workout!.items), climb(e.workout!.items)].filter(Boolean).join(" · ")} />
       </Grid>
+      {/* The side menu names the main race, so it reads again. */}
+      <RaceDialog open={racesOpen} onClose={() => { setRacesOpen(false); router.refresh(); }}
+        athleteId={id} runner={profile.name} races={races} onChange={setRaces} />
     </Column>
   );
 }

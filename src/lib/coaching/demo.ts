@@ -9,12 +9,12 @@ import type { Db } from "./library";
 import type { Profile } from "./person";
 import type { Item, Range, Step, StepKind, Terrain, Workout } from "./workout";
 
-const step = (kind: StepKind, minutes: number, rpe: number | [number, number], terrain: Terrain = "any", extra: Partial<Step> = {}): Step => {
+export const step = (kind: StepKind, minutes: number, rpe: number | [number, number], terrain: Terrain = "any", extra: Partial<Step> = {}): Step => {
   const r: Range = typeof rpe === "number" ? { min: rpe, max: rpe } : { min: rpe[0], max: rpe[1] };
   return { type: "step", kind, length: { by: "time", seconds: Math.round(minutes * 60) }, rpe: r, terrain, ...extra };
 };
-const warmup = (minutes: number) => step("warmup", minutes, [2, 4]);
-const cooldown = (minutes: number) => step("cooldown", minutes, [2, 3]);
+export const warmup = (minutes: number) => step("warmup", minutes, [2, 4]);
+export const cooldown = (minutes: number) => step("cooldown", minutes, [2, 3]);
 const five = (minutes: number) => Math.max(5, Math.round(minutes / 5) * 5);
 
 /** Each takes the length of a usual week's session in minutes, already scaled for the week. */

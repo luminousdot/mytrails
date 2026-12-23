@@ -12,6 +12,12 @@
 .training-calendar [role="gridcell"] { background: none; }
 .training-calendar [role="gridcell"] button[aria-label] { align-items: flex-start; padding: var(--static-space-8); border-radius: var(--radius-m); }
 .training-calendar [role="gridcell"] button[aria-label] > span { width: 100%; }
+/* Narrow days, as with the assistant open: a time cut short would read as another time. */
+.training-month { container-type: inline-size; }
+@container (max-width: 640px) {
+  .training-calendar [role="gridcell"] button[aria-label] { padding: var(--static-space-4); }
+  .training-calendar [role="gridcell"] button[aria-label] [data-tabular] { font-size: var(--font-size-label-xs); letter-spacing: -0.02em; }
+}
 /* Rest is quiet: a word, not a block. */
 .training-calendar [role="gridcell"] button[aria-label]:has([data-rest]) { background: none; }
 /* A drop target while a workout is dragged over it. */
