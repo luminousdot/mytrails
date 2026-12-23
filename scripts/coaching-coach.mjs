@@ -1,16 +1,23 @@
-// Gives someone the coach's tools, takes them away, or gives a coach a demo runner.
+// Gives someone the coach's tools, takes them away, or gives a coach demo runners or example workouts.
 //
 //   node --env-file=.env.local scripts/coaching-coach.mjs add someone@example.com "Željko"
 //   node --env-file=.env.local scripts/coaching-coach.mjs end someone@example.com
 //   node --env-file=.env.local scripts/coaching-coach.mjs demo someone@example.com
+//   node --env-file=.env.local scripts/coaching-coach.mjs demos someone@example.com
+//   node --env-file=.env.local scripts/coaching-coach.mjs workouts someone@example.com
 //
+// "demo" adds one empty runner; "demos" adds five with a month of training behind them.
+// "workouts" puts example workouts in the coach's library.
 // The name is what runners see on the invite and in their plan.
 import { Client } from "pg";
+import { todayIn } from "../src/lib/coaching/days.ts";
+import { addDemoRunners } from "../src/lib/coaching/demo.ts";
+import { addExampleWorkouts } from "../src/lib/coaching/examples.ts";
 import { addDemo } from "../src/lib/coaching/people.ts";
 
 const [action, email, name] = process.argv.slice(2);
-const usage = 'Use: coaching-coach.mjs add <email> "<name>" | end <email> | demo <email>, with DATABASE_URL set.';
-if (!["add", "end", "demo"].includes(action) || !email || !process.env.DATABASE_URL || (action === "add" && !name?.trim())) {
+const usage = 'Use: coaching-coach.mjs add <email> "<name>" | end <email> | demo <email> | demos <email> | workouts <email>, with DATABASE_URL set.';
+if (!["add", "end", "demo", "demos", "workouts"].includes(action) || !email || !process.env.DATABASE_URL || (action === "add" && !name?.trim())) {
   console.error(usage);
   process.exit(1);
 }
@@ -41,6 +48,10 @@ try {
     if (!coach[0]) {
       console.error(`${email} isn't an active coach. Add them first.`);
       process.exitCode = 1;
+    } else if (action !== "demo") {
+      const { added, kept } = action === "demos"
+        ? await addDemoRunners(client, userId, todayIn(new Date())) : await addExampleWorkouts(client, userId);
+      console.log(`${email}: added ${added.join(", ") || "nothing new"}${kept.length ? `; already there: ${kept.join(", ")}` : ""}`);
     } else console.log(`${email}: demo runner ${await addDemo(client, userId)}`);
   }
 } catch (e) {

@@ -1,44 +1,46 @@
 "use client";
 
-import { Button, Column, Row, VisuallyHidden, selectNavHref } from "@once-ui-system/core";
+import { SidebarProvider } from "@once-ui-system/core";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { localePath } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
-import { AccountMenu } from "../AccountMenu";
-import { SiteLogo } from "../SiteLogo";
+import { authClient } from "../../lib/auth/client";
+import { useCoachingRoles } from "../../lib/coaching/useRoles";
+import { PageLinks, PageStrip, SideFrame, useFolded } from "./SideFrame";
 
-/** The runner's frame: a small top menu with Plan and Settings, and the coach's side for someone who is both. */
-export function AthleteShell({ isCoach, children }: { isCoach: boolean; children: ReactNode }) {
+/** The runner's frame, the same as the coach's: Plan and Settings, and beside them the pages of each. */
+export function AthleteShell({ children }: { children: ReactNode }) {
   const { lang, t } = useI18n();
   const n = t.coaching.runnerNav;
+  const s = t.coaching.runner.settings;
   const pathname = usePathname() ?? "";
-  const links = [
-    { href: localePath(lang, "/coach/training"), label: n.plan },
-    { href: localePath(lang, "/coach/settings"), label: n.settings },
+  const { data: session } = authClient.useSession();
+  const roles = useCoachingRoles(session?.user.id);
+  // A coach nobody coaches can look at this side, but has no profile to set up.
+  const noProfile = roles.coach && !roles.athlete;
+  const [folded, setFolded] = useFolded();
+  const [panel, setPanel] = useState<HTMLElement | null>(null);
+  const plan = localePath(lang, "/coach/training");
+  const settings = localePath(lang, "/coach/settings");
+  const privacy = localePath(lang, "/coach/settings/privacy");
+  const places = [
+    { href: plan, icon: "calendar" as const, label: n.plan, current: pathname === plan },
+    ...(noProfile ? [] : [{ href: settings, icon: "settings" as const, label: n.settings, current: pathname.startsWith(settings) }]),
   ];
-  const current = selectNavHref(pathname, links.map((l) => l.href));
+  const second = pathname.startsWith(settings) ? {
+    title: s.label,
+    pages: [
+      { href: settings, icon: "person" as const, label: s.account, current: pathname === settings },
+      { href: privacy, icon: "lock" as const, label: s.privacy, current: pathname === privacy },
+    ],
+  } : null;
   return (
-    <>
-      <Row as="header" fillWidth background="page" paddingX="24" height="56" minHeight="56" vertical="center" horizontal="between"
-        gap="16" position="sticky" top="0" zIndex={2} s={{ paddingX: "16" }}>
-        <VisuallyHidden as="a" href="#main" focusable>{t.coaching.skip}</VisuallyHidden>
-        <Row gap="16" vertical="center">
-          <SiteLogo href={localePath(lang, "/")} />
-          <Row as="nav" aria-label={n.label} gap="4">
-            {links.map((l) => (
-              <Button key={l.href} href={l.href} size="s" variant="tertiary" aria-current={l.href === current ? "page" : undefined}>{l.label}</Button>
-            ))}
-          </Row>
-        </Row>
-        <Row gap="8" vertical="center">
-          {isCoach && <Button href={localePath(lang, "/coach/library")} size="s" variant="secondary">{t.coaching.menu.coachSide}</Button>}
-          <AccountMenu />
-        </Row>
-      </Row>
-      <Column as="main" id="main" fillWidth horizontal="center" paddingX="24" paddingTop="24" paddingBottom="80" s={{ paddingX: "16" }}>
-        <Column maxWidth="m" gap="24">{children}</Column>
-      </Column>
-    </>
+    <SidebarProvider collapsed={folded} onCollapsedChange={setFolded}>
+      <SideFrame label={n.label} home={plan} places={places} bare={!second} folded={folded} onFold={setFolded} panelNode={panel} onPanel={setPanel}
+        contentWidth="m" panel={second && <PageLinks {...second} />} strip={second && <PageStrip {...second} />}>
+        {children}
+      </SideFrame>
+    </SidebarProvider>
   );
 }

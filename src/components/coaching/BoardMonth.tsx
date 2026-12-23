@@ -97,7 +97,7 @@ export function BoardMonth({ b }: { b: BoardApi }) {
     }),
   ];
   return (
-    <Column gap="16" minWidth="0" style={{ flex: "1 1 0", width: "100%" }}
+    <Column className="training-month" gap="16" minWidth="0" style={{ flex: "1 1 0", width: "100%" }}
       onDragOver={(e: DragEvent) => {
         const day = dayAt(e);
         const cell = (e.target as Element).closest("[role=gridcell]");

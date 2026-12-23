@@ -31,8 +31,14 @@ export function phaseFor(races: Race[], today: string, monday: string): Phase | 
 
 /** "18 Dec", "Friday, 18 December", … for a "YYYY-MM-DD" day, never shifted by time zones. */
 export function dayText(day: string, lang: string, o: Intl.DateTimeFormatOptions): string {
-  const f = (x: Intl.DateTimeFormatOptions) =>
+  const one = (x: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(lang === "sr" ? "sr-Latn-RS" : "en-GB", { timeZone: "UTC", ...x }).format(new Date(`${day}T00:00:00Z`));
+  // Some Node versions shorten a Serbian month next to a year ("16. nov 2026." for "16. novembar 2026.").
+  // On its own the month is always written out.
+  const f = (x: Intl.DateTimeFormatOptions) =>
+    lang === "sr" && x.month === "long" && x.day && x.year
+      ? `${Number(day.slice(8))}. ${one({ month: "long" })} ${day.slice(0, 4)}.`
+      : one(x);
   // Weekday and date apart: browsers and Node join them differently ("petak, 18." / "petak 18."),
   // which would make the server's page and the browser's disagree.
   const { weekday, ...date } = o;

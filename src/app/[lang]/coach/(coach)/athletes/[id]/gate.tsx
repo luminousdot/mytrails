@@ -2,7 +2,6 @@ import { Column, Heading, Text } from "@once-ui-system/core";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
-import { NotCoach } from "@/components/coaching/NotCoach";
 import { localePath } from "@/i18n";
 import { pageLang } from "@/i18n/server";
 import { getAccess, isPersonId } from "@/lib/coaching/access";
@@ -26,7 +25,7 @@ export async function openAthlete(params: Params, page = ""):
   if (access.kind === "off") notFound();
   if (access.kind === "signed-out")
     redirect(`${localePath(lang, "/login")}?next=${encodeURIComponent(localePath(lang, `/coach/athletes/${encodeURIComponent(id)}${page}`))}`);
-  if (!access.coach) return { show: <NotCoach /> };
+  if (!access.coach) redirect(localePath(lang, "/coach"));
   const athlete = isPersonId(id) ? await getAthlete(access.db, access.userId, id) : null;
   if (!athlete)
     return {

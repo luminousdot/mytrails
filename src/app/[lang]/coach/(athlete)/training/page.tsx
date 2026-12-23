@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { AthleteShell } from "../../../../components/coaching/AthleteShell";
-import { Training } from "../../../../components/coaching/Training";
-import { localePath } from "../../../../i18n";
-import { pageLang } from "../../../../i18n/server";
-import { coachingEnabled, getAccess } from "../../../../lib/coaching/access";
-import { addDays, isDay, mondayOf, todayIn } from "../../../../lib/coaching/days";
-import { getMe } from "../../../../lib/coaching/people";
-import { listTraining, waitingDays } from "../../../../lib/coaching/plan";
-import { withListedDates } from "../../../../lib/coaching/listed";
+import { NoPlan } from "@/components/coaching/NoPlan";
+import { Training } from "@/components/coaching/Training";
+import { localePath } from "@/i18n";
+import { pageLang } from "@/i18n/server";
+import { coachingEnabled, getAccess } from "@/lib/coaching/access";
+import { addDays, isDay, mondayOf, todayIn } from "@/lib/coaching/days";
+import { getMe } from "@/lib/coaching/people";
+import { listTraining, waitingDays } from "@/lib/coaching/plan";
+import { withListedDates } from "@/lib/coaching/listed";
 
 type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ week?: string }> };
 
@@ -32,6 +32,7 @@ async function Plan({ params, searchParams }: Props) {
   if (access.kind === "off") notFound();
   if (access.kind === "signed-out") redirect(`${localePath(lang, "/login")}?next=${encodeURIComponent(localePath(lang, "/coach/training"))}`);
   const me = access.athlete ? await getMe(access.db, access.userId) : null;
+  if (!me && access.coach) return <NoPlan />;
   if (!me) redirect(localePath(lang, "/coach"));
 
   const today = todayIn(new Date());
@@ -46,9 +47,7 @@ async function Plan({ params, searchParams }: Props) {
   const races = await withListedDates(me.races);
 
   return (
-    <AthleteShell isCoach={access.coach}>
-      <Training today={today} monday={monday} items={items} waiting={me.coach ? waiting : []} races={races}
-        coach={me.coach?.name ?? null} ended={!me.coach} />
-    </AthleteShell>
+    <Training today={today} monday={monday} items={items} waiting={me.coach ? waiting : []} races={races}
+      coach={me.coach?.name ?? null} ended={!me.coach} />
   );
 }

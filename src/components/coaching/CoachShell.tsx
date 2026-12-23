@@ -1,120 +1,176 @@
 "use client";
 
 import {
-  Column, IconButton, Line, Nav, NavGroup, NavItem, Row, Sidebar, SidebarContent, SidebarHeader, SidebarProvider, SidebarTrigger,
-  Text, VisuallyHidden, selectNavHref, useSidebar,
+  Avatar, Column, Icon, Row, SidebarProvider, Text, WorkspaceSwitcher, useLayout, useSidebar,
 } from "@once-ui-system/core";
-import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
 import { localePath } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
-import { AccountMenu } from "../AccountMenu";
-import { SiteLogo } from "../SiteLogo";
+import { fold } from "../../lib/race-utils";
+import { dayText } from "./boardKit";
+import { PageLinks, PageStrip, SideFrame, useFolded } from "./SideFrame";
 import { InviteDialog } from "./InviteDialog";
 
+/** `race` is the main race, while it is still ahead. */
+export type MenuAthlete = { id: string; name: string; demo: boolean; days: number[]; injuries: string; race: { name: string; day: string; km: number; climb: number | null } | null };
+
+type AssistantState = {
+  runnerId: string | null;
+  /** Shown beside the page on a wide screen. */
+  docked: boolean;
+  /** Asked for by the coach, so also shown where it covers the page. */
+  drawer: boolean;
+  expanded: boolean;
+  setExpanded: (expanded: boolean) => void;
+  close: () => void;
+  /** Following a link out of the assistant: show the page it leads to. */
+  leave: () => void;
+};
+const AssistantContext = createContext<AssistantState | null>(null);
+export function useAssistant() {
+  const state = useContext(AssistantContext);
+  if (!state) throw new Error("useAssistant needs CoachShell");
+  return state;
+}
+
 /**
- * The coach's frame: Once UI's Sidebar as in the Dashboard block, with the library
- * and the runners. It folds, remembers its width, and is a drawer on a phone.
- * `athletes` arrives later than the menu, inside Suspense, so the menu shows at once.
+ * The coach's frame: the side menu on the left, the page, and the assistant on the right.
+ * On a phone Home and Library sit at the bottom, under a small top bar. Wherever the
+ * sidebar's names don't show, the runner's menu is a strip above the page.
+ * `switcher`, `runners` and `assistant` arrive later than the frame, inside Suspense, so the frame shows at once.
  */
-export function CoachShell({ athletes, children }: { athletes: ReactNode; children: ReactNode }) {
+type Slots = { switcher: ReactNode; runners: ReactNode; assistant: ReactNode; children: ReactNode };
+export function CoachShell({ children, ...slots }: Slots) {
+  const [folded, setFolded] = useFolded();
   return (
-    <SidebarProvider persist="coach" defaultWidth={232}>
-      <Frame athletes={athletes}>{children}</Frame>
+    // For the menu's fold and its shortcut (⌘B); its width is fixed.
+    <SidebarProvider collapsed={folded} onCollapsedChange={setFolded}>
+      <Frame {...slots}>{children}</Frame>
     </SidebarProvider>
   );
 }
 
-function Frame({ athletes, children }: { athletes: ReactNode; children: ReactNode }) {
+// Menu, workout library, month and assistant side by side, with days about 100px wide.
+const ROOMY = "(min-width: 1800px)";
+const onRoomyChange = (listener: () => void) => {
+  const query = matchMedia(ROOMY);
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
+};
+
+function Frame({ switcher, runners, assistant, children }: Slots) {
   const { lang, t } = useI18n();
   const m = t.coaching.menu;
   const pathname = usePathname() ?? "";
-  const { mobile, setMobileOpen } = useSidebar();
+  const home = localePath(lang, "/coach/athletes");
   const library = localePath(lang, "/coach/library");
+  const inRunner = pathname.startsWith(`${home}/`);
+  const { id, page, link, pages } = useRunner();
+  const { collapsed, setCollapsed } = useSidebar();
+  const { maxWidth } = useLayout();
+  // Until the coach decides, the assistant is open beside a runner when the calendar keeps readable days.
+  const roomy = useSyncExternalStore(onRoomyChange, () => matchMedia(ROOMY).matches, () => false);
+  const [asked, setAsked] = useState<boolean | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const docked = asked ?? (inRunner && roomy);
+  const shown = maxWidth("l") ? asked === true : docked;
+  const full = docked && expanded;
+  // Beside a calendar with less room, the menu folds to its rail while the assistant is open.
+  const squeezed = inRunner && page === "" && docked && !roomy;
+  const folded = collapsed || squeezed;
+  const close = () => { setAsked(false); setExpanded(false); };
+  const [panel, setPanel] = useState<HTMLElement | null>(null);
+  const toggleAssistant = () => (shown ? close() : setAsked(true));
+  const state: AssistantState = {
+    runnerId: inRunner ? id : null, docked, drawer: asked === true, expanded, setExpanded, close,
+    leave: () => { setExpanded(false); if (maxWidth("l")) setAsked(false); },
+  };
+  const places = [
+    { href: home, icon: "home", label: m.home, current: pathname === home || inRunner },
+    { href: library, icon: "book", label: m.library, current: pathname === library },
+  ] as const;
+  const runnerPages = inRunner ? pages.map((p) => ({ href: link(id, p.page), icon: p.icon, label: p.label, current: page === p.page })) : [];
   return (
-    <Column fillWidth height="100dvh">
-      <Row as="header" fillWidth paddingX="16" height="56" minHeight="56" vertical="center" horizontal="between" gap="16">
-        <VisuallyHidden as="a" href="#main" focusable>{t.coaching.skip}</VisuallyHidden>
-        <Row gap="8" vertical="center">
-          <SidebarTrigger icon="sidebar" aria-label={m.open} />
-          <SiteLogo href={localePath(lang, "/")} />
-        </Row>
-        <AccountMenu />
-      </Row>
-      <Row fillWidth flex={1} minHeight={0} paddingX="8" paddingBottom="8" gap="8">
-        <Sidebar aria-label={m.label} labels={{ resize: m.resize, menu: m.open }}>
-          {mobile && (
-            <SidebarHeader>
-              <Row height="40" vertical="center" paddingLeft="12"><Text textVariant="heading-strong-s">{m.open}</Text></Row>
-            </SidebarHeader>
-          )}
-          <SidebarContent>
-            <Nav density="compact" tone="brand" aria-label={m.pages}>
-              <NavItem icon="book" label={m.library} href={library} selected={selectNavHref(pathname, [library]) === library}
-                onClick={() => setMobileOpen(false)} />
-            </Nav>
-            <Line marginY="8" background="neutral-alpha-weak" />
-            {athletes}
-          </SidebarContent>
-        </Sidebar>
-        <Column as="main" id="main" flex={1} minWidth={0} overflowY="auto" horizontal="center" background="surface" radius="l">
-          <Column maxWidth="xl" gap="24" padding="24" fitHeight s={{ padding: "16" }}>{children}</Column>
-        </Column>
-      </Row>
-    </Column>
+    <AssistantContext value={state}>
+      <SideFrame label={m.label} home={home} places={places} folded={folded} contentWidth="xl" hideMain={full} onPanel={setPanel} panelNode={panel}
+        onFold={(next) => { if (!next && squeezed) close(); setCollapsed(next); }}
+        invite={m.invite} assistant={{ shown, toggle: toggleAssistant, label: t.coaching.assistant.title }} aside={assistant}
+        panel={inRunner ? <>{switcher}<PageLinks title={m.runnerPages} pages={runnerPages} /></>
+          : pathname === library ? null : runners}
+        strip={inRunner ? <Column fillWidth gap="8"><Column maxWidth="xs" s={{ maxWidth: "s" }}>{switcher}</Column><PageStrip title={m.runnerPages} pages={runnerPages} /></Column> : null}>
+        {children}
+      </SideFrame>
+    </AssistantContext>
   );
 }
 
-export type MenuAthlete = { id: string; name: string; demo: boolean };
-
-/** The runners in the menu, and a way to one's own plan for a coach who is also someone's runner. */
-export function AthleteNav({ athletes, isAthlete }: { athletes: MenuAthlete[]; isAthlete: boolean }) {
+/** The open runner's id and page, from the address. */
+function useRunner() {
   const { lang, t } = useI18n();
   const m = t.coaching.menu;
-  const pathname = usePathname() ?? "";
-  const { mobile, collapsed, setMobileOpen } = useSidebar();
-  const wide = mobile || !collapsed;
-  const base = (id: string) => localePath(lang, `/coach/athletes/${encodeURIComponent(id)}`);
-  // Each runner opens to their pages; the current runner's group stays open.
-  const pages = athletes.flatMap((a) => [base(a.id), `${base(a.id)}/profile`]);
-  const current = selectNavHref(pathname, pages);
-  const [opened, setOpened] = useState<Set<string>>(new Set());
-  const close = () => setMobileOpen(false);
+  const home = localePath(lang, "/coach/athletes");
+  const [segment = "", page = ""] = (usePathname() ?? "").slice(home.length + 1).split("/");
+  const link = (id: string, to: string) => `${home}/${encodeURIComponent(id)}${to ? `/${to}` : ""}`;
+  const id = decode(segment);
+  const pages = [
+    { page: "profile", icon: "person", label: m.profile },
+    { page: "", icon: "calendar", label: m.calendar },
+    { page: "feed", icon: "shoe", label: m.feed },
+    { page: "goals", icon: "trophy", label: m.goals },
+    { page: "messages", icon: "chat", label: m.messages },
+  ] as const;
+  return { id, page, link, pages };
+}
+
+const decode = (s: string) => {
+  try { return decodeURIComponent(s); } catch { return s; }
+};
+
+/** Who is open, and a searchable list to switch. Switching keeps the page: calendar to calendar. */
+export function RunnerSwitcher({ athletes }: { athletes: MenuAthlete[] }) {
+  const { lang, t } = useI18n();
+  const m = t.coaching.menu;
+  const router = useRouter();
+  const { id, page, link } = useRunner();
   const [inviting, setInviting] = useState(false);
+  const current = athletes.find((a) => a.id === id);
   return (
     <>
-      {wide && (
-        <Row fillWidth horizontal="between" vertical="center" paddingLeft="12" minHeight="32">
-          <Text textVariant="label-default-s" onBackground="neutral-medium">{m.athletes}</Text>
-          <IconButton size="s" variant="ghost" icon="plus" tooltip={m.invite} aria-label={m.invite}
-            onClick={() => { close(); setInviting(true); }} />
-        </Row>
-      )}
+      <WorkspaceSwitcher
+        items={athletes.map((a) => ({
+          value: a.id,
+          label: a.name,
+          description: raceLine(a, lang),
+          prefix: <Avatar size="s" value={initials(a.name)} aria-hidden />,
+          keywords: [fold(a.name)],
+        }))}
+        value={current?.id}
+        onValueChange={(next) => router.push(link(next, page))}
+        searchAbove={0}
+        pinCurrent={false}
+        onCreate={() => setInviting(true)}
+        labels={{ title: m.athletes, search: m.search, noMatch: m.noMatch, empty: m.none, pick: m.pick, create: m.invite }}
+        trigger={
+          <Row as="button" fillWidth gap="12" vertical="center" padding="8" radius="m" background="neutral-alpha-weak" cursor="interactive">
+            <Avatar size="m" value={current ? initials(current.name) : undefined} aria-hidden />
+            <Column flex={1} minWidth="0" gap="2" horizontal="start">
+              <Text textVariant="label-strong-s" align="left" truncate>{current?.name ?? m.pick}</Text>
+              {current && raceLine(current, lang) && (
+                <Text textVariant="body-default-xs" onBackground="neutral-medium" align="left" truncate>{raceLine(current, lang)}</Text>
+              )}
+            </Column>
+            <Icon name="chevronDown" size="xs" onBackground="neutral-medium" />
+          </Row>
+        }
+      />
       <InviteDialog open={inviting} onClose={() => setInviting(false)} />
-      <Nav density="compact" tone="brand" aria-label={m.athletes}>
-        {athletes.map((a) => {
-          const here = current?.startsWith(base(a.id)) ?? false;
-          return (
-            <NavGroup key={a.id} icon="person" label={a.name} badge={a.demo ? m.demo : undefined}
-              open={here || opened.has(a.id)}
-              onOpenChange={(on) => setOpened((s) => { const n = new Set(s); if (on) n.add(a.id); else n.delete(a.id); return n; })}>
-              <NavItem href={`${base(a.id)}/profile`} label={m.profile} selected={current === `${base(a.id)}/profile`} onClick={close} />
-              <NavItem href={base(a.id)} label={m.calendar} selected={current === base(a.id)} onClick={close} />
-            </NavGroup>
-          );
-        })}
-      </Nav>
-      {!athletes.length && wide && (
-        <Text textVariant="body-default-s" onBackground="neutral-medium" style={{ paddingInline: 12 }}>{m.none}</Text>
-      )}
-      {isAthlete && (
-        <>
-          <Line marginY="8" background="neutral-alpha-weak" />
-          <Nav density="compact" aria-label={m.myPlan}>
-            <NavItem icon="person" label={m.myPlan} href={localePath(lang, "/coach/training")} onClick={close} />
-          </Nav>
-        </>
-      )}
     </>
   );
 }
+
+/** "Demo Trail · 14 Apr" */
+export const raceLine = (a: MenuAthlete, lang: string) =>
+  a.race ? `${a.race.name} · ${dayText(a.race.day, lang, { day: "numeric", month: "short" })}` : undefined;
+
+export const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");

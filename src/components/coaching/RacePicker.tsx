@@ -17,7 +17,10 @@ const blank: RaceInput = { raceId: null, name: "", day: "", km: 0, climb: null, 
  * A race: picked from mytrail.run (with a distance when it has several), typed by
  * hand, or "not sure yet" (null). Check the result with cleanRace before sending.
  */
-export function RacePicker({ value, onChange, error }: { value: RaceInput | null; onChange: (r: RaceInput | null) => void; error?: string }) {
+export function RacePicker({ value, onChange, error, none }: {
+  value: RaceInput | null; onChange: (r: RaceInput | null) => void; error?: string;
+  /** What the empty choice says, when "not sure yet" isn't an answer. */ none?: string;
+}) {
   const { lang, t } = useI18n();
   const r = t.coaching.racePicker;
   const { races } = useRaceIndex();
@@ -45,7 +48,7 @@ export function RacePicker({ value, onChange, error }: { value: RaceInput | null
       <Select id="race-pick" label={r.label} searchable value={mode} onValueChange={(v) => pick(v as string)}
         error={!!error && mode !== "hand"} errorMessage={mode !== "hand" ? error : undefined}
         options={[
-          { value: "none", label: r.none },
+          { value: "none", label: none ?? r.none },
           ...upcoming.map((x) => ({ value: x.id, label: x.name, description: `${date(x.date_start)}, ${x.city}` })),
           { value: "hand", label: r.hand },
         ]} />

@@ -1,10 +1,11 @@
 "use client";
 
-import { Button, Dropdown, IconButton, Avatar, Column, User, VisuallyHidden, Icon, Line, Option, Row, SegmentedControl, Text, ThemeSwitcher, useStyle } from "@once-ui-system/core";
+import { Button, Dropdown, type DropdownProps, IconButton, Avatar, Column, User, VisuallyHidden, Icon, Line, Option, Row, SegmentedControl, Text, ThemeSwitcher, useStyle } from "@once-ui-system/core";
 import { usePathname, useRouter } from "next/navigation";
 import { localePath, locales, switchLocale, type Locale } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { authClient } from "../lib/auth/client";
+import { useCoachingRoles } from "../lib/coaching/useRoles";
 import { palettes, type Palette } from "../resources/once-ui.config";
 
 export type Viewer = "runner" | "organizer";
@@ -13,19 +14,24 @@ export type Viewer = "runner" | "organizer";
  * The one control on the right of every header. The menu holds the account
  * (sign in, or who you are, My page and Sign out), the superadmin's tools
  * (review, Theme lab, and the race page's runner/organiser view when `viewer`
- * is given), and the site settings: language and light/dark.
+ * is given), and the site settings: language and light/dark. With `named` it is a
+ * row with the name and address, for the foot of a side menu.
  */
-export function AccountMenu({ viewer }: { viewer?: Viewer }) {
+export function AccountMenu({ viewer, named, placement = "bottom-end" }: { viewer?: Viewer; named?: boolean; placement?: DropdownProps["placement"] }) {
   const { t, lang } = useI18n();
   const h = t.raceHeader;
   const pathname = usePathname();
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
+  const coaching = useCoachingRoles(session?.user.id);
   const { brand, setStyle } = useStyle();
   const palette: Palette = brand === "custom" ? "sand" : "aqua";
 
   if (isPending) return <Avatar size="m" loading aria-hidden />;
 
+  // Which side of coaching this page is on, if any.
+  const at = (path: string) => pathname.startsWith(localePath(lang, path));
+  const side = at("/coach/athletes") || at("/coach/library") ? "coach" : at("/coach/training") || at("/coach/settings") ? "runner" : null;
   const superadmin = session?.user.role === "superadmin";
   // Strava runners have a placeholder address (Strava shares none), so show their name instead.
   const who = session ? (session.user.email.endsWith(".invalid") ? session.user.name : session.user.email) : "";
@@ -36,6 +42,8 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
       await authClient.signOut();
       router.refresh();
     } else if (value === "me") router.push(localePath(lang, "/me"));
+    else if (value === "coach") router.push(localePath(lang, "/coach/athletes"));
+    else if (value === "training") router.push(localePath(lang, "/coach/training"));
     else if (value === "organizers") router.push(localePath(lang, "/organizers"));
     else if (value === "review") router.push(localePath(lang, "/review"));
     else if (value === "theme") router.push(localePath(lang, "/theme"));
@@ -106,8 +114,9 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
 
   return (
     <User
-      placement="bottom-end"
+      placement={placement}
       minWidth={264}
+      {...(named && { name: session.user.name || who, subline: session.user.name && who !== session.user.name ? who : undefined })}
       onSelect={onSelect}
       // Once UI's Avatar throws if it gets both a photo and initials, so pass only one.
       avatarProps={
@@ -129,12 +138,28 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
               </Column>
               <Line marginY="4" />
               <Option value="me" label={t.me.menu} prefix={<Icon name="person" size="s" />} />
+              {!coaching.coach && coaching.athlete && (
+                <Option value="training" label={t.coaching.menu.myPlan} prefix={<Icon name="calendar" size="s" />} />
+              )}
             </>
           ) : (
             <Option value="sign-in" label={t.auth.signIn} prefix={<Icon name="person" size="s" />} />
           )}
           {/* On phones the top bar has no room for it, so organisers find their page here. */}
           <Option value="organizers" label={t.nav.organizers} prefix={<Icon name="people" size="s" />} />
+
+          {/* A coach can look at both sides of coaching, also before anyone coaches them. */}
+          {coaching.coach && (
+            <>
+              <Line marginY="4" />
+              <Column paddingX="12" paddingTop="4" paddingBottom="4" gap="2">
+                <Text textVariant="label-strong-s">{t.coaching.menu.coachSide}</Text>
+                <Text textVariant="body-default-xs" onBackground="neutral-weak">{t.coaching.menu.view}</Text>
+              </Column>
+              <Option value="coach" label={t.coaching.menu.asCoach} prefix={<Icon name="book" size="s" />} selected={side === "coach"} />
+              <Option value="training" label={t.coaching.menu.asRunner} prefix={<Icon name="calendar" size="s" />} selected={side === "runner"} />
+            </>
+          )}
 
           {superadmin && (
             <>

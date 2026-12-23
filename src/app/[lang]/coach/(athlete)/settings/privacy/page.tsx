@@ -1,8 +1,8 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { PrivacySettings } from "../../../../../components/coaching/PrivacySettings";
-import { getAccess } from "../../../../../lib/coaching/access";
-import { getMe } from "../../../../../lib/coaching/people";
+import { PrivacySettings } from "@/components/coaching/PrivacySettings";
+import { getAccess } from "@/lib/coaching/access";
+import { getMe } from "@/lib/coaching/people";
 
 /** Settings: Privacy. The layout has already checked that this is a runner. */
 export default function PrivacyPage() {
