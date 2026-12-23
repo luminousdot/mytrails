@@ -178,7 +178,7 @@ export function Board({ athleteId, name, today, plan, races: startRaces, workout
     setEnding("busy");
     const r = await endCoaching(athleteId);
     if (r.status === 200 || r.status === 404) {
-      router.push(localePath(lang, "/coach/library"));
+      router.push(localePath(lang, "/coach/athletes"));
       router.refresh();
       return;
     }
@@ -299,7 +299,7 @@ export function Board({ athleteId, name, today, plan, races: startRaces, workout
         )}
       </Dialog>
 
-      <RaceDialog key={racesOpen ? `races:${racesOpen.day ?? ""}` : "races"} open={!!racesOpen} onClose={() => setRacesOpen(null)}
+      <RaceDialog key={racesOpen ? `races:${racesOpen.day ?? ""}` : "races"} open={!!racesOpen} onClose={() => { setRacesOpen(null); router.refresh(); /* the side menu names the main race */ }}
         athleteId={athleteId} runner={name} races={races} onChange={setRaces} startDay={racesOpen?.day} />
 
       <Dialog open={!!ending} onClose={() => setEnding(null)} title={fill(w.endTitle, { runner: name })} closeLabel={w.close}

@@ -7,6 +7,7 @@ import { localePath } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
 import { AccountMenu } from "../AccountMenu";
 import { SiteLogo } from "../SiteLogo";
+import { TopLink } from "./CoachShell";
 
 /** The runner's frame: a small top menu with Plan and Settings, and the coach's side for someone who is both. */
 export function AthleteShell({ isCoach, children }: { isCoach: boolean; children: ReactNode }) {
@@ -27,12 +28,12 @@ export function AthleteShell({ isCoach, children }: { isCoach: boolean; children
           <SiteLogo href={localePath(lang, "/")} />
           <Row as="nav" aria-label={n.label} gap="4">
             {links.map((l) => (
-              <Button key={l.href} href={l.href} size="s" variant="tertiary" aria-current={l.href === current ? "page" : undefined}>{l.label}</Button>
+              <TopLink key={l.href} {...l} current={l.href === current} />
             ))}
           </Row>
         </Row>
         <Row gap="8" vertical="center">
-          {isCoach && <Button href={localePath(lang, "/coach/library")} size="s" variant="secondary">{t.coaching.menu.coachSide}</Button>}
+          {isCoach && <Button href={localePath(lang, "/coach/athletes")} size="s" variant="secondary">{t.coaching.menu.coachSide}</Button>}
           <AccountMenu />
         </Row>
       </Row>

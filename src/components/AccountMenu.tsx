@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { localePath, locales, switchLocale, type Locale } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
 import { authClient } from "../lib/auth/client";
+import { useCoachingRoles } from "../lib/coaching/useRoles";
 import { palettes, type Palette } from "../resources/once-ui.config";
 
 export type Viewer = "runner" | "organizer";
@@ -21,6 +22,7 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
+  const coaching = useCoachingRoles(session?.user.id);
   const { brand, setStyle } = useStyle();
   const palette: Palette = brand === "custom" ? "sand" : "aqua";
 
@@ -36,6 +38,8 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
       await authClient.signOut();
       router.refresh();
     } else if (value === "me") router.push(localePath(lang, "/me"));
+    else if (value === "coach") router.push(localePath(lang, "/coach/athletes"));
+    else if (value === "training") router.push(localePath(lang, "/coach/training"));
     else if (value === "organizers") router.push(localePath(lang, "/organizers"));
     else if (value === "review") router.push(localePath(lang, "/review"));
     else if (value === "theme") router.push(localePath(lang, "/theme"));
@@ -129,6 +133,8 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
               </Column>
               <Line marginY="4" />
               <Option value="me" label={t.me.menu} prefix={<Icon name="person" size="s" />} />
+              {coaching.coach && <Option value="coach" label={t.coaching.menu.coachSide} prefix={<Icon name="book" size="s" />} />}
+              {coaching.athlete && <Option value="training" label={t.coaching.menu.myPlan} prefix={<Icon name="calendar" size="s" />} />}
             </>
           ) : (
             <Option value="sign-in" label={t.auth.signIn} prefix={<Icon name="person" size="s" />} />
