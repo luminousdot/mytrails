@@ -1,15 +1,15 @@
 "use client";
 
 import { Avatar, Button, Card, Column, EmptyState, Heading, Icon, Input, Row, Tag, Text } from "@once-ui-system/core";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { fill, localePath } from "../../i18n";
 import { fold } from "../../lib/race-utils";
 import { initials, raceLine, type MenuAthlete } from "./CoachShell";
 import { InviteDialog } from "./InviteDialog";
 import { useWords } from "./useWords";
 
-/** The coach's Home: their runners, by name. Choosing one opens their calendar. */
-export function CoachHome({ athletes }: { athletes: MenuAthlete[] }) {
+/** The coach's Home: their runners, by name, and beside them the feed of what they did. Choosing one opens their calendar. */
+export function CoachHome({ athletes, feed }: { athletes: MenuAthlete[]; feed?: ReactNode }) {
   const { lang, c } = useWords();
   const m = c.menu;
   const [query, setQuery] = useState("");
@@ -17,8 +17,8 @@ export function CoachHome({ athletes }: { athletes: MenuAthlete[] }) {
   const words = fold(query).split(/\s+/).filter(Boolean);
   const shown = athletes.filter((a) => words.every((w) => fold(a.name).includes(w)));
   const invite = <Button size="s" variant="secondary" prefixIcon="plus" onClick={() => setInviting(true)}>{m.invite}</Button>;
-  return (
-    <Column maxWidth="s" gap="24">
+  const list = (
+    <Column maxWidth="s" gap="24" style={feed ? { flex: "0 1 22rem", minWidth: 0 } : undefined} m={{ style: { flex: "none" }, maxWidth: undefined }}>
       <Row fillWidth horizontal="between" vertical="center" gap="16" wrap>
         <Heading as="h1" textVariant="display-strong-s">{m.athletes}</Heading>
         {athletes.length > 0 && invite}
@@ -54,5 +54,12 @@ export function CoachHome({ athletes }: { athletes: MenuAthlete[] }) {
       )}
       <InviteDialog open={inviting} onClose={() => setInviting(false)} />
     </Column>
+  );
+  if (!feed) return list;
+  return (
+    <Row fillWidth gap="32" vertical="start" m={{ direction: "column" }}>
+      {list}
+      <Column flex={1} minWidth={0} maxWidth="s" m={{ fillWidth: true }}>{feed}</Column>
+    </Row>
   );
 }
