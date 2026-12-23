@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Column, Drawer, IconButton, Line, Nav, NavGroup, NavIcon, NavItem, NavSection, Row, SmartLink, TabBar, TabBarItem, Text, ToggleButton, VisuallyHidden, type IconName,
+  Column, Drawer, Dropdown, IconButton, Line, Nav, NavGroup, NavIcon, NavItem, NavSection, Option, Row, SmartLink, TabBar, TabBarItem, Text, ToggleButton, VisuallyHidden, type IconName,
 } from "@once-ui-system/core";
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
 import { localePath } from "../../i18n";
@@ -22,7 +22,7 @@ export type SideLink = { href: string; icon: IconName; label: string; current: b
 const PanelContext = createContext<HTMLElement | null>(null);
 export const useSidePanel = () => useContext(PanelContext);
 
-type FrameProps = Omit<MenuProps, "children" | "onSite"> & {
+type FrameProps = Omit<MenuProps, "children"> & {
   /** The second level. */
   panel: ReactNode;
   /** The second level above the page, wherever the panel is away. */
@@ -61,7 +61,7 @@ export function SideFrame({ panel, strip, panelNode, onPanel, contentWidth, asid
           </Row>
         </Row>
         <Row fillWidth flex={1} minHeight={0} padding="8" gap="8" s={{ paddingTop: "0" }}>
-          <SideMenu {...menu} onSite={() => setSite(true)}>
+          <SideMenu {...menu}>
             {panel}
             <Column ref={onPanel} fillWidth gap="16" />
           </SideMenu>
@@ -93,8 +93,8 @@ type MenuProps = {
   assistant?: { shown: boolean; toggle: () => void; label: string };
   /** The invite button's words, for a coach. */
   invite?: string;
-  /** Opens the site's links where the panel is away. */
-  onSite: () => void;
+  /** The place has no second level, so there is only the rail and nothing to fold. */
+  bare?: boolean;
   folded: boolean;
   onFold: (folded: boolean) => void;
 };
@@ -105,10 +105,11 @@ type MenuProps = {
  * bottom. Without the block's borders, as everywhere on the site. On a tablet, or folded,
  * only the rail stays.
  */
-function SideMenu({ label, home, invite, places, children, assistant, onSite, folded, onFold }: MenuProps) {
+function SideMenu({ label, home, invite, places, children, assistant, bare = false, folded: closed, onFold }: MenuProps) {
   const { t } = useI18n();
   const m = t.coaching.menu;
   const [inviting, setInviting] = useState(false);
+  const folded = bare || closed;
   const fold = folded ? m.expand : m.collapse;
   return (
     <Row as="aside" aria-label={label} fillHeight background="surface" radius="l" overflow="hidden" s={{ hide: true }}>
@@ -125,11 +126,10 @@ function SideMenu({ label, home, invite, places, children, assistant, onSite, fo
             tooltip={assistant.label} tooltipPosition="right" onClick={assistant.toggle}
             style={assistant.shown ? { background: "var(--neutral-alpha-medium)" } : undefined} />
         )}
-        <Row hide={!folded} m={{ hide: false }}>
-          <IconButton icon="menu" size="l" variant="ghost" aria-label={app.name} tooltip={app.name} tooltipPosition="right" onClick={onSite} />
-        </Row>
+        <Row paddingY="8" fillWidth horizontal="center"><Line width="24" background="neutral-alpha-medium" /></Row>
+        <SiteRail />
         <Column flex={1} vertical="end" horizontal="center" gap="8">
-          <Row m={{ hide: true }}>
+          <Row hide={bare} m={{ hide: true }}>
             <IconButton icon="sidebar" size="l" variant="ghost" aria-label={fold} aria-expanded={!folded} tooltip={fold} tooltipPosition="right"
               onClick={() => onFold(!folded)} />
           </Row>
@@ -145,8 +145,6 @@ function SideMenu({ label, home, invite, places, children, assistant, onSite, fo
       <Column fillHeight width="16rem" gap="12" padding="12" hide={folded} m={{ hide: true }}>
         {/* The inner padding keeps focus rings from being cut off where these scroll. */}
         <Column minHeight={0} fillWidth gap="16" padding="4" overflowY="auto" style={{ flex: "0 1 auto" }}>{children}</Column>
-        {/* Always in reach: a long list above it scrolls on its own. */}
-        <Column fillWidth padding="4" overflowY="auto" style={{ flex: "0 0 auto", maxHeight: "55%" }}><SiteLinks titled /></Column>
         <Column flex={1} />
         <Line background="neutral-alpha-weak" />
         <AccountMenu named placement="top-start" />
@@ -167,20 +165,49 @@ export function PageLinks({ title, pages }: { title: string; pages: readonly Sid
   );
 }
 
-/** The public site's own links and tools, the same for a coach and a runner. They open with the site's header. */
-function SiteLinks({ titled = false }: { titled?: boolean }) {
+/** The public site's own pages, the same for a coach and a runner. They open with the site's header. */
+function useSitePages() {
   const { lang, t } = useI18n();
-  const links = [
-    ["/", "home", t.coaching.menu.racesHome], ["/calendar", "calendar", t.nav.calendar], ["/series", "flag", t.series.nav],
+  const pages = [
+    ["/", "mountains", t.coaching.menu.racesHome], ["/calendar", "calendar", t.nav.calendar], ["/series", "flag", t.series.nav],
     ["/my-races", "bookmark", t.myRaces.nav], ["/blog", "newspaper", t.blog.nav],
   ] as const;
+  const tools = [...TOOLS.map((tool) => ({ path: tool.path, label: t.tools[tool.key].title })), { path: "/tools", label: t.tools.allTools }];
+  return {
+    pages: pages.map(([path, icon, label]) => ({ href: localePath(lang, path), icon, label })),
+    tools: tools.map(({ path, label }) => ({ href: localePath(lang, path), label })),
+  };
+}
+
+/** The site's pages as icons in the first level, each named on hover. Once UI's own collapsed Nav shows no names. */
+function SiteRail() {
+  const { t } = useI18n();
+  const { pages, tools } = useSitePages();
+  return (
+    <Column as="nav" aria-label={app.name} gap="4" horizontal="center">
+      {pages.map((p) => (
+        <IconButton key={p.href} icon={p.icon} size="m" variant="ghost" href={p.href} aria-label={p.label} tooltip={p.label} tooltipPosition="right" />
+      ))}
+      <Dropdown placement="right-start" closeAfterClick
+        trigger={<IconButton icon="grid" size="m" variant="ghost" aria-label={t.tools.nav} tooltip={t.tools.nav} tooltipPosition="right" />}>
+        <Column padding="4" gap="2" minWidth={14}>
+          {tools.map((tool) => <Option key={tool.href} value={tool.href} href={tool.href} label={tool.label} />)}
+        </Column>
+      </Dropdown>
+    </Column>
+  );
+}
+
+/** The same pages with their names, in the phone's drawer. */
+function SiteLinks() {
+  const { t } = useI18n();
+  const { pages, tools } = useSitePages();
   return (
     <Nav aria-label={app.name} density="compact" collapsed={false} rail={false} fillWidth>
-      <NavSection label={titled ? app.name : undefined}>
-        {links.map(([path, icon, label]) => <NavItem key={path} icon={icon} href={localePath(lang, path)} label={label} />)}
+      <NavSection>
+        {pages.map((p) => <NavItem key={p.href} icon={p.icon} href={p.href} label={p.label} />)}
         <NavGroup icon="grid" label={t.tools.nav}>
-          {TOOLS.map((tool) => <NavItem key={tool.path} href={localePath(lang, tool.path)} label={t.tools[tool.key].title} />)}
-          <NavItem href={localePath(lang, "/tools")} label={t.tools.allTools} />
+          {tools.map((tool) => <NavItem key={tool.href} href={tool.href} label={tool.label} />)}
         </NavGroup>
       </NavSection>
     </Nav>

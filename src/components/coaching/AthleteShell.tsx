@@ -31,7 +31,7 @@ export function AthleteShell({ children }: { children: ReactNode }) {
   } : null;
   return (
     <SidebarProvider collapsed={folded} onCollapsedChange={setFolded}>
-      <SideFrame label={n.label} home={plan} places={places} folded={folded} onFold={setFolded} panelNode={panel} onPanel={setPanel}
+      <SideFrame label={n.label} home={plan} places={places} bare={!second} folded={folded} onFold={setFolded} panelNode={panel} onPanel={setPanel}
         contentWidth="m" panel={second && <PageLinks {...second} />} strip={second && <PageStrip {...second} />}>
         {children}
       </SideFrame>
