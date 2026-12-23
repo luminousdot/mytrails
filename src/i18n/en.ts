@@ -1611,6 +1611,13 @@ export const en = {
       ended: "Coaching has ended. Your past workouts stay here.",
       race: "Race",
       mainRace: "Main race",
+      close: "Close",
+      about: "About you",
+      hoursHint: "Time you have for running",
+      changeAnswers: "Change",
+      goalsEmpty: "Add the race you're training for and your goal for it.",
+      feedDemo: "Demo: these runs are made up from your plan. Reactions and comments aren't saved.",
+      messagesSoon: "You'll be able to write to {coach} here.",
       settings: {
         label: "Settings",
         account: "Account",

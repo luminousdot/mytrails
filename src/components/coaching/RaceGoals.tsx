@@ -13,8 +13,8 @@ import { useWords } from "./useWords";
 
 type Goal = Race & { unlisted?: boolean };
 
-/** What a runner trains for: the races ahead with a countdown and the goal for each, then the ones behind them. */
-export function RaceGoals({ athleteId, runner, races: start, today }: { athleteId: string; runner: string; races: Goal[]; today: string }) {
+/** What a runner trains for (`athleteId` null: their own page): the races ahead with a countdown and the goal for each, then the ones behind them. */
+export function RaceGoals({ athleteId, runner, races: start, today }: { athleteId: string | null; runner: string; races: Goal[]; today: string }) {
   const { c } = useWords();
   const g = c.goals;
   const router = useRouter();
@@ -37,7 +37,7 @@ export function RaceGoals({ athleteId, runner, races: start, today }: { athleteI
         <Column as="ul" fillWidth gap="12" margin="0" padding="0" style={{ listStyle: "none" }}>
           {ahead.map((r) => <GoalCard key={r.id} race={r} today={today} />)}
         </Column>
-      ) : <EmptyState icon="trophy" title={g.emptyTitle} description={fill(g.emptyText, { runner })} paddingY="40" action={races.length ? undefined : change} />}
+      ) : <EmptyState icon="trophy" title={g.emptyTitle} description={athleteId ? fill(g.emptyText, { runner }) : c.runner.goalsEmpty} paddingY="40" action={races.length ? undefined : change} />}
       {past.length > 0 && (
         <Column as="section" aria-labelledby="past-races" fillWidth gap="12">
           <Heading as="h2" id="past-races" textVariant="heading-strong-m">{g.past}</Heading>
@@ -47,7 +47,8 @@ export function RaceGoals({ athleteId, runner, races: start, today }: { athleteI
         </Column>
       )}
       {/* The side menu names the main race, so it reads again. */}
-      <RaceDialog open={open} onClose={() => { setOpen(false); router.refresh(); }} athleteId={athleteId} runner={runner} races={races} onChange={setRaces} />
+      <RaceDialog open={open} onClose={() => { setOpen(false); router.refresh(); }} athleteId={athleteId} runner={runner} races={races} onChange={setRaces}
+        intro={athleteId ? undefined : c.runner.settings.racesText} />
     </Column>
   );
 }

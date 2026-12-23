@@ -10,6 +10,8 @@ export type BoardApi = {
   races: Race[];
   workouts: SavedWorkout[];
   pending: Set<string>;
+  /** The runner's own calendar: nothing to plan, and everything in it is published. */
+  readOnly?: boolean;
   canPlan: (day: string) => boolean;
   pick: (workoutId: string | null) => void;
   open: (id: string | null) => void;

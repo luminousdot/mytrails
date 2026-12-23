@@ -15,13 +15,17 @@ import { useWords } from "./useWords";
 import { WorkoutBars } from "./WorkoutBars";
 
 type Props = {
-  id: string;
+  /** Null on the runner's own page. */
+  id: string | null;
+  /** The runner's own page: their coach's name, if anyone coaches them. */
+  coach?: string | null;
   profile: Profile;
   races: (Race & { unlisted?: boolean })[];
   /** The last four weeks of the plan, up to today. */
   plan: Planned[];
   today: string;
-  since: string;
+  /** Null when nobody coaches them now. */
+  since: string | null;
   demo: boolean;
   ai: boolean;
 };
@@ -29,13 +33,16 @@ type Props = {
 const FEED_STEP = 6;
 
 /**
- * A runner as their coach sees them, laid out like Once UI's social profile: cover and
+ * A runner as their coach sees them, and as they see themselves, laid out like Once UI's social profile: cover and
  * photo, key numbers, who they are on the left and the training feed on the right.
  * The runner keeps their answers up to date; the coach can add and change races.
  */
-export function AthleteProfile({ id, profile, races: startRaces, plan, today, since, demo, ai }: Props) {
+export function AthleteProfile({ id, coach, profile, races: startRaces, plan, today, since, demo, ai }: Props) {
   const { lang, c, total, climb } = useWords();
   const p = c.athleteProfile;
+  const own = id === null;
+  const s = c.runner.settings;
+  const aiText = !own ? (ai ? p.aiOn : p.aiOff) : ai ? fill(s.aiOn, { coach: coach ?? "" }) : s.aiOff;
   const router = useRouter();
   const [races, setRaces] = useState(startRaces);
   const [racesOpen, setRacesOpen] = useState(false);
@@ -68,10 +75,12 @@ export function AthleteProfile({ id, profile, races: startRaces, plan, today, si
                 <Heading as="h1" textVariant="heading-strong-xl">{profile.name}</Heading>
                 {demo && <Pill size="s">{c.menu.demo}</Pill>}
               </Row>
-              <Text textVariant="body-default-s" onBackground="neutral-medium">{fill(p.since, { date: date(since.slice(0, 10)) })}</Text>
+              <Text textVariant="body-default-s" onBackground="neutral-medium">
+                {!since ? s.noCoach : own ? `${coach} · ${fill(s.since, { date: date(since.slice(0, 10)) })}` : fill(p.since, { date: date(since.slice(0, 10)) })}
+              </Text>
             </Column>
           </Row>
-          <Button size="m" prefixIcon="calendar" href={localePath(lang, `/coach/athletes/${encodeURIComponent(id)}`)}>{p.openCalendar}</Button>
+          <Button size="m" prefixIcon="calendar" href={localePath(lang, own ? "/coach/training" : `/coach/athletes/${encodeURIComponent(id)}`)}>{p.openCalendar}</Button>
         </Row>
       </Column>
 
@@ -79,12 +88,12 @@ export function AthleteProfile({ id, profile, races: startRaces, plan, today, si
         <StatTile background="neutral-alpha-weak" label={p.untilRace} value={ahead ? (days ? plural(lang, days, p.dayCount) : c.assistant.today) : "–"} hint={ahead?.name ?? c.menu.noRace} />
         <StatTile background="neutral-alpha-weak" label={p.time} value={workouts.length ? total(items) : "–"} hint={p.lastWeeks} />
         <StatTile background="neutral-alpha-weak" label={p.workouts} value={workouts.length} hint={p.lastWeeks} />
-        <StatTile background="neutral-alpha-weak" label={p.weekHours} value={profile.hours ? c.profile.hoursOptions[profile.hours] : "–"} hint={p.weekHoursHint} />
+        <StatTile background="neutral-alpha-weak" label={p.weekHours} value={profile.hours ? c.profile.hoursOptions[profile.hours] : "–"} hint={own ? c.runner.hoursHint : p.weekHoursHint} />
       </StatTiles>
 
       <Grid columns="3" gap="16" m={{ columns: "1" }}>
         <Column gap="16" minWidth={0}>
-          <Section id="about" title={p.about}>
+          <Section id="about" title={own ? c.runner.about : p.about}>
             <Fact label={p.days}>
               {profile.days.length ? (
                 <Row gap="4" wrap>{c.profile.dayNames.map((d, i) => profile.days.includes(i) && <Pill key={d} size="m">{d}</Pill>)}</Row>
@@ -93,8 +102,9 @@ export function AthleteProfile({ id, profile, races: startRaces, plan, today, si
             <Fact label={p.injuries}>
               <Text textVariant="body-default-m" wrap="pretty" style={{ whiteSpace: "pre-line" }}>{profile.injuries.trim() || p.noInjuries}</Text>
             </Fact>
-            <Fact label={p.ai}><Text textVariant="body-default-m" wrap="pretty">{ai ? p.aiOn : p.aiOff}</Text></Fact>
-            <Text textVariant="body-default-s" onBackground="neutral-medium" wrap="pretty">{p.answersText}</Text>
+            {since && <Fact label={p.ai}><Text textVariant="body-default-m" wrap="pretty">{aiText}</Text></Fact>}
+            <Text textVariant="body-default-s" onBackground="neutral-medium" wrap="pretty">{own ? s.accountText : p.answersText}</Text>
+            {own && <Row><Button size="s" variant="secondary" prefixIcon="edit" href={localePath(lang, "/coach/settings")}>{c.runner.changeAnswers}</Button></Row>}
           </Section>
 
           <Section id="races" title={c.races.title}>
@@ -131,7 +141,7 @@ export function AthleteProfile({ id, profile, races: startRaces, plan, today, si
       </Grid>
       {/* The side menu names the main race, so it reads again. */}
       <RaceDialog open={racesOpen} onClose={() => { setRacesOpen(false); router.refresh(); }}
-        athleteId={id} runner={profile.name} races={races} onChange={setRaces} />
+        athleteId={id} runner={profile.name} races={races} onChange={setRaces} intro={own ? s.racesText : undefined} />
     </Column>
   );
 }
