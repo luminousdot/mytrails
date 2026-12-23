@@ -29,6 +29,9 @@ export function AccountMenu({ viewer, named, placement = "bottom-end" }: { viewe
 
   if (isPending) return <Avatar size="m" loading aria-hidden />;
 
+  // Which side of coaching this page is on, if any.
+  const at = (path: string) => pathname.startsWith(localePath(lang, path));
+  const side = at("/coach/athletes") || at("/coach/library") ? "coach" : at("/coach/training") || at("/coach/settings") ? "runner" : null;
   const superadmin = session?.user.role === "superadmin";
   // Strava runners have a placeholder address (Strava shares none), so show their name instead.
   const who = session ? (session.user.email.endsWith(".invalid") ? session.user.name : session.user.email) : "";
@@ -135,14 +138,28 @@ export function AccountMenu({ viewer, named, placement = "bottom-end" }: { viewe
               </Column>
               <Line marginY="4" />
               <Option value="me" label={t.me.menu} prefix={<Icon name="person" size="s" />} />
-              {coaching.coach && <Option value="coach" label={t.coaching.menu.coachSide} prefix={<Icon name="book" size="s" />} />}
-              {coaching.athlete && <Option value="training" label={t.coaching.menu.myPlan} prefix={<Icon name="calendar" size="s" />} />}
+              {!coaching.coach && coaching.athlete && (
+                <Option value="training" label={t.coaching.menu.myPlan} prefix={<Icon name="calendar" size="s" />} />
+              )}
             </>
           ) : (
             <Option value="sign-in" label={t.auth.signIn} prefix={<Icon name="person" size="s" />} />
           )}
           {/* On phones the top bar has no room for it, so organisers find their page here. */}
           <Option value="organizers" label={t.nav.organizers} prefix={<Icon name="people" size="s" />} />
+
+          {/* A coach can look at both sides of coaching, also before anyone coaches them. */}
+          {coaching.coach && (
+            <>
+              <Line marginY="4" />
+              <Column paddingX="12" paddingTop="4" paddingBottom="4" gap="2">
+                <Text textVariant="label-strong-s">{t.coaching.menu.coachSide}</Text>
+                <Text textVariant="body-default-xs" onBackground="neutral-weak">{t.coaching.menu.view}</Text>
+              </Column>
+              <Option value="coach" label={t.coaching.menu.asCoach} prefix={<Icon name="book" size="s" />} selected={side === "coach"} />
+              <Option value="training" label={t.coaching.menu.asRunner} prefix={<Icon name="calendar" size="s" />} selected={side === "runner"} />
+            </>
+          )}
 
           {superadmin && (
             <>

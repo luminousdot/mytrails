@@ -1464,6 +1464,9 @@ export const en = {
       calendar: "Calendar",
       myPlan: "My plan",
       coachSide: "Coaching",
+      view: "View",
+      asCoach: "Coach",
+      asRunner: "Runner",
       home: "Home",
       raceAhead: "Have a race",
       feed: "Feed",
@@ -1595,6 +1598,8 @@ export const en = {
     },
     runner: {
       title: "Your plan",
+      noPlan: "Nobody coaches you yet. When a coach sends you an invite and you accept it, your workouts show up here.",
+      toCoach: "Switch to coach view",
       today: "Today",
       earlier: "Earlier",
       later: "Later",

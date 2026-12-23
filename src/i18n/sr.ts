@@ -1461,6 +1461,9 @@ export const sr: Dictionary = {
       calendar: "Kalendar",
       myPlan: "Moj plan",
       coachSide: "Treniranje",
+      view: "Prikaz",
+      asCoach: "Trener",
+      asRunner: "Trkač",
       home: "Početna",
       raceAhead: "Imaju trku",
       feed: "Aktivnosti",
@@ -1592,6 +1595,8 @@ export const sr: Dictionary = {
     },
     runner: {
       title: "Tvoj plan",
+      noPlan: "Još nemaš trenera. Kad ti trener pošalje pozivnicu i prihvatiš je, treninzi će biti ovde.",
+      toCoach: "Pređi na prikaz za trenera",
       today: "Danas",
       earlier: "Ranije",
       later: "Kasnije",

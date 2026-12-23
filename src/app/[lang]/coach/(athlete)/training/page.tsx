@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { NoPlan } from "@/components/coaching/NoPlan";
 import { Training } from "@/components/coaching/Training";
 import { localePath } from "@/i18n";
 import { pageLang } from "@/i18n/server";
@@ -31,6 +32,7 @@ async function Plan({ params, searchParams }: Props) {
   if (access.kind === "off") notFound();
   if (access.kind === "signed-out") redirect(`${localePath(lang, "/login")}?next=${encodeURIComponent(localePath(lang, "/coach/training"))}`);
   const me = access.athlete ? await getMe(access.db, access.userId) : null;
+  if (!me && access.coach) return <NoPlan />;
   if (!me) redirect(localePath(lang, "/coach"));
 
   const today = todayIn(new Date());
