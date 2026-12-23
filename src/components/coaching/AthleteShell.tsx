@@ -9,7 +9,7 @@ import { authClient } from "../../lib/auth/client";
 import { useCoachingRoles } from "../../lib/coaching/useRoles";
 import { PageLinks, PageStrip, SideFrame, useFolded } from "./SideFrame";
 
-/** The runner's frame, the same as the coach's: Plan and Settings, and beside them the pages of each. */
+/** The runner's frame, the same as the coach's: Plan and Settings, and beside them the pages of each. Plan has the pages a coach sees for a runner. */
 export function AthleteShell({ children }: { children: ReactNode }) {
   const { lang, t } = useI18n();
   const n = t.coaching.runnerNav;
@@ -24,21 +24,26 @@ export function AthleteShell({ children }: { children: ReactNode }) {
   const plan = localePath(lang, "/coach/training");
   const settings = localePath(lang, "/coach/settings");
   const privacy = localePath(lang, "/coach/settings/privacy");
+  const m = t.coaching.menu;
+  const pages = ([["/coach/profile", "person", m.profile], ["/coach/training", "calendar", m.calendar], ["/coach/feed", "shoe", m.feed],
+    ["/coach/goals", "trophy", m.goals], ["/coach/messages", "chat", m.messages]] as const)
+    .map(([path, icon, label]) => ({ href: localePath(lang, path), icon, label, current: pathname === localePath(lang, path) }));
+  const inSettings = pathname.startsWith(settings);
   const places = [
-    { href: plan, icon: "calendar" as const, label: n.plan, current: pathname === plan },
-    ...(noProfile ? [] : [{ href: settings, icon: "settings" as const, label: n.settings, current: pathname.startsWith(settings) }]),
+    { href: plan, icon: "calendar" as const, label: n.plan, current: !inSettings },
+    ...(noProfile ? [] : [{ href: settings, icon: "settings" as const, label: n.settings, current: inSettings }]),
   ];
-  const second = pathname.startsWith(settings) ? {
+  const second = inSettings ? {
     title: s.label,
     pages: [
       { href: settings, icon: "person" as const, label: s.account, current: pathname === settings },
       { href: privacy, icon: "lock" as const, label: s.privacy, current: pathname === privacy },
     ],
-  } : null;
+  } : noProfile ? null : { title: n.label, pages };
   return (
     <SidebarProvider collapsed={folded} onCollapsedChange={setFolded}>
       <SideFrame label={n.label} home={plan} places={places} bare={!second} folded={folded} onFold={setFolded} panelNode={panel} onPanel={setPanel}
-        contentWidth="m" panel={second && <PageLinks {...second} />} strip={second && <PageStrip {...second} />}>
+        contentWidth={inSettings ? "m" : "xl"} panel={second && <PageLinks {...second} />} strip={second && <PageStrip {...second} />}>
         {children}
       </SideFrame>
     </SidebarProvider>

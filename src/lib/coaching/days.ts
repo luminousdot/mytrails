@@ -63,6 +63,14 @@ export function monthGrid(day: string): { from: string; to: string } {
   return { from: mondayOf(first), to: addDays(mondayOf(last), 6) };
 }
 
+/** Which days a calendar loads: the month around a day, plus the two weeks a phone shows from it. */
+export function calendarRange(day: string): { from: string; to: string } {
+  const grid = monthGrid(day);
+  const monday = mondayOf(day);
+  const last = addDays(monday, 13);
+  return { from: grid.from < monday ? grid.from : monday, to: grid.to > last ? grid.to : last };
+}
+
 export function todayIn(now: Date, timeZone = "Europe/Belgrade"): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }

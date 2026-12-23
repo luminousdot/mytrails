@@ -44,7 +44,7 @@ export function WeekHead({ b, monday }: { b: BoardApi; monday: string }) {
 type Ev = CalendarEvent & { planned?: Planned; race?: Race };
 
 /** How one entry shows inside a day. */
-export function Entry({ planned, race }: { planned?: Planned; race?: Race }) {
+export function Entry({ planned, race, plain = false }: { planned?: Planned; race?: Race; /** Without draft or published. */ plain?: boolean }) {
   const { c, total } = useWords();
   const w = c.board;
   if (race)
@@ -69,12 +69,12 @@ export function Entry({ planned, race }: { planned?: Planned; race?: Race }) {
       <Text textVariant="label-strong-s" truncate>{planned.workout?.name}</Text>
       <span style={{ opacity: planned.status === "draft" ? 0.55 : 1 }}><WorkoutBars items={items} /></span>
       <Text textVariant="label-default-s" data-tabular>{total(items)}</Text>
-      <Text textVariant="label-default-s" onBackground="neutral-medium">{planned.status === "draft" ? w.draft : w.published}</Text>
+      {!plain && <Text textVariant="label-default-s" onBackground="neutral-medium">{planned.status === "draft" ? w.draft : w.published}</Text>}
     </Column>
   );
 }
 
-/** The coach on a computer: Once UI's month. Drag a workout from the library to a day, or click one and then a day. */
+/** The calendar on a computer: Once UI's month. The runner's is read-only; a coach can drag a workout from the library to a day, or click one and then a day. */
 export function BoardMonth({ b }: { b: BoardApi }) {
   const { lang, c } = useWords();
   const w = c.board;
@@ -136,7 +136,7 @@ export function BoardMonth({ b }: { b: BoardApi }) {
             onDragStart={(d: DragEvent) => { d.stopPropagation(); d.dataTransfer.setData("text/plain", `planned:${e.planned!.id}`); d.dataTransfer.effectAllowed = "move"; }}>
             <Entry planned={e.planned} />
           </span>
-        ) : <Entry planned={e.planned} race={e.race} />} />
+        ) : <Entry planned={e.planned} race={e.race} plain={b.readOnly} />} />
     </Column>
   );
 }

@@ -1608,6 +1608,13 @@ export const sr: Dictionary = {
       ended: "Saradnja je završena. Prošli treninzi ostaju ovde.",
       race: "Trka",
       mainRace: "Glavna trka",
+      close: "Zatvori",
+      about: "O tebi",
+      hoursHint: "Vreme koje imaš za trčanje",
+      changeAnswers: "Izmeni",
+      goalsEmpty: "Dodaj trku za koju se spremaš i svoj cilj.",
+      feedDemo: "Demo: ova trčanja su izmišljena na osnovu tvog plana. Reakcije i komentari se ne čuvaju.",
+      messagesSoon: "Ovde ćeš moći da pišeš svom treneru: {coach}.",
       settings: {
         label: "Podešavanja",
         account: "Nalog",

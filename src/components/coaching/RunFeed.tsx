@@ -14,11 +14,14 @@ import { WorkoutBars } from "./WorkoutBars";
 
 const STEP = 8;
 
+/** Set on the runner's own page: who they write to, if anyone coaches them. */
+type Own = { coach: string | null };
+
 /**
  * What the runners did, newest first, one post each, after the feed in Once UI's Social
  * blocks. A demo: the runs are made up, and reactions and comments aren't stored.
  */
-export function RunFeed({ runs, today, title }: { runs: FeedRun[]; today: string; /** One runner's feed is a page of its own, with this heading. */ title?: string }) {
+export function RunFeed({ runs, today, title, own }: { runs: FeedRun[]; today: string; /** One runner's feed is a page of its own, with this heading. */ title?: string; own?: Own }) {
   const { c } = useWords();
   const f = c.feed;
   const [shown, setShown] = useState(STEP);
@@ -26,10 +29,10 @@ export function RunFeed({ runs, today, title }: { runs: FeedRun[]; today: string
     <Column as="section" aria-labelledby="feed" fillWidth gap="16">
       <Column gap="4">
         <Heading as={title ? "h1" : "h2"} id="feed" textVariant="heading-strong-l">{title ?? f.title}</Heading>
-        {runs.length > 0 && <Text textVariant="body-default-s" onBackground="neutral-medium" wrap="pretty">{f.demo}</Text>}
+        {runs.length > 0 && <Text textVariant="body-default-s" onBackground="neutral-medium" wrap="pretty">{own ? c.runner.feedDemo : f.demo}</Text>}
       </Column>
       {runs.length === 0 && <EmptyState icon="shoe" title={f.emptyTitle} description={f.emptyText} paddingY="40" />}
-      {runs.slice(0, shown).map((run) => <Post key={run.id} run={run} today={today} />)}
+      {runs.slice(0, shown).map((run) => <Post key={run.id} run={run} today={today} own={own} />)}
       {runs.length > shown && <Row horizontal="center"><Button variant="secondary" onClick={() => setShown(shown + STEP)}>{f.more}</Button></Row>}
     </Column>
   );
@@ -64,12 +67,14 @@ export function Attention({ runs, today }: { runs: FeedRun[]; today: string }) {
   );
 }
 
-function Post({ run, today }: { run: FeedRun; today: string }) {
+function Post({ run, today, own }: { run: FeedRun; today: string; own?: Own }) {
   const { lang, c } = useWords();
   const f = c.feed;
   const [comments, setComments] = useState<string[]>([]);
   const [writing, setWriting] = useState(false);
   const { result } = run;
+  const name = <Text textVariant="label-strong-m" onBackground="neutral-strong">{run.athlete.name}</Text>;
+  const writeTo = fill(f.commentTo, { runner: own ? own.coach ?? "" : run.athlete.name });
   const day = run.day === today ? c.board.todayShort : run.day === addDays(today, -1) ? f.yesterday
     : dayText(run.day, lang, { weekday: "long", day: "numeric", month: "long" });
   const number = (n: number) => n.toLocaleString(lang === "sr" ? "sr-Latn-RS" : "en-GB");
@@ -78,9 +83,7 @@ function Post({ run, today }: { run: FeedRun; today: string }) {
       <Row fillWidth gap="12" vertical="center">
         <Avatar size="m" value={initials(run.athlete.name)} aria-hidden />
         <Column flex={1} minWidth={0} gap="2">
-          <SmartLink href={runnerHref(lang, run)}>
-            <Text textVariant="label-strong-m" onBackground="neutral-strong">{run.athlete.name}</Text>
-          </SmartLink>
+          {own ? name : <SmartLink href={runnerHref(lang, run)}>{name}</SmartLink>}
           <Text textVariant="body-default-s" onBackground="neutral-medium">{day}</Text>
         </Column>
         <Pill size="s" tone={run.outcome === "done" ? "brand" : "neutral"} prefixIcon={run.outcome === "done" ? "check" : undefined}>{f.outcome[run.outcome]}</Pill>
@@ -111,7 +114,7 @@ function Post({ run, today }: { run: FeedRun; today: string }) {
 
       <Row fillWidth gap="8" vertical="center" wrap>
         <Reactions options={REACTIONS.map((r, i) => ({ value: r, label: f.reactions[i] }))} multiple addLabel={f.react} aria-label={f.reactionsLabel} counts={{}} />
-        <Button size="s" variant="tertiary" prefixIcon="chat" aria-expanded={writing} onClick={() => setWriting(!writing)}>{f.comment}</Button>
+        {(!own || own.coach) && <Button size="s" variant="tertiary" prefixIcon="chat" aria-expanded={writing} onClick={() => setWriting(!writing)}>{f.comment}</Button>}
       </Row>
       {comments.map((text, i) => (
         <Row key={i} fillWidth gap="12">
@@ -123,7 +126,7 @@ function Post({ run, today }: { run: FeedRun; today: string }) {
         </Row>
       ))}
       {writing && (
-        <ChatComposer aria-label={fill(f.commentTo, { runner: run.athlete.name })} placeholder={fill(f.commentTo, { runner: run.athlete.name })}
+        <ChatComposer aria-label={writeTo} placeholder={writeTo}
           sendLabel={f.send} sendIcon="arrowUp" maxLength={1000}
           onSend={({ text }) => { if (text.trim()) { setComments([...comments, text.trim()]); setWriting(false); } }} />
       )}

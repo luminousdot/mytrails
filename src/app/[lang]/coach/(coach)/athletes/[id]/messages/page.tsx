@@ -32,5 +32,5 @@ async function Messages({ params }: Props) {
   const { db, coachId, athlete } = open;
   const today = todayIn(new Date());
   const start = demoMessages(await madeUpRuns(db, coachId, athlete, today));
-  return <RunnerMessages runner={athlete.profile.name} demo={athlete.demo} start={start} today={today} />;
+  return <RunnerMessages me="coach" other={athlete.profile.name} demo={athlete.demo} start={start} today={today} />;
 }

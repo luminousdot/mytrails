@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { fill, localePath, plural } from "../../i18n";
 import { board, startBoard } from "../../lib/coaching/board";
-import { addDays, cleanNote, mainRace, mondayOf, monthGrid, type Note, type Planned, type Race } from "../../lib/coaching/days";
+import { calendarRange, cleanNote, mainRace, type Note, type Planned, type Race } from "../../lib/coaching/days";
 import { daysBetween } from "../../lib/trail-tools";
 import type { SavedWorkout } from "../../lib/coaching/library";
 import { createWorkout, endCoaching, loadPlan, placeNote, placeRest, placeWorkout, publishPlanned, removePlanned, restorePlanned, movePlanned, savePlanned, type Reply } from "./api";
@@ -21,13 +21,6 @@ import { useWords } from "./useWords";
 type Notice = { tone: "success" | "danger" | "warning" | "info"; text: string; action?: { label: string; run: () => void } };
 type Menu = { day: string; view: "menu" | "workout" | "note" };
 type One = Reply<{ planned: Planned; error: string }>;
-
-/** Which days a load covers: the month around a day, plus the two weeks a phone shows from it. */
-function rangeOf(day: string) {
-  const grid = monthGrid(day);
-  const last = addDays(mondayOf(day), 13);
-  return { from: grid.from < mondayOf(day) ? grid.from : mondayOf(day), to: grid.to > last ? grid.to : last };
-}
 
 function useNarrow() {
   const [narrow, setNarrow] = useState(false);
@@ -60,7 +53,7 @@ export function Board({ athleteId, name, today, plan, races: startRaces, workout
   const [confirm, setConfirm] = useState<Planned | null>(null);
   const [ended, setEnded] = useState(false);
   const narrow = useNarrow();
-  const loaded = useRef(new Set([JSON.stringify(rangeOf(today))]));
+  const loaded = useRef(new Set([JSON.stringify(calendarRange(today))]));
   const latest = useRef(s);
   latest.current = s;
 
@@ -78,12 +71,12 @@ export function Board({ athleteId, name, today, plan, races: startRaces, workout
     dispatch({ type: "loaded", from, to, plan: r.data.plan });
   }, [athleteId, w.loadFailed, w.retry]);
   const reloadShown = useCallback(() => {
-    const { from, to } = rangeOf(latest.current.focus);
+    const { from, to } = calendarRange(latest.current.focus);
     return reload(from, to);
   }, [reload]);
 
   // Load the days the coach moves to, once each; and catch up when coming back to this tab.
-  const range = rangeOf(s.focus);
+  const range = calendarRange(s.focus);
   useEffect(() => {
     const k = JSON.stringify(range);
     if (loaded.current.has(k)) return;

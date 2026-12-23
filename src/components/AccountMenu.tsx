@@ -31,7 +31,7 @@ export function AccountMenu({ viewer, named, placement = "bottom-end" }: { viewe
 
   // Which side of coaching this page is on, if any.
   const at = (path: string) => pathname.startsWith(localePath(lang, path));
-  const side = at("/coach/athletes") || at("/coach/library") ? "coach" : at("/coach/training") || at("/coach/settings") ? "runner" : null;
+  const side = at("/coach/athletes") || at("/coach/library") ? "coach" : ["/coach/training", "/coach/profile", "/coach/feed", "/coach/goals", "/coach/messages", "/coach/settings"].some(at) ? "runner" : null;
   const superadmin = session?.user.role === "superadmin";
   // Strava runners have a placeholder address (Strava shares none), so show their name instead.
   const who = session ? (session.user.email.endsWith(".invalid") ? session.user.name : session.user.email) : "";
