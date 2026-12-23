@@ -2,10 +2,10 @@
 
 import {
   Avatar, Column, Icon, Nav, NavItem, Row, SegmentedControl, Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarProvider,
-  SidebarTrigger, TabBar, TabBarItem, Text, ToggleButton, VisuallyHidden, WorkspaceSwitcher, useSidebar,
+  SidebarTrigger, TabBar, TabBarItem, Text, ToggleButton, VisuallyHidden, WorkspaceSwitcher, useLayout, useSidebar,
 } from "@once-ui-system/core";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { localePath } from "../../i18n";
 import { useI18n } from "../../i18n/I18nProvider";
 import { fold } from "../../lib/race-utils";
@@ -15,35 +15,69 @@ import { dayText } from "./boardKit";
 import { InviteDialog } from "./InviteDialog";
 
 /** `race` is the main race, while it is still ahead. */
-export type MenuAthlete = { id: string; name: string; demo: boolean; race: { name: string; day: string } | null };
+export type MenuAthlete = { id: string; name: string; demo: boolean; race: { name: string; day: string; km: number; climb: number | null } | null };
+
+type AssistantState = {
+  runnerId: string | null;
+  /** Shown beside the page on a wide screen. */
+  docked: boolean;
+  /** Asked for by the coach, so also shown where it covers the page. */
+  drawer: boolean;
+  expanded: boolean;
+  setExpanded: (expanded: boolean) => void;
+  close: () => void;
+  /** Following a link out of the assistant: show the page it leads to. */
+  leave: () => void;
+};
+const AssistantContext = createContext<AssistantState | null>(null);
+export function useAssistant() {
+  const state = useContext(AssistantContext);
+  if (!state) throw new Error("useAssistant needs CoachShell");
+  return state;
+}
 
 /**
  * The coach's frame: a slim top bar with Home (the runners) and Library, and inside a
  * runner a side menu with only that runner's pages. Their name on top opens a searchable
  * list to switch runners. On a phone Home and Library sit at the bottom, and the
  * runner's menu becomes a strip above the page.
- * `switcher` arrives later than the frame, inside Suspense, so the frame shows at once.
+ * The assistant opens on the right from the top bar.
+ * `switcher` and `assistant` arrive later than the frame, inside Suspense, so the frame shows at once.
  */
-export function CoachShell({ switcher, children }: { switcher: ReactNode; children: ReactNode }) {
+export function CoachShell({ switcher, assistant, children }: { switcher: ReactNode; assistant: ReactNode; children: ReactNode }) {
   return (
     <SidebarProvider persist="coach" defaultWidth={232}>
-      <Frame switcher={switcher}>{children}</Frame>
+      <Frame switcher={switcher} assistant={assistant}>{children}</Frame>
     </SidebarProvider>
   );
 }
 
-function Frame({ switcher, children }: { switcher: ReactNode; children: ReactNode }) {
+function Frame({ switcher, assistant, children }: { switcher: ReactNode; assistant: ReactNode; children: ReactNode }) {
   const { lang, t } = useI18n();
   const m = t.coaching.menu;
   const pathname = usePathname() ?? "";
   const home = localePath(lang, "/coach/athletes");
   const library = localePath(lang, "/coach/library");
   const inRunner = pathname.startsWith(`${home}/`);
+  const { id } = useRunner();
+  const { maxWidth } = useLayout();
+  // Until the coach decides, the assistant is open beside a runner when there is room for both.
+  const [asked, setAsked] = useState<boolean | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const docked = asked ?? inRunner;
+  const shown = maxWidth("l") ? asked === true : docked;
+  const full = docked && expanded;
+  const close = () => { setAsked(false); setExpanded(false); };
+  const state: AssistantState = {
+    runnerId: inRunner ? id : null, docked, drawer: asked === true, expanded, setExpanded, close,
+    leave: () => { setExpanded(false); if (maxWidth("l")) setAsked(false); },
+  };
   const places = [
     { href: home, icon: "home", label: m.home },
     { href: library, icon: "book", label: m.library },
   ] as const;
   return (
+    <AssistantContext value={state}>
     <Column fillWidth height="100dvh">
       <Row as="header" fillWidth paddingX="16" height="56" minHeight="56" vertical="center" horizontal="between" gap="16">
         <VisuallyHidden as="a" href="#main" focusable>{t.coaching.skip}</VisuallyHidden>
@@ -53,7 +87,11 @@ function Frame({ switcher, children }: { switcher: ReactNode; children: ReactNod
             {places.map((p) => <TopLink key={p.href} {...p} current={pathname === p.href} />)}
           </Row>
         </Row>
-        <AccountMenu />
+        <Row gap="8" vertical="center">
+          <ToggleButton size="m" prefixIcon="sparkle" label={t.coaching.assistant.title} selected={shown} aria-expanded={shown}
+            onClick={() => (shown ? close() : setAsked(true))} />
+          <AccountMenu />
+        </Row>
       </Row>
       <Row fillWidth flex={1} minHeight={0} paddingX="8" paddingBottom="8" gap="8">
         {inRunner && (
@@ -65,7 +103,7 @@ function Frame({ switcher, children }: { switcher: ReactNode; children: ReactNod
             </Sidebar>
           </Row>
         )}
-        <Column as="main" id="main" flex={1} minWidth={0} overflowY="auto" horizontal="center" background="surface" radius="l">
+        <Column as="main" id="main" hide={full} l={{ hide: false }} flex={1} minWidth={0} overflowY="auto" horizontal="center" background="surface" radius="l">
           <Column maxWidth="xl" gap="24" padding="24" fitHeight s={{ padding: "16" }}>
             {inRunner && (
               <Column hide s={{ hide: false }} fillWidth gap="8">
@@ -76,11 +114,13 @@ function Frame({ switcher, children }: { switcher: ReactNode; children: ReactNod
             {children}
           </Column>
         </Column>
+        {assistant}
       </Row>
       <TabBar aria-label={m.pages}>
         {places.map((p) => <TabBarItem key={p.href} href={p.href} icon={p.icon} label={p.label} selected={pathname === p.href} />)}
       </TabBar>
     </Column>
+    </AssistantContext>
   );
 }
 

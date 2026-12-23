@@ -16,6 +16,6 @@ export const menuAthletes = cache(async () => {
   const today = todayIn(new Date());
   return Promise.all((await listAthletes(access.db, access.userId)).map(async (a) => {
     const [race] = a.race ? await withListedDates([a.race]) : [];
-    return { id: a.id, name: a.profile.name, demo: a.demo, race: race && race.day >= today ? { name: race.name, day: race.day } : null };
+    return { id: a.id, name: a.profile.name, demo: a.demo, race: race && race.day >= today ? { name: race.name, day: race.day, km: race.km, climb: race.climb } : null };
   }));
 });
