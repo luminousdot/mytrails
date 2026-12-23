@@ -27,13 +27,15 @@ function paint({ kind, level, build }: Bar): string {
 /** The shape of a workout: wider is longer, higher is harder, a slope is effort that builds. */
 export function WorkoutBars({ items, size = "s" }: { items: Item[]; size?: "s" | "l" }) {
   const { c, line } = useWords();
+  const parts = bars(items);
   return (
-    <Row fillWidth vertical="end" gap="2" height={size === "l" ? "72" : "32"} role="img" aria-label={fill(c.shape, { steps: line(items) })}>
-      {bars(items).map((b, i) => {
+    <Row fillWidth vertical="end" gap={parts.length > 12 ? "1" : "2"} height={size === "l" ? "72" : "32"} role="img" aria-label={fill(c.shape, { steps: line(items) })}>
+      {parts.map((b, i) => {
         const height = b.build ? Math.min(100, HEIGHT[b.level] + 20) : HEIGHT[b.level];
         const bar: CSSProperties = {
           flex: `${b.seconds} 1 0`,
-          minWidth: 1,
+          // Thinner than this, a short stride loses its colour.
+          minWidth: 2,
           height: `${height}%`,
           borderRadius: "var(--radius-xs)",
           background: paint(b),

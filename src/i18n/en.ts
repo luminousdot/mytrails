@@ -1406,7 +1406,7 @@ export const en = {
       injuriesNote: "Only your coach sees this.",
     },
     racePicker: {
-      label: "Race you're training for",
+      label: "Race",
       none: "Not sure yet",
       hand: "Type it myself",
       distance: "Distance",

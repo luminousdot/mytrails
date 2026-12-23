@@ -1403,7 +1403,7 @@ export const sr: Dictionary = {
       injuriesNote: "Ovo vidi samo trener.",
     },
     racePicker: {
-      label: "Trka za koju treniraš",
+      label: "Trka",
       none: "Još ne znam",
       hand: "Upisaću ručno",
       distance: "Dužina",
