@@ -50,8 +50,12 @@ export function AthleteProfile({ id, profile, races, plan, today, since, demo, a
         </Column>
         <Row fillWidth gap="16" paddingX="24" vertical="end" horizontal="between" s={{ direction: "column", horizontal: "start", paddingX: "8" }}>
           <Row gap="20" vertical="end" minWidth={0} s={{ direction: "column", horizontal: "start", gap: "12" }}>
-            <Column fitWidth padding="4" radius="full" background="page" style={{ marginTop: "-3rem" }}>
+            {/* Two sizes: the large photo would fill half a phone's width. */}
+            <Column fitWidth padding="4" radius="full" background="page" style={{ marginTop: "-3rem" }} s={{ hide: true }}>
               <Avatar size="xl" value={initials(profile.name)} aria-hidden />
+            </Column>
+            <Column hide s={{ hide: false }} fitWidth padding="4" radius="full" background="page" style={{ marginTop: "-2.5rem" }}>
+              <Avatar size="l" value={initials(profile.name)} aria-hidden />
             </Column>
             <Column gap="4" minWidth={0} paddingBottom="4">
               <Row gap="8" vertical="center" wrap>
