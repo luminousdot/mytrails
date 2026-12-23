@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, Background, Button, Column, EmptyState, Grid, Heading, Icon, Row, StatTile, StatTiles, Tag, Text } from "@once-ui-system/core";
+import { Avatar, Background, Button, Column, EmptyState, Grid, Heading, Icon, Row, StatTile, StatTiles, Text } from "@once-ui-system/core";
 import { useState } from "react";
 import { fill, localePath, plural } from "../../i18n";
 import { daysUntil } from "../../lib/coaching/assistant";
@@ -8,6 +8,7 @@ import { mainRace, type Planned, type Race } from "../../lib/coaching/days";
 import type { Profile } from "../../lib/coaching/person";
 import { dayText } from "./boardKit";
 import { initials } from "./CoachShell";
+import { Pill } from "./Pill";
 import { useWords } from "./useWords";
 import { WorkoutBars } from "./WorkoutBars";
 
@@ -60,7 +61,7 @@ export function AthleteProfile({ id, profile, races, plan, today, since, demo, a
             <Column gap="4" minWidth={0} paddingBottom="4">
               <Row gap="8" vertical="center" wrap>
                 <Heading as="h1" textVariant="heading-strong-xl">{profile.name}</Heading>
-                {demo && <Tag size="s">{c.menu.demo}</Tag>}
+                {demo && <Pill size="s">{c.menu.demo}</Pill>}
               </Row>
               <Text textVariant="body-default-s" onBackground="neutral-medium">{fill(p.since, { date: date(since.slice(0, 10)) })}</Text>
             </Column>
@@ -81,7 +82,7 @@ export function AthleteProfile({ id, profile, races, plan, today, since, demo, a
           <Section id="about" title={p.about}>
             <Fact label={p.days}>
               {profile.days.length ? (
-                <Row gap="4" wrap>{c.profile.dayNames.map((d, i) => profile.days.includes(i) && <Tag key={d} size="m">{d}</Tag>)}</Row>
+                <Row gap="4" wrap>{c.profile.dayNames.map((d, i) => profile.days.includes(i) && <Pill key={d} size="m">{d}</Pill>)}</Row>
               ) : <Text textVariant="body-default-m">{p.notGiven}</Text>}
             </Fact>
             <Fact label={p.injuries}>
@@ -100,7 +101,7 @@ export function AthleteProfile({ id, profile, races, plan, today, since, demo, a
                     <Column gap="4" minWidth={0}>
                       <Row gap="8" vertical="center" wrap>
                         <Text textVariant={r.main ? "label-strong-m" : "label-default-m"}>{r.name}</Text>
-                        {r.main && <Tag size="s">{c.races.main}</Tag>}
+                        {r.main && <Pill size="s">{c.races.main}</Pill>}
                       </Row>
                       <Text textVariant="body-default-s" onBackground="neutral-medium" data-tabular>
                         {[date(r.day), r.km ? fill(p.km, { km: r.km.toLocaleString(lang) }) : "", r.climb ? fill(c.words.climb, { n: r.climb }) : ""]
@@ -150,8 +151,8 @@ function TrainingFeed({ plan, today, time }: { plan: Planned[]; today: string; t
                 <Text textVariant="body-default-s" onBackground="neutral-medium">
                   {e.day === today ? c.board.todayShort : dayText(e.day, lang, { weekday: "long", day: "numeric", month: "long" })}
                 </Text>
-                {e.note?.private && <Tag size="s" prefixIcon="lock">{p.private}</Tag>}
-                {e.status === "draft" && <Tag size="s">{p.draft}</Tag>}
+                {e.note?.private && <Pill size="s" prefixIcon="lock">{p.private}</Pill>}
+                {e.status === "draft" && <Pill size="s">{p.draft}</Pill>}
               </Row>
             </Column>
             {e.workout && <WorkoutBars items={e.workout.items} />}

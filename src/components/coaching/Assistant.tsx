@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Avatar, Background, Button, ChatComposer, ChatMessage, ChatMessageList, Column, Drawer, Heading, IconButton, Row, SmartLink, Tag, Text,
+  Avatar, Background, Button, ChatComposer, ChatMessage, ChatMessageList, Column, Drawer, Heading, IconButton, Row, SmartLink, Text,
   TypingIndicator, useLayout,
 } from "@once-ui-system/core";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import { fold } from "../../lib/race-utils";
 import { loadPlan } from "./api";
 import { dayText } from "./boardKit";
 import { initials, useAssistant, type MenuAthlete } from "./CoachShell";
+import { Pill } from "./Pill";
 import { useWords } from "./useWords";
 
 type Answer = { text: string; rows?: { label: string; value: string; href?: string }[]; foot?: string };
@@ -66,8 +67,8 @@ function Chat({ runner, turns, ask, onNew }: { runner: MenuAthlete | null; turns
   const { expanded, setExpanded, close, leave } = useAssistant();
   const thinking = turns.some((turn) => !turn.answer);
   const questions = (runner ? RUNNER_QUESTIONS : COACH_QUESTIONS).map((q) => (
-    <Tag key={q} size="l" interactive label={a.questions[q]} onClick={() => { if (!thinking) ask(a.questions[q], q); }}
-      style={{ whiteSpace: "nowrap", background: "var(--neutral-alpha-weak)" }} />
+    <Pill key={q} size="l" interactive label={a.questions[q]} onClick={() => { if (!thinking) ask(a.questions[q], q); }}
+      style={{ whiteSpace: "nowrap" }} />
   ));
   return (
     <>
@@ -80,7 +81,7 @@ function Chat({ runner, turns, ask, onNew }: { runner: MenuAthlete | null; turns
           <Row vertical="center" horizontal="between" gap="8">
             <Row gap="8" vertical="center">
               <Heading as="h2" textVariant="heading-strong-l">{a.title}</Heading>
-              <Tag size="s" label={a.demo} />
+              <Pill size="s" label={a.demo} />
             </Row>
             <Row gap="4">
               <IconButton icon="plus" variant="tertiary" size="m" aria-label={a.newChat} tooltip={a.newChat} disabled={!turns.length || thinking} onClick={onNew} />

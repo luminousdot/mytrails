@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, Button, Card, ChatComposer, Column, Grid, Heading, Icon, Reactions, Row, SmartLink, Tag, Text } from "@once-ui-system/core";
+import { Avatar, Button, Card, ChatComposer, Column, Grid, Heading, Icon, Reactions, Row, SmartLink, Text } from "@once-ui-system/core";
 import { useState } from "react";
 import { fill, localePath } from "../../i18n";
 import { addDays } from "../../lib/coaching/days";
@@ -8,6 +8,7 @@ import { needsAttention, type FeedRun } from "../../lib/coaching/demoRuns";
 import { clock } from "../../lib/coaching/workout";
 import { dayText } from "./boardKit";
 import { initials } from "./CoachShell";
+import { Pill } from "./Pill";
 import { useWords } from "./useWords";
 import { WorkoutBars } from "./WorkoutBars";
 
@@ -18,33 +19,10 @@ const STEP = 8;
  * blocks. A demo: the runs are made up, and reactions and comments aren't stored.
  */
 export function RunFeed({ runs, today }: { runs: FeedRun[]; today: string }) {
-  const { lang, c } = useWords();
+  const { c } = useWords();
   const f = c.feed;
   const [shown, setShown] = useState(STEP);
-  const attention = needsAttention(runs, today);
   return (
-    <Column fillWidth gap="32">
-    {attention.length > 0 && (
-      <Column as="section" aria-labelledby="attention" fillWidth gap="12">
-        <Heading as="h2" id="attention" textVariant="heading-strong-l">{f.attention}</Heading>
-        <Column as="ul" fillWidth gap="8" margin="0" padding="0" style={{ listStyle: "none" }}>
-          {attention.map((run) => (
-            <Row as="li" key={run.id} fillWidth>
-              <Card fillWidth href={runnerHref(lang, run)} radius="l" padding="12" gap="12" vertical="center" background="brand-alpha-weak" border="transparent">
-                <Icon name={run.pain ? "warning" : "calendar"} size="s" onBackground="brand-medium" />
-                <Column flex={1} minWidth={0} gap="2">
-                  <Text textVariant="label-strong-m">{run.athlete.name}</Text>
-                  <Text textVariant="body-default-s" onBackground="neutral-medium">
-                    {[run.pain ? `${f.pain}: ${run.pain}` : `${f.outcome.missed}: ${run.workout.name}`, dayText(run.day, lang, { day: "numeric", month: "short" })].join(" · ")}
-                  </Text>
-                </Column>
-                <Icon name="chevronRight" size="s" onBackground="neutral-medium" />
-              </Card>
-            </Row>
-          ))}
-        </Column>
-      </Column>
-    )}
     <Column as="section" aria-labelledby="feed" fillWidth gap="16">
       <Column gap="4">
         <Heading as="h2" id="feed" textVariant="heading-strong-l">{f.title}</Heading>
@@ -53,6 +31,34 @@ export function RunFeed({ runs, today }: { runs: FeedRun[]; today: string }) {
       {runs.slice(0, shown).map((run) => <Post key={run.id} run={run} today={today} />)}
       {runs.length > shown && <Row horizontal="center"><Button variant="secondary" onClick={() => setShown(shown + STEP)}>{f.more}</Button></Row>}
     </Column>
+  );
+}
+
+/** Runners with pain or a missed run, before anything else. Shown in one of two places, so each needs its own `id`. */
+export function Attention({ id, runs, today }: { id: string; runs: FeedRun[]; today: string }) {
+  const { lang, c } = useWords();
+  const f = c.feed;
+  const attention = needsAttention(runs, today);
+  if (!attention.length) return null;
+  return (
+    <Column as="section" aria-labelledby={id} fillWidth gap="12">
+      <Heading as="h2" id={id} textVariant="heading-strong-l">{f.attention}</Heading>
+      <Column as="ul" fillWidth gap="8" margin="0" padding="0" style={{ listStyle: "none" }}>
+        {attention.map((run) => (
+          <Row as="li" key={run.id} fillWidth>
+            <Card fillWidth href={runnerHref(lang, run)} radius="l" padding="12" gap="12" vertical="center" background="brand-alpha-weak" border="transparent">
+              <Icon name={run.pain ? "warning" : "calendar"} size="s" onBackground="brand-medium" />
+              <Column flex={1} minWidth={0} gap="2">
+                <Text textVariant="label-strong-m">{run.athlete.name}</Text>
+                <Text textVariant="body-default-s" onBackground="neutral-medium">
+                  {[run.pain ? `${f.pain}: ${run.pain}` : `${f.outcome.missed}: ${run.workout.name}`, dayText(run.day, lang, { day: "numeric", month: "short" })].join(" · ")}
+                </Text>
+              </Column>
+              <Icon name="chevronRight" size="s" onBackground="neutral-medium" />
+            </Card>
+          </Row>
+        ))}
+      </Column>
     </Column>
   );
 }
@@ -76,7 +82,7 @@ function Post({ run, today }: { run: FeedRun; today: string }) {
           </SmartLink>
           <Text textVariant="body-default-s" onBackground="neutral-medium">{day}</Text>
         </Column>
-        <Tag size="s" tone={run.outcome === "done" ? "brand" : "neutral"} prefixIcon={run.outcome === "done" ? "check" : undefined}>{f.outcome[run.outcome]}</Tag>
+        <Pill size="s" tone={run.outcome === "done" ? "brand" : "neutral"} prefixIcon={run.outcome === "done" ? "check" : undefined}>{f.outcome[run.outcome]}</Pill>
       </Row>
 
       <Column gap="8">
@@ -96,9 +102,9 @@ function Post({ run, today }: { run: FeedRun; today: string }) {
       )}
       {result && (
         <Row gap="8" wrap>
-          <Tag size="m">{f.feeling[result.feeling - 1]}</Tag>
-          <Tag size="m">{`${f.effort} ${result.effort}/10`}</Tag>
-          {run.pain && <Tag size="m" prefixIcon="warning">{`${f.pain}: ${run.pain}`}</Tag>}
+          <Pill size="m">{f.feeling[result.feeling - 1]}</Pill>
+          <Pill size="m">{`${f.effort} ${result.effort}/10`}</Pill>
+          {run.pain && <Pill size="m" prefixIcon="warning">{`${f.pain}: ${run.pain}`}</Pill>}
         </Row>
       )}
 

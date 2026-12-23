@@ -3,7 +3,6 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { CoachHome } from "@/components/coaching/CoachHome";
-import { RunFeed } from "@/components/coaching/RunFeed";
 import { localePath, type Locale } from "@/i18n";
 import { pageLang } from "@/i18n/server";
 import { coachingEnabled, getAccess } from "@/lib/coaching/access";
@@ -37,12 +36,12 @@ async function Runners({ lang }: { lang: Locale }) {
   if (!access.coach) redirect(localePath(lang, "/coach"));
   const today = todayIn(new Date());
   const [athletes, runs] = await Promise.all([menuAthletes(), feedRuns(access.db, access.userId, today)]);
-  return <CoachHome athletes={athletes} feed={runs.length ? <RunFeed runs={runs} today={today} /> : undefined} />;
+  return <CoachHome athletes={athletes} runs={runs} today={today} />;
 }
 
 /** Finished runs can't be stored yet, so only demo runners have any, and those are made up. */
 async function feedRuns(db: Db, coachId: string, today: string) {
   const demo = (await listAthletes(db, coachId)).filter((a) => a.demo);
   return mergeRuns(await Promise.all(demo.map(async ({ id, profile }) =>
-    demoRuns({ id, name: profile.name, injuries: profile.injuries }, (await listPlan(db, { coachId, athleteId: id }, addDays(today, -14), today)) ?? [], today))));
+    demoRuns({ id, name: profile.name, injuries: profile.injuries, hours: profile.hours }, (await listPlan(db, { coachId, athleteId: id }, addDays(today, -14), today)) ?? [], today))));
 }
