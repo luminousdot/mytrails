@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { TopBar } from "../../../components/TopBar";
 import { NotCoach } from "../../../components/coaching/NotCoach";
 import { localePath, type Locale } from "../../../i18n";
 import { pageLang } from "../../../i18n/server";
@@ -11,7 +12,7 @@ type Props = { params: Promise<{ lang: string }> };
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-/** Sends a coach to their runners, a runner to their plan, and anyone else to the page explaining the pilot. */
+/** Sends a coach to their runners and a runner to their plan. Anyone else sees the site's own menu and what the pilot is. */
 export default async function CoachPage({ params }: Props) {
   if (!coachingEnabled()) notFound();
   const { lang } = await pageLang(params);
@@ -25,5 +26,10 @@ async function Route({ lang }: { lang: Locale }) {
   if (access.kind === "signed-out") redirect(`${localePath(lang, "/login")}?next=${encodeURIComponent(localePath(lang, "/coach"))}`);
   if (access.coach) redirect(localePath(lang, "/coach/athletes"));
   if (access.athlete) redirect(localePath(lang, "/coach/training"));
-  return <main id="main" style={{ display: "flex", justifyContent: "center", padding: "0 16px" }}><NotCoach /></main>;
+  return (
+    <>
+      <TopBar />
+      <main id="main" style={{ display: "flex", justifyContent: "center", padding: "0 16px" }}><NotCoach /></main>
+    </>
+  );
 }

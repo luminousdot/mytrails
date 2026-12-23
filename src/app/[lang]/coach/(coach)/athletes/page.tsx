@@ -3,7 +3,6 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { CoachHome } from "@/components/coaching/CoachHome";
-import { NotCoach } from "@/components/coaching/NotCoach";
 import { localePath, type Locale } from "@/i18n";
 import { pageLang } from "@/i18n/server";
 import { coachingEnabled, getAccess } from "@/lib/coaching/access";
@@ -28,6 +27,7 @@ async function Runners({ lang }: { lang: Locale }) {
   const access = await getAccess();
   if (access.kind === "off") notFound();
   if (access.kind === "signed-out") redirect(`${localePath(lang, "/login")}?next=${encodeURIComponent(localePath(lang, "/coach/athletes"))}`);
-  if (!access.coach) return <NotCoach />;
+  // Not a coach: /coach knows where they belong, without the coach's menu.
+  if (!access.coach) redirect(localePath(lang, "/coach"));
   return <CoachHome athletes={await menuAthletes()} />;
 }
