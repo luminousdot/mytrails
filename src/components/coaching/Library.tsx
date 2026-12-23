@@ -1,12 +1,14 @@
 "use client";
 
-import { Button, Column, Dialog, EmptyState, Heading, Icon, Input, Row, Text } from "@once-ui-system/core";
+import { Button, Column, Dialog, EmptyState, Heading, Icon, Input, Row, Text, ToggleButton, useSidebar } from "@once-ui-system/core";
+import { createPortal } from "react-dom";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { fill } from "../../i18n";
 import { matches } from "../../lib/coaching/describe";
 import { desk, startDesk, type Action, type View } from "../../lib/coaching/desk";
 import type { SavedWorkout } from "../../lib/coaching/library";
 import { deleteWorkout, restoreWorkout, saveWorkout } from "./api";
+import { useSidePanel } from "./CoachShell";
 import { ChangeWorkout } from "./ChangeWorkout";
 import { Live } from "./Live";
 import { Note } from "./Note";
@@ -40,6 +42,8 @@ export function Library({ saved, canType }: { saved: SavedWorkout[]; canType: bo
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const editors = useRef(0);
+  const sidePanel = useSidePanel();
+  const { collapsed } = useSidebar();
 
   useEffect(() => {
     if (!dirty) return;
@@ -51,9 +55,9 @@ export function Library({ saved, canType }: { saved: SavedWorkout[]; canType: bo
   const tags = useMemo(() => {
     const count = new Map<string, number>();
     for (const w of workouts) for (const name of w.tags) count.set(name, (count.get(name) ?? 0) + 1);
-    return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8).map(([name]) => name);
+    return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
   }, [workouts]);
-  const activeTag = tag && tags.includes(tag) ? tag : null;
+  const activeTag = tag && tags.some(([name]) => name === tag) ? tag : null;
   const shown = workouts.filter((w) => matches(w, query) && (!activeTag || w.tags.includes(activeTag)));
   const current = view.mode === "type" ? null : (workouts.find((w) => w.id === view.id) ?? null);
   const earlier = current ? state.earlier[current.id]?.at(-1) : undefined;
@@ -132,6 +136,25 @@ export function Library({ saved, canType }: { saved: SavedWorkout[]; canType: bo
 
   return (
     <>
+      {sidePanel && createPortal((
+        <>
+          <Heading as="h2" textVariant="label-strong-m">{c.title}</Heading>
+          {workouts.length > 0 && (
+            <Input id="panel-library-search" type="search" size="s" placeholder={c.library.search} aria-label={c.library.search}
+              prefix={<Icon name="search" size="s" onBackground="neutral-medium" />} value={query} onValueChange={setQuery} />
+          )}
+          <Column role="group" aria-label={c.library.tags} fillWidth gap="2">
+            {([[null, workouts.length], ...tags] as [string | null, number][]).map(([name, count]) => (
+              <ToggleButton key={name ?? ""} fillWidth horizontal="start" selected={activeTag === name} aria-pressed={activeTag === name} onClick={() => setTag(name)}>
+                <Row fillWidth horizontal="between" vertical="center" gap="12">
+                  <Text textVariant="label-default-s" truncate>{name ?? c.library.all}</Text>
+                  <Text textVariant="body-default-xs" onBackground="neutral-medium" data-tabular>{count}</Text>
+                </Row>
+              </ToggleButton>
+            ))}
+          </Column>
+        </>
+      ), sidePanel)}
       <Heading as="h1" textVariant="display-strong-s">{c.title}</Heading>
       <Row fillWidth gap="24" vertical="start" m={{ direction: "column-reverse" }}>
         <Column flex={5} fillWidth gap="16">
@@ -139,15 +162,18 @@ export function Library({ saved, canType }: { saved: SavedWorkout[]; canType: bo
             <EmptyState title={c.library.emptyTitle} description={c.library.emptyText} paddingY="40" />
           ) : (
             <>
+              {/* The side panel has these where it shows. */}
+              <Column hide={!collapsed} m={{ hide: false }} fillWidth gap="16">
               <Input id="library-search" type="search" size="s" label={c.library.search} prefix={<Icon name="search" size="s" />} value={query} onValueChange={setQuery} />
               {tags.length > 1 && (
                 <Row role="group" aria-label={c.library.tags} gap="4" wrap>
-                  {tags.map((name) => (
+                  {tags.map(([name]) => (
                     <Button key={name} size="s" variant={activeTag === name ? "primary" : "subtle"} aria-pressed={activeTag === name}
                       onClick={() => setTag(activeTag === name ? null : name)}>{name}</Button>
                   ))}
                 </Row>
               )}
+              </Column>
               {shown.length === 0 ? (
                 <EmptyState title={c.library.noneTitle} description={c.library.noneText} paddingY="40"
                   action={<Button variant="secondary" onClick={clearSearch}>{c.library.clear}</Button>} />

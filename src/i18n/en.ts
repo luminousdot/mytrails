@@ -1465,6 +1465,7 @@ export const en = {
       myPlan: "My plan",
       coachSide: "Coaching",
       home: "Home",
+      raceAhead: "Race ahead",
       collapse: "Fold the menu",
       expand: "Open the menu",
       runnerPages: "Runner's pages",
@@ -1678,6 +1679,7 @@ export const en = {
     library: {
       search: "Search",
       tags: "Show only",
+      all: "All workouts",
       isNew: "New",
       neverUsed: "Not used yet",
       used: "Last used {date}",

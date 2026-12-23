@@ -1462,6 +1462,7 @@ export const sr: Dictionary = {
       myPlan: "Moj plan",
       coachSide: "Treniranje",
       home: "Početna",
+      raceAhead: "Pred trkom",
       collapse: "Skupi meni",
       expand: "Raširi meni",
       runnerPages: "Strane trkača",
@@ -1675,6 +1676,7 @@ export const sr: Dictionary = {
     library: {
       search: "Traži",
       tags: "Prikaži samo",
+      all: "Svi treninzi",
       isNew: "Nov",
       neverUsed: "Još nije korišćen",
       used: "Korišćen {date}",

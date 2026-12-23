@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, Button, Card, Column, EmptyState, Heading, Icon, Input, Row, Text } from "@once-ui-system/core";
+import { Avatar, Button, Card, Column, EmptyState, Heading, Icon, Input, Row, Text, useSidebar } from "@once-ui-system/core";
 import { useState } from "react";
 import { fill, localePath } from "../../i18n";
 import type { FeedRun } from "../../lib/coaching/demoRuns";
@@ -11,19 +11,20 @@ import { Pill } from "./Pill";
 import { Attention, RunFeed } from "./RunFeed";
 import { useWords } from "./useWords";
 
-/** The coach's Home: their runners, by name, and beside them the feed of what they did. Choosing one opens their calendar. */
+/** The coach's Home: who needs attention and the feed of what runners did, or the runners alone while there is no feed. */
 export function CoachHome({ athletes, runs, today }: { athletes: MenuAthlete[]; runs: FeedRun[]; today: string }) {
   const { lang, c } = useWords();
   const m = c.menu;
+  const { collapsed } = useSidebar();
   const [query, setQuery] = useState("");
   const [inviting, setInviting] = useState(false);
   const words = fold(query).split(/\s+/).filter(Boolean);
   const shown = athletes.filter((a) => words.every((w) => fold(a.name).includes(w)));
   const invite = <Button size="s" variant="secondary" prefixIcon="plus" onClick={() => setInviting(true)}>{m.invite}</Button>;
   const list = (
-    <Column maxWidth="s" gap="24" style={runs.length ? { flex: "0 1 22rem", minWidth: 0 } : undefined} m={{ style: { flex: "none" }, maxWidth: undefined }}>
+    <Column maxWidth="s" gap="24">
       <Row fillWidth horizontal="between" vertical="center" gap="16" wrap>
-        <Heading as="h1" textVariant="display-strong-s">{m.athletes}</Heading>
+        <Heading as={runs.length ? "h2" : "h1"} textVariant={runs.length ? "heading-strong-l" : "display-strong-s"}>{m.athletes}</Heading>
         {athletes.length > 0 && invite}
       </Row>
       {athletes.length === 0 ? (
@@ -60,14 +61,12 @@ export function CoachHome({ athletes, runs, today }: { athletes: MenuAthlete[]; 
   );
   if (!runs.length) return list;
   return (
-    <Row fillWidth gap="32" vertical="start" m={{ direction: "column" }}>
-      {/* On a narrow screen it comes before the runners, however many there are. */}
-      <Column hide fillWidth m={{ hide: false }}><Attention id="attention-top" runs={runs} today={today} /></Column>
-      {list}
-      <Column flex={1} minWidth={0} maxWidth="s" gap="32" m={{ fillWidth: true }}>
-        <Column fillWidth m={{ hide: true }}><Attention id="attention" runs={runs} today={today} /></Column>
-        <RunFeed runs={runs} today={today} />
-      </Column>
-    </Row>
+    <Column maxWidth="s" gap="32">
+      <Heading as="h1" textVariant="display-strong-s">{m.home}</Heading>
+      <Attention runs={runs} today={today} />
+      {/* The sidebar lists the runners where it has room for names. */}
+      <Column hide={!collapsed} m={{ hide: false }} fillWidth>{list}</Column>
+      <RunFeed runs={runs} today={today} />
+    </Column>
   );
 }

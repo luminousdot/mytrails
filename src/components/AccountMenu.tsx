@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Dropdown, IconButton, Avatar, Column, User, VisuallyHidden, Icon, Line, Option, Row, SegmentedControl, Text, ThemeSwitcher, useStyle } from "@once-ui-system/core";
+import { Button, Dropdown, type DropdownProps, IconButton, Avatar, Column, User, VisuallyHidden, Icon, Line, Option, Row, SegmentedControl, Text, ThemeSwitcher, useStyle } from "@once-ui-system/core";
 import { usePathname, useRouter } from "next/navigation";
 import { localePath, locales, switchLocale, type Locale } from "../i18n";
 import { useI18n } from "../i18n/I18nProvider";
@@ -14,9 +14,10 @@ export type Viewer = "runner" | "organizer";
  * The one control on the right of every header. The menu holds the account
  * (sign in, or who you are, My page and Sign out), the superadmin's tools
  * (review, Theme lab, and the race page's runner/organiser view when `viewer`
- * is given), and the site settings: language and light/dark.
+ * is given), and the site settings: language and light/dark. With `named` it is a
+ * row with the name and address, for the foot of a side menu.
  */
-export function AccountMenu({ viewer }: { viewer?: Viewer }) {
+export function AccountMenu({ viewer, named, placement = "bottom-end" }: { viewer?: Viewer; named?: boolean; placement?: DropdownProps["placement"] }) {
   const { t, lang } = useI18n();
   const h = t.raceHeader;
   const pathname = usePathname();
@@ -110,8 +111,9 @@ export function AccountMenu({ viewer }: { viewer?: Viewer }) {
 
   return (
     <User
-      placement="bottom-end"
+      placement={placement}
       minWidth={264}
+      {...(named && { name: session.user.name || who, subline: session.user.name && who !== session.user.name ? who : undefined })}
       onSelect={onSelect}
       // Once UI's Avatar throws if it gets both a photo and initials, so pass only one.
       avatarProps={

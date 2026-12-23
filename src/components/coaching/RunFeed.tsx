@@ -34,15 +34,15 @@ export function RunFeed({ runs, today }: { runs: FeedRun[]; today: string }) {
   );
 }
 
-/** Runners with pain or a missed run, before anything else. Shown in one of two places, so each needs its own `id`. */
-export function Attention({ id, runs, today }: { id: string; runs: FeedRun[]; today: string }) {
+/** Runners with pain or a missed run, before anything else. */
+export function Attention({ runs, today }: { runs: FeedRun[]; today: string }) {
   const { lang, c } = useWords();
   const f = c.feed;
   const attention = needsAttention(runs, today);
   if (!attention.length) return null;
   return (
-    <Column as="section" aria-labelledby={id} fillWidth gap="12">
-      <Heading as="h2" id={id} textVariant="heading-strong-l">{f.attention}</Heading>
+    <Column as="section" aria-labelledby="attention" fillWidth gap="12">
+      <Heading as="h2" id="attention" textVariant="heading-strong-l">{f.attention}</Heading>
       <Column as="ul" fillWidth gap="8" margin="0" padding="0" style={{ listStyle: "none" }}>
         {attention.map((run) => (
           <Row as="li" key={run.id} fillWidth>

@@ -4,7 +4,7 @@ import {
   Avatar, Background, Button, ChatComposer, ChatMessage, ChatMessageList, Column, Drawer, Heading, IconButton, Row, SmartLink, Text,
   TypingIndicator, useLayout,
 } from "@once-ui-system/core";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { fill, localePath, plural } from "../../i18n";
 import { COACH_QUESTIONS, RUNNER_QUESTIONS, daysFor, daysUntil, lastWeeks, latestNotes, matchQuestion, weekFrom, type Question } from "../../lib/coaching/assistant";
 import { addDays, mondayOf, todayIn, type Planned } from "../../lib/coaching/days";
@@ -21,6 +21,7 @@ type Turn = { id: string; text: string; answer: Answer | null };
 // A beat of "thinking", so an answer reads as a reply and not a jump.
 const THINK_MS = 500;
 const HOME = "home";
+const noChange = () => () => {};
 
 /**
  * The assistant on the right of every coach screen. A demo: it answers a few questions
@@ -29,7 +30,13 @@ const HOME = "home";
  */
 export function Assistant({ athletes }: { athletes: MenuAthlete[] }) {
   const { c } = useWords();
-  const { runnerId, docked, drawer, expanded, close } = useAssistant();
+  const assistant = useAssistant();
+  const { runnerId, expanded, close } = assistant;
+  // This part arrives after the frame, so the coach may have opened or closed it already.
+  // Its first render still has to match the server's: open beside a runner, otherwise closed.
+  const ready = useSyncExternalStore(noChange, () => true, () => false);
+  const docked = ready ? assistant.docked : runnerId !== null;
+  const drawer = ready && assistant.drawer;
   const { maxWidth } = useLayout();
   const [chats, setChats] = useState<Record<string, Turn[]>>({});
   const answer = useAnswers(athletes);
