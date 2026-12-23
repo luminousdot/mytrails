@@ -22,7 +22,7 @@ export type SideLink = { href: string; icon: IconName; label: string; current: b
 const PanelContext = createContext<HTMLElement | null>(null);
 export const useSidePanel = () => useContext(PanelContext);
 
-type FrameProps = Omit<MenuProps, "children"> & {
+type FrameProps = Omit<MenuProps, "children" | "onSite"> & {
   /** The second level. */
   panel: ReactNode;
   /** The second level above the page, wherever the panel is away. */
@@ -61,7 +61,7 @@ export function SideFrame({ panel, strip, panelNode, onPanel, contentWidth, asid
           </Row>
         </Row>
         <Row fillWidth flex={1} minHeight={0} padding="8" gap="8" s={{ paddingTop: "0" }}>
-          <SideMenu {...menu}>
+          <SideMenu {...menu} onSite={() => setSite(true)}>
             {panel}
             <Column ref={onPanel} fillWidth gap="16" />
           </SideMenu>
@@ -93,6 +93,8 @@ type MenuProps = {
   assistant?: { shown: boolean; toggle: () => void; label: string };
   /** The invite button's words, for a coach. */
   invite?: string;
+  /** Opens the drawer with the site's pages. */
+  onSite: () => void;
   /** The place has no second level, so there is only the rail and nothing to fold. */
   bare?: boolean;
   folded: boolean;
@@ -105,7 +107,7 @@ type MenuProps = {
  * bottom. Without the block's borders, as everywhere on the site. On a tablet, or folded,
  * only the rail stays.
  */
-function SideMenu({ label, home, invite, places, children, assistant, bare = false, folded: closed, onFold }: MenuProps) {
+function SideMenu({ label, home, invite, places, children, assistant, onSite, bare = false, folded: closed, onFold }: MenuProps) {
   const { t } = useI18n();
   const m = t.coaching.menu;
   const [inviting, setInviting] = useState(false);
@@ -127,7 +129,11 @@ function SideMenu({ label, home, invite, places, children, assistant, bare = fal
             style={assistant.shown ? { background: "var(--neutral-alpha-medium)" } : undefined} />
         )}
         <Row paddingY="8" fillWidth horizontal="center"><Line width="24" background="neutral-alpha-medium" /></Row>
-        <SiteRail />
+        <Row m={{ hide: true }}><SiteRail /></Row>
+        {/* A tablet has no hover to name the icons, so it gets the drawer with names. */}
+        <Row hide m={{ hide: false }}>
+          <IconButton icon="menu" size="l" variant="ghost" aria-label={app.name} tooltip={app.name} tooltipPosition="right" onClick={onSite} />
+        </Row>
         <Column flex={1} vertical="end" horizontal="center" gap="8">
           <Row hide={bare} m={{ hide: true }}>
             <IconButton icon="sidebar" size="l" variant="ghost" aria-label={fold} aria-expanded={!folded} tooltip={fold} tooltipPosition="right"
@@ -169,7 +175,7 @@ export function PageLinks({ title, pages }: { title: string; pages: readonly Sid
 function useSitePages() {
   const { lang, t } = useI18n();
   const pages = [
-    ["/", "mountains", t.coaching.menu.racesHome], ["/calendar", "calendar", t.nav.calendar], ["/series", "flag", t.series.nav],
+    ["/", "mountains", t.coaching.menu.racesHome], ["/calendar", "medal", t.nav.calendar], ["/series", "flag", t.series.nav],
     ["/my-races", "bookmark", t.myRaces.nav], ["/blog", "newspaper", t.blog.nav],
   ] as const;
   const tools = [...TOOLS.map((tool) => ({ path: tool.path, label: t.tools[tool.key].title })), { path: "/tools", label: t.tools.allTools }];
@@ -198,7 +204,7 @@ function SiteRail() {
   );
 }
 
-/** The same pages with their names, in the phone's drawer. */
+/** The same pages with their names, in the drawer on a phone or tablet. */
 function SiteLinks() {
   const { t } = useI18n();
   const { pages, tools } = useSitePages();

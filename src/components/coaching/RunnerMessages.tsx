@@ -19,8 +19,11 @@ export function RunnerMessages({ runner, demo, start, today }: { runner: string;
   const m = c.messages;
   const [messages, setMessages] = useState(start);
   const end = useRef<HTMLDivElement>(null);
-  // Opens at the latest message, and stays there as the coach writes.
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [messages.length]);
+  // Opens at the latest message, and stays there as the coach writes. A phone opens at the
+  // top, where the runner's other pages are.
+  useEffect(() => {
+    if (messages.length > start.length || matchMedia("(min-width: 769px)").matches) end.current?.scrollIntoView({ block: "end" });
+  }, [messages.length, start.length]);
   const day = (d: string) => (d === today ? c.board.todayShort : dayText(d, lang, { weekday: "short", day: "numeric", month: "short" }));
   return (
     <Column maxWidth="s" gap="16">
