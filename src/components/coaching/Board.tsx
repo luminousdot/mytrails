@@ -14,7 +14,7 @@ import { RaceDialog } from "./RaceDialog";
 import { WorkoutEditor, type Saved, type Store } from "./WorkoutEditor";
 import { BoardList } from "./BoardList";
 import { BoardMonth } from "./BoardMonth";
-import { BoardPanel, PickList, PlannedDetail } from "./BoardPanel";
+import { BoardPanel, ExtraDetail, PickList, PlannedDetail } from "./BoardPanel";
 import { byOrder, dayText, type BoardApi } from "./boardKit";
 import "./board.css";
 import { useWords } from "./useWords";
@@ -234,6 +234,7 @@ export function Board({ athleteId, name, today, plan, runs: startRuns, races: st
   }
 
   const open = s.open ? s.plan.find((p) => p.id === s.open) ?? null : null;
+  const openExtra = s.open ? runs.find((r) => !r.plannedId && r.id === s.open) ?? null : null;
   const dayEntries = useMemo(() => (menu ? s.plan.filter((p) => p.day === menu.day).sort(byOrder) : []), [menu, s.plan]);
 
   if (ended)
@@ -276,8 +277,9 @@ export function Board({ athleteId, name, today, plan, runs: startRuns, races: st
       </Row>
       <Column className="board-narrow" fillWidth><BoardList b={api} /></Column>
 
-      <Dialog open={!!open && narrow} onClose={() => api.open(null)} title={w.workout} closeLabel={w.close}>
+      <Dialog open={!!(open || openExtra) && narrow} onClose={() => api.open(null)} title={w.workout} closeLabel={w.close}>
         {open && <PlannedDetail b={api} planned={open} onBack={() => api.open(null)} backLabel={w.close} />}
+        {openExtra && <ExtraDetail run={openExtra} onBack={() => api.open(null)} backLabel={w.close} />}
       </Dialog>
 
       <Dialog open={!!menu} onClose={() => setMenu(null)} title={menu ? fill(w.dayMenu, { day: longDay(menu.day) }) : ""} closeLabel={w.close}>

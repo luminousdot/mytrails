@@ -6,7 +6,7 @@ import type { CSSProperties, DragEvent } from "react";
 import { fill } from "../../i18n";
 import { addDays, mondayOf, weekLoad, type Planned, type Race } from "../../lib/coaching/days";
 import type { FeedRun } from "../../lib/coaching/report";
-import { totals } from "../../lib/coaching/workout";
+import { clock, totals } from "../../lib/coaching/workout";
 import { byOrder, dayText, phaseFor, type BoardApi } from "./boardKit";
 import { useWords } from "./useWords";
 import { WorkoutBars } from "./WorkoutBars";
@@ -55,7 +55,15 @@ export function Entry({ planned, race, run, plain = false }: { planned?: Planned
         <Text textVariant={race.main ? "label-strong-s" : "label-default-s"} onBackground={race.main ? "brand-strong" : "neutral-strong"} truncate>{race.name}</Text>
       </Row>
     );
-  if (!planned) return null;
+  if (!planned && !run) return null;
+  if (!planned)
+    return (
+      <Column as="span" fillWidth minWidth="0" gap="4">
+        <Text textVariant="label-strong-s" truncate>{run!.workout.name}</Text>
+        {run!.result?.seconds && <Text textVariant="label-default-s" data-tabular>{clock(run!.result.seconds)}</Text>}
+        <Mark run={run!} />
+      </Column>
+    );
   if (planned.kind === "rest") return <Text data-rest textVariant="label-default-s" onBackground="neutral-medium">{w.rest}</Text>;
   if (planned.kind === "note")
     return (
@@ -71,13 +79,21 @@ export function Entry({ planned, race, run, plain = false }: { planned?: Planned
       <span style={{ opacity: planned.status === "draft" ? 0.55 : 1 }}><WorkoutBars items={items} /></span>
       <Text textVariant="label-default-s" data-tabular>{total(items)}</Text>
       {run ? (
-        <Row as="span" gap="4" vertical="center">
-          {run.outcome === "done" && !run.pain && <Icon name="check" size="xs" onBackground="brand-medium" />}
-          {run.pain && <Icon name="warning" size="xs" onBackground="brand-medium" aria-label={c.feed.pain} />}
-          <Text textVariant="label-strong-s" onBackground={run.outcome === "done" ? "brand-medium" : "neutral-strong"}>{c.feed.outcome[run.outcome]}</Text>
-        </Row>
+        <Mark run={run} />
       ) : !plain && <Text textVariant="label-default-s" onBackground="neutral-medium">{planned.status === "draft" ? w.draft : w.published}</Text>}
     </Column>
+  );
+}
+
+/** How it went, in a word. */
+function Mark({ run }: { run: FeedRun }) {
+  const { c } = useWords();
+  return (
+    <Row as="span" gap="4" vertical="center">
+      {run.outcome === "done" && !run.pain && <Icon name="check" size="xs" onBackground="brand-medium" />}
+      {run.pain && <Icon name="warning" size="xs" onBackground="brand-medium" aria-label={c.feed.pain} />}
+      <Text textVariant="label-strong-s" onBackground={run.outcome === "done" ? "brand-medium" : "neutral-strong"}>{c.feed.outcome[run.outcome]}</Text>
+    </Row>
   );
 }
 
@@ -102,6 +118,7 @@ export function BoardMonth({ b }: { b: BoardApi }) {
       const title = p.kind === "workout" ? (p.workout?.name ?? "") : p.kind === "note" ? (p.note?.title ?? "") : w.rest;
       return { id: p.id, title, start: local(p.day), end: local(addDays(p.day, 1)), allDay: true, editable: b.canPlan(p.day), planned: p, run: b.runs.find((r) => r.plannedId === p.id) };
     }),
+    ...b.runs.filter((r) => !r.plannedId).map((r) => ({ id: r.id, title: r.workout.name, start: local(r.day), end: local(addDays(r.day, 1)), allDay: true, editable: false, run: r })),
   ];
   return (
     <Column className="training-month" gap="16" minWidth="0" style={{ flex: "1 1 0", width: "100%" }}
@@ -131,7 +148,7 @@ export function BoardMonth({ b }: { b: BoardApi }) {
         onDateChange={(d) => b.focus(key(d))} locale={lang === "sr" ? "sr-Latn-RS" : "en-GB"} now={local(b.s.today)} maxEventsPerDay={3}
         labels={{ today: w.today, previous: w.previous, next: w.next, allDay: w.allDay, more: (n) => fill(w.more, { n }) }} aria-label={w.label}
         style={{ "--calendar-line": "transparent" } as CSSProperties}
-        onEventSelect={(e) => { b.focus(e.planned?.day ?? e.race?.day ?? b.s.focus); if (e.planned) b.open(e.planned.id); else if (e.race) b.openDay(e.race.day); }}
+        onEventSelect={(e) => { b.focus(e.planned?.day ?? e.race?.day ?? e.run?.day ?? b.s.focus); if (e.planned) b.open(e.planned.id); else if (e.run) b.open(e.run.id); else if (e.race) b.openDay(e.race.day); }}
         onSlotSelect={({ start }) => {
           const day = key(start);
           b.focus(day);

@@ -1,9 +1,20 @@
 // What a runner says about a workout, and the runs every screen shows. Pure: no database, no React.
-import { addDays } from "./days.ts";
+import { addDays, type Planned } from "./days.ts";
 import { totals, type Item, type Workout } from "./workout.ts";
 
 export type Outcome = "done" | "partly" | "missed";
 export type Feeling = 1 | 2 | 3 | 4 | 5;
+
+export type Lap = { seconds: number; km: number | null; climb: number | null; heart: number | null };
+
+/** What only a watch's file knows. All null when the figures were typed. */
+export type FromFile = {
+  /** When the run started, as an ISO time. Tells one run from another. */
+  start: string | null;
+  climb: number | null;
+  heart: number | null;
+  laps: Lap[] | null;
+};
 
 /** Null is always "didn't say", never "no" or zero. */
 export type Report = {
@@ -19,7 +30,7 @@ export type Report = {
   carbs: number | null;
   stomach: boolean | null;
   note: string;
-};
+} & FromFile;
 
 export type FeedRun = {
   id: string;
@@ -34,9 +45,8 @@ export type FeedRun = {
   outcome: Outcome;
   /** Null when the run was missed. */
   result: {
-    seconds: number | null; km: number | null; climb: number | null; heart: number | null; effort: number; feeling: Feeling | null;
-    carbs: number | null; stomach: boolean | null;
-  } | null;
+    seconds: number | null; km: number | null; effort: number; feeling: Feeling | null; carbs: number | null; stomach: boolean | null;
+  } & FromFile | null;
   pain: string | null;
   note: string;
 };
@@ -44,11 +54,15 @@ export type FeedRun = {
 export const OUTCOMES: Outcome[] = ["done", "partly", "missed"];
 export const MAX_NOTE = 2000;
 export const MAX_PAIN = 300;
+export const MAX_NAME = 80;
+export const MAX_LAPS = 500;
+const MAX_SECONDS = 72 * 3600;
+const TYPED: FromFile = { start: null, climb: null, heart: null, laps: null };
 
 /** Long enough that what the runner ate matters: planned over 90 minutes. */
 export const asksFuel = (items: Item[]) => totals(items).seconds > 90 * 60;
 
-const nothing = Symbol("bad");
+const nothing: unique symbol = Symbol("bad");
 type Maybe<T> = T | null | typeof nothing;
 function number(x: unknown, min: number, max: number, whole = true): Maybe<number> {
   if (x === null || x === undefined) return null;
@@ -59,6 +73,31 @@ function text(x: unknown, max: number): Maybe<string> {
   return typeof x === "string" && x.trim().length <= max ? x.trim() : nothing;
 }
 
+function cleanLap(x: unknown): Lap | null {
+  if (!x || typeof x !== "object") return null;
+  const l = x as Record<string, unknown>;
+  const seconds = number(l.seconds, 1, MAX_SECONDS);
+  const km = number(l.km, 0, 500, false);
+  const climb = number(l.climb, 0, 30000);
+  const heart = number(l.heart, 20, 250);
+  if (seconds === null || seconds === nothing || km === nothing || climb === nothing || heart === nothing) return null;
+  return { seconds, km, climb, heart };
+}
+
+/** Without a start there was no file, so climb, heart rate and laps are dropped. Null when unfit. */
+function cleanFile(r: Record<string, unknown>): FromFile | null {
+  if (r.start === null || r.start === undefined) return TYPED;
+  const at = typeof r.start === "string" ? Date.parse(r.start) : NaN;
+  if (!(at > Date.UTC(2000, 0, 1) && at < Date.now() + 86_400_000)) return null;
+  const climb = number(r.climb, 0, 30000);
+  const heart = number(r.heart, 20, 250);
+  const laps = r.laps ?? null;
+  if (climb === nothing || heart === nothing || (laps !== null && (!Array.isArray(laps) || laps.length > MAX_LAPS))) return null;
+  const clean = laps && (laps as unknown[]).map(cleanLap);
+  if (clean?.some((l) => !l)) return null;
+  return { start: new Date(at).toISOString(), climb, heart, laps: clean && clean.length > 1 ? (clean as Lap[]) : null };
+}
+
 /** A report fit to save, or null. A missed workout keeps only its note. */
 export function cleanReport(x: unknown): Report | null {
   if (!x || typeof x !== "object") return null;
@@ -67,17 +106,19 @@ export function cleanReport(x: unknown): Report | null {
   const note = text(r.note, MAX_NOTE);
   if (!outcome || note === nothing) return null;
   if (outcome === "missed")
-    return { outcome, effort: null, feeling: null, pain: null, seconds: null, km: null, carbs: null, stomach: null, note: note ?? "" };
+    return { outcome, effort: null, feeling: null, pain: null, seconds: null, km: null, carbs: null, stomach: null, note: note ?? "", ...TYPED };
   const effort = number(r.effort, 1, 10);
   const feeling = number(r.feeling, 1, 5);
   const pain = text(r.pain, MAX_PAIN);
-  const seconds = number(r.seconds, 1, 72 * 3600);
+  const seconds = number(r.seconds, 1, MAX_SECONDS);
   const km = number(r.km, 0.01, 500, false);
   const carbs = number(r.carbs, 0, 200);
   const stomach = r.stomach ?? null;
   if (effort === null || effort === nothing || feeling === nothing || pain === nothing || seconds === nothing || km === nothing || carbs === nothing) return null;
   if (stomach !== null && typeof stomach !== "boolean") return null;
-  return { outcome, effort, feeling: feeling as Feeling | null, pain, seconds, km, carbs, stomach, note: note ?? "" };
+  const file = cleanFile(r);
+  if (!file) return null;
+  return { outcome, effort, feeling: feeling as Feeling | null, pain, seconds, km, carbs, stomach, note: note ?? "", ...file };
 }
 
 /** What was reported, to change it. */
@@ -91,7 +132,17 @@ export const reportOf = (run: FeedRun): Report => ({
   carbs: run.result?.carbs ?? null,
   stomach: run.result?.stomach ?? null,
   note: run.note,
+  start: run.result?.start ?? null,
+  climb: run.result?.climb ?? null,
+  heart: run.result?.heart ?? null,
+  laps: run.result?.laps ?? null,
 });
+
+/** The workout a run from a file most likely was: the closest planned duration. */
+export function bestMatch(planned: Planned[], seconds: number): Planned | null {
+  const off = (p: Planned) => Math.abs(totals(p.workout?.items ?? []).seconds - seconds);
+  return planned.filter((p) => p.kind === "workout").reduce<Planned | null>((best, p) => (!best || off(p) < off(best) ? p : best), null);
+}
 
 /** Everyone's runs in one feed, newest first. */
 export const mergeRuns = (all: FeedRun[][]): FeedRun[] =>

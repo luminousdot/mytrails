@@ -28,6 +28,8 @@ function paint({ kind, level, build }: Bar): string {
 export function WorkoutBars({ items, size = "s" }: { items: Item[]; size?: "s" | "l" }) {
   const { c, line } = useWords();
   const parts = bars(items);
+  // A run nobody planned has no shape.
+  if (!parts.length) return null;
   return (
     <Row fillWidth vertical="end" gap={parts.length > 12 ? "1" : "2"} height={size === "l" ? "72" : "32"} role="img" aria-label={fill(c.shape, { steps: line(items) })}>
       {parts.map((b, i) => {

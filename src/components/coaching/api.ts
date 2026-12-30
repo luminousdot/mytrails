@@ -70,9 +70,13 @@ export const saveRace = (id: string | null, race: RaceInput & { main: boolean },
   call<{ race: Race }>(raceId ? `${races(id)}/${raceId}` : races(id), raceId ? "PUT" : "POST", { race });
 export const removeRace = (id: string | null, raceId: string) => call<{ ok: boolean }>(`${races(id)}/${raceId}`, "DELETE", {});
 
-// How a planned workout went, from the runner's side.
-export const saveReport = (plannedId: string, report: Report) => call<{ run: FeedRun }>(`/api/coaching/me/runs/${plannedId}`, "PUT", { report });
-export const removeReport = (plannedId: string) => call<{ ok: boolean }>(`/api/coaching/me/runs/${plannedId}`, "DELETE", {});
+// How a workout went, from the runner's side. `extra` is for a run nobody planned, and then the id is the run's own.
+export const saveReport = (id: string, report: Report, extra?: { day: string; name: string }) =>
+  call<{ run: FeedRun; twice: string }>(`/api/coaching/me/runs/${id}`, "PUT", { report, extra });
+export const removeReport = (id: string) => call<{ ok: boolean }>(`/api/coaching/me/runs/${id}`, "DELETE", {});
+/** What a run from a file could be, and the day it was added if it already was. */
+export const loadDay = (day: string, start: string) =>
+  call<{ planned: Planned[]; runs: FeedRun[]; twice: string | null }>(`/api/coaching/me/runs?day=${day}&start=${encodeURIComponent(start)}`, "GET");
 
 /** Whose conversation: the runner's id for a coach, null for the runner's own. */
 export type TalkTo = string | null;

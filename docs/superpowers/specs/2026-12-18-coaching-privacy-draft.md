@@ -1,6 +1,6 @@
 # Privacy policy: coaching section (draft)
 
-Draft by Claude for Vlada, 18 Dec 2026. **Not legal advice.** A qualified person checks this before anyone beyond Vlada joins coaching (spec, Privacy). Points marked **[check]** need their answer. Updated 30 Dec 2026 for reports, messages and emails (Step 3, parts 1 and 2); update again when the rest of Step 3 (watch files) and Step 4 (watch, the assistant) arrive.
+Draft by Claude for Vlada, 18 Dec 2026. **Not legal advice.** A qualified person checks this before anyone beyond Vlada joins coaching (spec, Privacy). Points marked **[check]** need their answer. Updated 30 Dec 2026 for reports, messages, emails and watch files (Step 3); update again when the rest of Step 3 (Garmin) and Step 4 (watch, the assistant) arrive.
 
 ---
 
@@ -17,6 +17,7 @@ Coaching is a small pilot: a coach plans your training at mytrail.run/coach. You
 - Your coaching: who your coach is, when it started and ended, who ended it, and when you agreed to each consent (sharing health data with your coach, the optional assistant), with the version of the text you agreed to.
 - Your plan: the workouts, rest days and notes your coach puts on your calendar.
 - What you report about a workout: whether you did it, effort, how you felt, pain, time, distance, stomach trouble, carbs and a note. Only what you choose to enter; effort is the one required answer for a run you did.
+- If you add a file from your watch: when the run started, time, distance, climb, average heart rate and laps. The file is read on your device. We never receive it, or where you ran.
 - Messages between you and your coach, comments and reactions on your runs, and how far each of you has read.
 - Whether you turned off emails about new messages.
 - Your mytrail.run account (email and sign-in), as for any account.
@@ -29,7 +30,7 @@ Invite links are stored only in scrambled form (a hash) and stop working after 7
 - You see everything your coach publishes. You don't see drafts until they are published, or the private notes your coach keeps for themselves. If you ask for all the data we hold about you, those notes may be included. **[check]**
 - Nobody else. The person who runs mytrail.run can reach the database to keep the service working, and doesn't look at coaching data otherwise.
 
-**Health data.** Injuries, effort, pain and stomach trouble now, and later heart rate, are health data. We store them only because you agree, separately, to share them with your coach. You can withdraw by ending coaching. **[check: legal basis under the Serbian Personal Data Protection Act (ZZPL) art. 17 and, for runners in the EU, GDPR art. 9(2)(a); whether a separate consent record is enough as is]**
+**Health data.** Injuries, effort, pain, stomach trouble and heart rate are health data. We store them only because you agree, separately, to share them with your coach. You can withdraw by ending coaching. **[check: legal basis under the Serbian Personal Data Protection Act (ZZPL) art. 17 and, for runners in the EU, GDPR art. 9(2)(a); whether a separate consent record is enough as is]**
 
 **Services we use**
 
@@ -64,6 +65,7 @@ Treniranje je mali pilot: trener pravi plan treninga na mytrail.run/coach. Pridr
 - Saradnju: ko ti je trener, kada je počela i završena, ko ju je prekinuo, i datum svake saglasnosti (deljenje podataka o zdravlju sa trenerom, opcioni asistent), sa verzijom teksta.
 - Plan: treninge, dane odmora i beleške koje trener stavi u kalendar.
 - Šta javiš o treningu: da li je urađen, napor, osećaj, bol, vreme, dužinu, probleme sa stomakom, ugljene hidrate i napomenu. Samo ono što odlučiš da upišeš; za trčanje koje je urađeno obavezan je jedino napor.
+- Ako dodaš fajl sa sata: kad je trčanje počelo, vreme, dužinu, uspon, prosečan puls i krugove. Fajl se čita na tvom uređaju. Ne dobijamo ni fajl ni kuda si trčao/la.
 - Poruke između tebe i trenera, komentare i reakcije na trčanja, i dokle je ko pročitao.
 - Da li su mejlovi o novim porukama isključeni.
 - Nalog na mytrail.run (email i prijava), kao za svaki nalog.
@@ -76,7 +78,7 @@ Linkovi za poziv čuvaju se samo u šifrovanom obliku (hash) i prestaju da rade 
 - Ti vidiš sve što trener objavi. Ne vidiš nacrte dok nisu objavljeni, ni privatne beleške koje trener vodi za sebe. Ako zatražiš sve podatke o sebi, te beleške mogu da budu uključene. **[proveriti]**
 - Niko drugi. Osoba koja vodi mytrail.run ima pristup bazi radi održavanja i inače ne gleda podatke o treniranju.
 
-**Podaci o zdravlju.** Povrede, napor, bol i problemi sa stomakom sada, a kasnije puls, jesu podaci o zdravlju. Čuvamo ih samo zato što posebno pristaješ da ih deliš sa trenerom. Pristanak povlačiš prekidom saradnje. **[proveriti: osnov po ZZPL čl. 17 i, za trkače iz EU, GDPR čl. 9(2)(a)]**
+**Podaci o zdravlju.** Povrede, napor, bol, problemi sa stomakom i puls jesu podaci o zdravlju. Čuvamo ih samo zato što posebno pristaješ da ih deliš sa trenerom. Pristanak povlačiš prekidom saradnje. **[proveriti: osnov po ZZPL čl. 17 i, za trkače iz EU, GDPR čl. 9(2)(a)]**
 
 **Servisi koje koristimo**
 

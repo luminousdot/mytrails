@@ -59,7 +59,7 @@ export function demoRuns(athlete: { id: string; name: string; injuries: string; 
           seconds, km: Math.round(km * 10) / 10, 
           // A workout set by its climb is done when the climb is, plus a little on the way there.
           climb: Math.round((plannedClimb ? plannedClimb * (seconds / plannedSeconds) + 10 + at("climb") * 40 : km * CLIMB_PER_KM[kind] * (0.8 + at("climb") * 0.4)) / 10) * 10,
-          heart: Math.round(128 + EFFORT[kind] * 5 + at("heart") * 8), effort: EFFORT[kind] + (at("effort") > 0.6 ? 1 : 0),
+          start: null, laps: null, heart: Math.round(128 + EFFORT[kind] * 5 + at("heart") * 8), effort: EFFORT[kind] + (at("effort") > 0.6 ? 1 : 0),
           feeling: outcome === "partly" ? 2 : at("feeling") > 0.6 ? 5 : at("feeling") > 0.2 ? 4 : 3,
           carbs: null, stomach: null,
         },

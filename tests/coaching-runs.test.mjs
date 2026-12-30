@@ -7,7 +7,7 @@ import * as L from "../src/lib/coaching/library.ts";
 import * as P from "../src/lib/coaching/people.ts";
 import * as N from "../src/lib/coaching/plan.ts";
 import * as R from "../src/lib/coaching/runs.ts";
-import { asksFuel, cleanReport, reportOf } from "../src/lib/coaching/report.ts";
+import { asksFuel, bestMatch, cleanReport, reportOf } from "../src/lib/coaching/report.ts";
 
 const dir = new URL("../db/coaching/", import.meta.url);
 const sql = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort().map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n");
@@ -110,4 +110,63 @@ test("remove, download and delete", async () => {
   assert.deepEqual(file.runs.map((r) => [r.day, r.pain, r.km]), [["2026-12-29", "Koleno", 6.4]]);
   await N.deleteAthlete(db, "v");
   assert.equal((await db.query("select 1 from coaching_runs")).rows.length, 0);
+});
+
+const lap = { seconds: 1200, km: 3.1, climb: 40, heart: 150 };
+const start = "2026-12-29T07:00:00.000Z";
+const watch = cleanReport({ ...said, start, climb: 310, heart: 151, laps: [lap, lap] });
+const extra = { day: "2026-12-29", name: "Uz Suvu planinu" };
+
+test("climb, heart rate and laps only come with a file", () => {
+  assert.deepEqual([watch.climb, watch.heart, watch.laps.length, watch.start], [310, 151, 2, start]);
+  const typed = cleanReport({ ...said, climb: 310, heart: 151, laps: [lap, lap] });
+  assert.deepEqual([typed.climb, typed.heart, typed.laps], [null, null, null]);
+  assert.equal(cleanReport({ ...said, start, laps: [lap] }).laps, null, "one lap says nothing");
+  for (const bad of [{ start: "juče" }, { start: "2050-01-01T00:00:00Z" }, { start, heart: 900 }, { start, laps: [{ seconds: "x" }] }, { start, laps: Array(501).fill(lap) }])
+    assert.equal(cleanReport({ ...said, ...bad }), null, JSON.stringify(bad).slice(0, 60));
+});
+
+test("the closest duration is the likeliest workout", () => {
+  const p = (id, seconds) => ({ id, kind: "workout", workout: { ...w, items: steps(seconds) } });
+  assert.equal(bestMatch([p("a", 1800), p("b", 5400), { id: "n", kind: "note" }], 5000).id, "b");
+  assert.equal(bestMatch([], 5000), null);
+});
+
+test("the same run is added once, whichever way it comes", async () => {
+  const [a, b] = [await planned("2026-12-28"), await planned("2026-12-29")];
+  const saved = await R.saveRun(db, "v", b.id, watch, today);
+  assert.deepEqual(reportOf(saved), watch);
+  assert.deepEqual(reportOf(await R.saveRun(db, "v", b.id, watch, today)), watch, "saving it again is fine");
+  const near = { ...watch, start: "2026-12-29T07:00:40.000Z" };
+  assert.deepEqual(await R.saveRun(db, "v", a.id, near, today), { twice: "2026-12-29" });
+  assert.deepEqual(await R.saveExtra(db, "v", crypto.randomUUID(), extra, near), { twice: "2026-12-29" });
+  assert.equal(await R.addedOn(db, "v", start), "2026-12-29");
+  assert.equal(await R.addedOn(db, "m", start), null, "another runner may run at the same time");
+  assert.ok((await R.saveExtra(db, "v", crypto.randomUUID(), extra, { ...watch, start: "2026-12-29T17:00:00.000Z" })).id, "a second run that day");
+});
+
+test("two saves of one file at once leave one run", async () => {
+  const both = await Promise.all([1, 2].map(() => R.saveExtra(db, "v", crypto.randomUUID(), extra, watch)));
+  assert.equal(both.filter((x) => "twice" in x).length, 1);
+  assert.equal((await R.myRuns(db, "v")).length, 1);
+});
+
+test("a run nobody planned", async () => {
+  const id = crypto.randomUUID();
+  const saved = await R.saveExtra(db, "v", id, extra, watch);
+  assert.deepEqual([saved.id, saved.plannedId, saved.workout.name, saved.day, saved.plannedSeconds], [id, null, "Uz Suvu planinu", "2026-12-29", 0]);
+  assert.deepEqual(await R.coachRuns(db, "z", "v"), [saved]);
+  assert.equal(await R.saveExtra(db, "m", id, extra, { ...watch, effort: 1 }), null, "another runner can't write over it");
+  assert.equal(await R.removeRun(db, "m", id), false);
+  assert.equal((await R.saveExtra(db, "v", id, extra, { ...watch, effort: 9 })).result.effort, 9);
+  assert.equal((await R.myRuns(db, "v")).length, 1);
+  assert.equal((await N.exportAthlete(db, "v")).runs[0].laps.length, 2);
+  assert.equal(await R.removeRun(db, "v", id), true);
+});
+
+test("a planned run can't be changed or removed as an unplanned one", async () => {
+  const p = await planned("2026-12-29");
+  const { id } = await R.saveRun(db, "v", p.id, said, today);
+  assert.equal(await R.saveExtra(db, "v", id, extra, watch), null);
+  assert.equal(await R.removeRun(db, "v", id), false);
 });
