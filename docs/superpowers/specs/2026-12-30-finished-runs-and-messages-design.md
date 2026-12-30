@@ -41,7 +41,7 @@ A coach can plan and publish, but hears nothing back. Until runs and messages ar
 - A comment on a run is a message that names the run. It shows under the run and in the conversation.
 - The five reactions already in the feed are stored, one of each per person per run.
 - An unread mark on Messages, for both sides. An open conversation looks for new messages every 20 seconds and when the window is looked at again. No live connection yet. (call)
-- An email says only that there is a new message and who wrote, never the text. At most one until the conversation is read, and it can be turned off in Settings. (call)
+- An email says only that there is a new message and who wrote, never the text. At most one until the conversation is read, and it can be turned off on the Messages page. (call; a coach has no Settings page)
 - A message that fails to send stays in the field with an error.
 - When coaching ends, the coach loses access at once. The runner can still read the conversation, but nobody can write.
 

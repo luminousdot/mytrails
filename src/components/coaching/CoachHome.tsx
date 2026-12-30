@@ -4,15 +4,16 @@ import { Avatar, Button, Card, Column, EmptyState, Heading, Icon, Input, Row, Te
 import { useState } from "react";
 import { fill, localePath } from "../../i18n";
 import type { FeedRun } from "../../lib/coaching/report";
+import type { Talk } from "../../lib/coaching/talk";
 import { fold } from "../../lib/race-utils";
 import { initials, raceLine, type MenuAthlete } from "./CoachShell";
 import { InviteDialog } from "./InviteDialog";
 import { Pill } from "./Pill";
-import { Attention, RunFeed } from "./RunFeed";
+import { Attention, NewMessages, RunFeed } from "./RunFeed";
 import { useWords } from "./useWords";
 
 /** The coach's Home: who needs attention and the feed of what runners did, or the runners alone while there is no feed. */
-export function CoachHome({ athletes, runs, today }: { athletes: MenuAthlete[]; runs: FeedRun[]; today: string }) {
+export function CoachHome({ athletes, runs, talk, today }: { athletes: MenuAthlete[]; runs: FeedRun[]; talk: Talk; today: string }) {
   const { lang, c } = useWords();
   const m = c.menu;
   const { collapsed } = useSidebar();
@@ -59,14 +60,15 @@ export function CoachHome({ athletes, runs, today }: { athletes: MenuAthlete[]; 
       <InviteDialog open={inviting} onClose={() => setInviting(false)} />
     </Column>
   );
-  if (!runs.length) return list;
+  if (!runs.length) return <Column maxWidth="s" gap="32"><NewMessages athletes={athletes} />{list}</Column>;
   return (
     <Column maxWidth="s" gap="32">
       <Heading as="h1" textVariant="display-strong-s">{m.home}</Heading>
+      <NewMessages athletes={athletes} />
       <Attention runs={runs} today={today} />
       {/* The sidebar lists the runners where it has room for names. */}
       <Column hide={!collapsed} m={{ hide: false }} fillWidth>{list}</Column>
-      <RunFeed runs={runs} today={today} />
+      <RunFeed runs={runs} talk={talk} today={today} />
     </Column>
   );
 }

@@ -9,6 +9,7 @@ import { coachingEnabled, getAccess } from "@/lib/coaching/access";
 import { todayIn } from "@/lib/coaching/days";
 import type { Db } from "@/lib/coaching/library";
 import { menuAthletes } from "@/lib/coaching/menu";
+import { runTalk } from "@/lib/coaching/messages";
 import { listAthletes } from "@/lib/coaching/people";
 import { mergeRuns } from "@/lib/coaching/report";
 import { coachRuns } from "@/lib/coaching/runs";
@@ -37,7 +38,8 @@ async function Runners({ lang }: { lang: Locale }) {
   if (!access.coach) redirect(localePath(lang, "/coach"));
   const today = todayIn(new Date());
   const [athletes, runs] = await Promise.all([menuAthletes(), feedRuns(access.db, access.userId, today)]);
-  return <CoachHome athletes={athletes} runs={runs} today={today} />;
+  const talk = await runTalk(access.db, { coachId: access.userId, athleteId: "" }, runs.filter((r) => !r.demo).map((r) => r.id));
+  return <CoachHome athletes={athletes} runs={runs} talk={talk} today={today} />;
 }
 
 /** Every runner's runs in one feed. */

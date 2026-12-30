@@ -13,7 +13,7 @@ import { TOOLS } from "../tools/ToolBits";
 import { InviteDialog } from "./InviteDialog";
 import "./sideFrame.css";
 
-export type SideLink = { href: string; icon: IconName; label: string; current: boolean };
+export type SideLink = { href: string; icon: IconName; label: string; current: boolean; /** Unread messages, as useUnread's badge() writes them. */ badge?: string };
 
 /**
  * Where a page can put its own second level of navigation in the side panel (with a
@@ -75,7 +75,7 @@ export function SideFrame({ panel, strip, panelNode, onPanel, contentWidth, asid
         </Row>
         <Drawer side="left" size="s" open={site} onClose={() => setSite(false)} title={app.name}><SiteLinks /></Drawer>
         <TabBar aria-label={t.coaching.menu.pages}>
-          {places.map((p) => <TabBarItem key={p.href} href={p.href} icon={p.icon} label={p.label} selected={p.current} />)}
+          {places.map((p) => <TabBarItem key={p.href} href={p.href} icon={p.icon} label={p.label} selected={p.current} badge={!!p.badge} />)}
         </TabBar>
       </Column>
     </PanelContext>
@@ -165,7 +165,7 @@ export function PageLinks({ title, pages }: { title: string; pages: readonly Sid
   return (
     <Nav aria-label={title} density="compact" collapsed={false} fillWidth>
       {pages.map((p) => (
-        <NavItem key={p.href} icon={p.icon} href={p.href} label={p.label} selected={p.current} aria-current={p.current ? "page" : undefined} />
+        <NavItem key={p.href} icon={p.icon} href={p.href} label={p.label} selected={p.current} badge={p.badge} aria-current={p.current ? "page" : undefined} />
       ))}
     </Nav>
   );
@@ -225,7 +225,7 @@ export function PageStrip({ title, pages }: { title: string; pages: readonly Sid
   return (
     <Row as="nav" aria-label={title} gap="4" wrap>
       {pages.map((p) => (
-        <ToggleButton key={p.href} href={p.href} selected={p.current} aria-current={p.current ? "page" : undefined} prefixIcon={p.icon} label={p.label} />
+        <ToggleButton key={p.href} href={p.href} selected={p.current} aria-current={p.current ? "page" : undefined} prefixIcon={p.icon} label={p.badge ? `${p.label} (${p.badge})` : p.label} />
       ))}
     </Row>
   );

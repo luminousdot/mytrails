@@ -10,6 +10,7 @@ import { useI18n } from "../../i18n/I18nProvider";
 import { fold } from "../../lib/race-utils";
 import { dayText } from "./boardKit";
 import { PageLinks, PageStrip, SideFrame, useFolded } from "./SideFrame";
+import { badge, UnreadProvider, useUnread } from "./Unread";
 import { InviteDialog } from "./InviteDialog";
 
 /** `race` is the main race, while it is still ahead. */
@@ -46,7 +47,7 @@ export function CoachShell({ children, ...slots }: Slots) {
   return (
     // For the menu's fold and its shortcut (⌘B); its width is fixed.
     <SidebarProvider collapsed={folded} onCollapsedChange={setFolded}>
-      <Frame {...slots}>{children}</Frame>
+      <UnreadProvider><Frame {...slots}>{children}</Frame></UnreadProvider>
     </SidebarProvider>
   );
 }
@@ -65,6 +66,7 @@ function Frame({ switcher, runners, assistant, children }: Slots) {
   const pathname = usePathname() ?? "";
   const home = localePath(lang, "/coach/athletes");
   const library = localePath(lang, "/coach/library");
+  const { runners: unread } = useUnread();
   const inRunner = pathname.startsWith(`${home}/`);
   const { id, page, link, pages } = useRunner();
   const { collapsed, setCollapsed } = useSidebar();
@@ -87,10 +89,10 @@ function Frame({ switcher, runners, assistant, children }: Slots) {
     leave: () => { setExpanded(false); if (maxWidth("l")) setAsked(false); },
   };
   const places = [
-    { href: home, icon: "home", label: m.home, current: pathname === home || inRunner },
+    { href: home, icon: "home", label: m.home, current: pathname === home || inRunner, badge: badge(Object.values(unread).reduce((a, b) => a + b, 0)) },
     { href: library, icon: "book", label: m.library, current: pathname === library },
   ] as const;
-  const runnerPages = inRunner ? pages.map((p) => ({ href: link(id, p.page), icon: p.icon, label: p.label, current: page === p.page })) : [];
+  const runnerPages = inRunner ? pages.map((p) => ({ href: link(id, p.page), icon: p.icon, label: p.label, current: page === p.page, badge: p.page === "messages" ? badge(unread[id]) : undefined })) : [];
   return (
     <AssistantContext value={state}>
       <SideFrame label={m.label} home={home} places={places} folded={folded} contentWidth="xl" hideMain={full} onPanel={setPanel} panelNode={panel}

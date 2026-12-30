@@ -254,13 +254,27 @@ export async function exportAthlete(db: Db, athleteId: string): Promise<object |
     `select day::text as day, workout, outcome, effort, feeling, pain, seconds, km::float8 as km, climb, heart, carbs, stomach, note, created_at, updated_at
        from coaching_runs where athlete_id = $1 order by day, created_at`,
   );
-  return { profile: profile ?? null, races, coaching, training, runs };
+  const messages = await one<object>(
+    `select case when m.author = 'coach' then c.name else 'me' end as from, m.text, m.created_at,
+            (select r.workout->>'name' from coaching_runs r where r.id = m.run_id) as about
+       from coaching_messages m left join coaching_coaches c on c.user_id = m.coach_id where m.athlete_id = $1 order by m.seq`,
+  );
+  const reactions = await one<object>(
+    `select r.day::text as day, r.workout->>'name' as run, x.reaction,
+            case when x.person_id = $1 then 'me' else (select c.name from coaching_coaches c where c.user_id = x.person_id) end as from
+       from coaching_reactions x join coaching_runs r on r.id = x.run_id where r.athlete_id = $1 order by r.day, x.created_at`,
+  );
+  return { profile: profile ?? null, races, coaching, training, runs, messages, reactions };
 }
 
 /** Removes everything coaching holds about the runner, in one statement. The mytrail.run account stays. */
 export async function deleteAthlete(db: Db, athleteId: string): Promise<boolean> {
   await db.query(
-    `with r as (delete from coaching_runs where athlete_id = $1),
+    // Reactions go with the runs. The email choice stays for someone who also coaches.
+    `with m as (delete from coaching_messages where athlete_id = $1),
+          n as (delete from coaching_reads where athlete_id = $1),
+          o as (delete from coaching_mail_off where person_id = $1 and not exists (select 1 from coaching_coaches where user_id = $1)),
+          r as (delete from coaching_runs where athlete_id = $1),
           a as (delete from coaching_planned where athlete_id = $1),
           b as (delete from coaching_races where athlete_id = $1),
           c as (delete from coaching_profiles where athlete_id = $1),
