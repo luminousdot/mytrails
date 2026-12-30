@@ -1,17 +1,20 @@
 "use client";
 
-import { Button, Column, Dialog, Heading, Icon, Row, Text } from "@once-ui-system/core";
+import { Button, Column, Dialog, Heading, Icon, Row, Text, useToast } from "@once-ui-system/core";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { fill, localePath, plural } from "../../i18n";
 import { startBoard } from "../../lib/coaching/board";
 import { addDays, dayViews, mainRace, mondayOf, type DayView, type Planned, type Race } from "../../lib/coaching/days";
+import type { FeedRun } from "../../lib/coaching/report";
 import { daysBetween } from "../../lib/trail-tools";
 import "./board.css";
 import { byOrder, dayText, type BoardApi } from "./boardKit";
 import { BoardMonth } from "./BoardMonth";
 import { useWords } from "./useWords";
 import { WorkoutBars } from "./WorkoutBars";
+import { OutcomePill, RunResult } from "./RunResult";
+import { ReportDialog } from "./ReportDialog";
 import { WorkoutDetail } from "./WorkoutDetail";
 
 /**
@@ -20,8 +23,8 @@ import { WorkoutDetail } from "./WorkoutDetail";
  * what the runner may see (published, never private); `waiting` names days the
  * coach is still preparing, without saying what is on them.
  */
-export function Training({ today, focus: start, items, waiting, races, coach, ended }: {
-  today: string; focus: string; items: Planned[]; waiting: string[];
+export function Training({ today, focus: start, items, runs: startRuns, waiting, races, coach, ended }: {
+  today: string; focus: string; items: Planned[]; runs: FeedRun[]; waiting: string[];
   races: (Race & { unlisted?: true })[]; coach: string | null; ended: boolean;
 }) {
   const { lang, c } = useWords();
@@ -29,6 +32,10 @@ export function Training({ today, focus: start, items, waiting, races, coach, en
   const router = useRouter();
   const [focus, setFocus] = useState(start);
   const [openDay, setOpenDay] = useState<string | null>(null);
+  const [runs, setRuns] = useState(startRuns);
+  const [reporting, setReporting] = useState<Planned | null>(null);
+  const { addToast } = useToast();
+  const runOf = (p: Planned) => runs.find((x) => x.plannedId === p.id) ?? null;
   const monday = mondayOf(start);
   const days = Array.from({ length: 14 }, (_, i) => addDays(monday, i));
   const views = dayViews(days, items, races);
@@ -43,10 +50,20 @@ export function Training({ today, focus: start, items, waiting, races, coach, en
   const weekHref = (day: string) => `${localePath(lang, "/coach/training")}?week=${day}`;
   // After the click that asked for it, or the dialog would take that same click as one outside it and close.
   const show = (day: string) => setTimeout(() => setOpenDay(day), 0);
+  const report = (p: Planned) => { setOpenDay(null); setTimeout(() => setReporting(p), 0); };
+  const reported = (p: Planned, run: FeedRun | null) => {
+    setRuns((all) => [...(run ? [run] : []), ...all.filter((x) => x.plannedId !== p.id)]);
+    setReporting(null);
+    addToast({ tone: "success", message: run ? c.report.saved : c.report.removed });
+  };
+  const day = { today, runOf, onReport: report };
+  // The last week's workouts nobody has heard about yet.
+  const unreported = coach && start === today
+    ? items.filter((p) => p.kind === "workout" && p.day < today && p.day >= addDays(today, -7) && !runOf(p)).reverse() : [];
   const filled = (day: string) => items.some((p) => p.day === day) || races.some((x) => x.day === day);
   const nothing = () => {};
   const month: BoardApi = {
-    s: { ...startBoard(today, items), focus }, races, workouts: [], pending: new Set(), readOnly: true, canPlan: () => false,
+    s: { ...startBoard(today, items), focus }, races, workouts: [], runs, pending: new Set(), readOnly: true, canPlan: () => false,
     // Another month is another load.
     focus: (day) => (day.slice(0, 7) === start.slice(0, 7) ? setFocus(day) : router.push(weekHref(day), { scroll: false })),
     open: (id) => { const p = items.find((x) => x.id === id); if (p) show(p.day); },
@@ -78,7 +95,25 @@ export function Training({ today, focus: start, items, waiting, races, coach, en
             <Heading as="h2" id="today" textVariant="heading-strong-l">{r.today}</Heading>
             <Text textVariant="body-default-s" onBackground="neutral-medium">{dayText(today, lang, { weekday: "long", day: "numeric", month: "long" })}</Text>
           </Column>
-          <Day view={views.find((v) => v.day === today)!} big onOpen={() => show(today)} />
+          <Day view={views.find((v) => v.day === today)!} big onOpen={() => show(today)} {...day} />
+        </Column>
+      )}
+
+      {unreported.length > 0 && (
+        <Column as="section" aria-labelledby="unreported" fillWidth gap="12">
+          <Heading as="h2" id="unreported" textVariant="heading-strong-m">{r.unreported}</Heading>
+          <Column as="ul" fillWidth gap="8" margin="0" padding="0" style={{ listStyle: "none" }}>
+            {unreported.map((p) => (
+              <Row as="li" key={p.id} fillWidth gap="12" padding="16" radius="l" background="surface" vertical="center" horizontal="between">
+                <Column minWidth="0" gap="2">
+                  <Text textVariant="label-strong-m" style={{ overflowWrap: "anywhere" }}>{p.workout?.name}</Text>
+                  <Text textVariant="body-default-s" onBackground="neutral-medium">{dayText(p.day, lang, { weekday: "long", day: "numeric", month: "long" })}</Text>
+                </Column>
+                <Button size="s" variant="secondary" onClick={() => report(p)}
+                  aria-label={`${c.report.finish}: ${p.workout?.name}, ${dayText(p.day, lang, { weekday: "long", day: "numeric", month: "long" })}`}>{c.report.finish}</Button>
+              </Row>
+            ))}
+          </Column>
         </Column>
       )}
 
@@ -107,7 +142,7 @@ export function Training({ today, focus: start, items, waiting, races, coach, en
                     <Text textVariant="label-strong-s">{dayText(v.day, lang, { weekday: "short" })}</Text>
                     <Text textVariant="body-default-xs" onBackground="neutral-medium" style={{ whiteSpace: "nowrap" }}>{dayText(v.day, lang, { day: "numeric", month: "short" })}</Text>
                   </Column>
-                  <Day view={v} onOpen={() => show(v.day)} />
+                  <Day view={v} onOpen={() => show(v.day)} {...day} />
                 </Row>
               ))}
             </Column>
@@ -124,14 +159,22 @@ export function Training({ today, focus: start, items, waiting, races, coach, en
 
       <Dialog open={!!openDay} onClose={() => setOpenDay(null)} closeLabel={r.close}
         title={openDay ? dayText(openDay, lang, { weekday: "long", day: "numeric", month: "long" }) : ""}>
-        {openDay && <Day view={dayViews([openDay], items, races)[0]} full />}
+        {openDay && <Day view={dayViews([openDay], items, races)[0]} full {...day} />}
       </Dialog>
+
+      {reporting && (
+        <ReportDialog key={reporting.id} planned={reporting} run={runOf(reporting)} coach={coach} onClose={() => setReporting(null)}
+          onSaved={(run) => reported(reporting, run)} onRemoved={() => reported(reporting, null)} />
+      )}
     </Column>
   );
 }
 
 /** One day: races, workouts, shared notes, or rest / nothing. `full` has every step; otherwise a workout opens it. */
-function Day({ view, big = false, full = false, onOpen }: { view: DayView; big?: boolean; full?: boolean; onOpen?: () => void }) {
+function Day({ view, big = false, full = false, onOpen, today, runOf, onReport }: {
+  view: DayView; big?: boolean; full?: boolean; onOpen?: () => void;
+  today: string; runOf: (p: Planned) => FeedRun | null; onReport: (p: Planned) => void;
+}) {
   const { c, line, total, climb } = useWords();
   const r = c.runner;
   const entries = [...view.workouts, ...view.notes, ...(view.rest ? [view.rest] : [])].sort(byOrder);
@@ -144,8 +187,9 @@ function Day({ view, big = false, full = false, onOpen }: { view: DayView; big?:
           <Text textVariant="body-default-s" onBackground="neutral-medium">{race.main ? r.mainRace : r.race}</Text>
         </Row>
       ))}
-      {entries.map((e) => e.kind === "workout" && e.workout ? full ? <WorkoutDetail key={e.id} workout={e.workout} /> : (
-        <Column key={e.id} as="button" type="button" className="focus-ring" fillWidth minWidth="0" gap="8" radius="m" onClick={onOpen}
+      {entries.map((e) => e.kind === "workout" && e.workout ? (
+        <Column key={e.id} fillWidth minWidth="0" gap="16">
+        {full ? <WorkoutDetail workout={e.workout} /> : <Column as="button" type="button" className="focus-ring" fillWidth minWidth="0" gap="8" radius="m" onClick={onOpen}
           style={{ border: 0, background: "none", color: "inherit", font: "inherit", textAlign: "left", padding: 0, cursor: "pointer" }}>
           <Row fillWidth horizontal="between" gap="12" wrap>
             <Text textVariant={big ? "heading-strong-m" : "label-strong-m"}>{e.workout.name}</Text>
@@ -156,6 +200,8 @@ function Day({ view, big = false, full = false, onOpen }: { view: DayView; big?:
           <WorkoutBars items={e.workout.items} size={big ? "l" : "s"} />
           <Text textVariant="body-default-m" wrap="pretty">{line(e.workout.items)}</Text>
           {e.workout.notes && <Text textVariant="body-default-m" onBackground="neutral-medium" wrap="pretty" style={{ whiteSpace: "pre-wrap" }}>{e.workout.notes}</Text>}
+        </Column>}
+        {e.day <= today && <Reported run={runOf(e)} big={big || full} onReport={() => onReport(e)} />}
         </Column>
       ) : e.kind === "note" && e.note ? (
         <Column key={e.id} fillWidth gap="4" background="neutral-alpha-weak" radius="m" padding="12">
@@ -166,6 +212,22 @@ function Day({ view, big = false, full = false, onOpen }: { view: DayView; big?:
         <Text key={e.id} textVariant="body-default-m" onBackground="neutral-medium">{r.rest}</Text>
       ) : null)}
       {!entries.length && !view.races.length && <Text textVariant="body-default-m" onBackground="neutral-weak">{r.nothing}</Text>}
+    </Column>
+  );
+}
+
+/** What the runner reported about a workout, or the way to do it. */
+function Reported({ run, big, onReport }: { run: FeedRun | null; big: boolean; onReport: () => void }) {
+  const { c } = useWords();
+  if (!run) return <Row><Button size={big ? "m" : "s"} variant={big ? "primary" : "secondary"} prefixIcon="check" onClick={onReport}>{c.report.finish}</Button></Row>;
+  return (
+    <Column fillWidth gap="12" padding={big ? "16" : "12"} radius="m" background="neutral-alpha-weak">
+      <Row fillWidth horizontal="between" vertical="center" gap="8">
+        <OutcomePill outcome={run.outcome} />
+        <Button size="s" variant="tertiary" onClick={onReport}>{c.report.change}</Button>
+      </Row>
+      <RunResult run={run} />
+      {run.note && <Text textVariant="body-default-m" wrap="pretty" style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{run.note}</Text>}
     </Column>
   );
 }

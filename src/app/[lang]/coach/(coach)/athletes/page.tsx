@@ -7,10 +7,11 @@ import { localePath, type Locale } from "@/i18n";
 import { pageLang } from "@/i18n/server";
 import { coachingEnabled, getAccess } from "@/lib/coaching/access";
 import { todayIn } from "@/lib/coaching/days";
-import { mergeRuns } from "@/lib/coaching/demoRuns";
 import type { Db } from "@/lib/coaching/library";
 import { menuAthletes } from "@/lib/coaching/menu";
 import { listAthletes } from "@/lib/coaching/people";
+import { mergeRuns } from "@/lib/coaching/report";
+import { coachRuns } from "@/lib/coaching/runs";
 import { madeUpRuns } from "./[id]/runs";
 
 type Props = { params: Promise<{ lang: string }> };
@@ -41,5 +42,6 @@ async function Runners({ lang }: { lang: Locale }) {
 
 /** Every runner's runs in one feed. */
 async function feedRuns(db: Db, coachId: string, today: string) {
-  return mergeRuns(await Promise.all((await listAthletes(db, coachId)).map((a) => madeUpRuns(db, coachId, a, today))));
+  const [real, athletes] = await Promise.all([coachRuns(db, coachId), listAthletes(db, coachId)]);
+  return mergeRuns([real, ...await Promise.all(athletes.filter((a) => a.demo).map((a) => madeUpRuns(db, coachId, a, today)))]);
 }

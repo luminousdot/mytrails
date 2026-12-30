@@ -1,6 +1,7 @@
 import { isUuid, problem, readBody } from "@/lib/coaching/access";
 import { addDays, cleanNote, isDay } from "@/lib/coaching/days";
 import { listPlan, placeNote, placeRest, placeWorkout } from "@/lib/coaching/plan";
+import { coachRuns } from "@/lib/coaching/runs";
 import { pairOr, type Ctx } from "@/lib/coaching/routes";
 
 /** What this coach planned for the runner, up to 100 days at a time. */
@@ -11,7 +12,10 @@ export async function GET(request: Request, { params }: Ctx) {
   const [from, to] = [url.searchParams.get("from"), url.searchParams.get("to")];
   if (!isDay(from) || !isDay(to) || to < from || addDays(from, 100) < to) return problem(400, "bad range");
   const plan = await listPlan(p.db, p.who, from, to);
-  return plan ? Response.json({ plan }) : problem(404, "not found");
+  if (!plan) return problem(404, "not found");
+  // A demo runner's runs are made up by the page, which keeps the ones it has.
+  const demo = p.who.athleteId.startsWith("demo:");
+  return Response.json(demo ? { plan } : { plan, runs: await coachRuns(p.db, p.who.coachId, p.who.athleteId) });
 }
 
 /** Places a library workout, a rest or a note on a day. The same requestId again returns the same one. */

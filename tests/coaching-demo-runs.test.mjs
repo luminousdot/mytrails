@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { addDays } from "../src/lib/coaching/days.ts";
 import { DEMO_RUNNERS, demoPlan } from "../src/lib/coaching/demo.ts";
 import { totals } from "../src/lib/coaching/workout.ts";
-import { demoRuns, mergeRuns, needsAttention } from "../src/lib/coaching/demoRuns.ts";
+import { demoRuns } from "../src/lib/coaching/demoRuns.ts";
+import { mergeRuns, needsAttention } from "../src/lib/coaching/report.ts";
 
 const today = "2026-12-23";
 const planOf = (r, n) => demoPlan(r, today).map((e, i) => ({ id: `${n}-${i}`, version: 1, libraryId: null, workout: null, note: null, ...e }));

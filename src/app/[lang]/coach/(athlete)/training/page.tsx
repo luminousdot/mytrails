@@ -4,8 +4,9 @@ import { Suspense } from "react";
 import { Training } from "@/components/coaching/Training";
 import { pageLang } from "@/i18n/server";
 import { coachingEnabled } from "@/lib/coaching/access";
-import { calendarRange, isDay, todayIn } from "@/lib/coaching/days";
+import { addDays, calendarRange, isDay, todayIn } from "@/lib/coaching/days";
 import { withListedDates } from "@/lib/coaching/listed";
+import { myRuns } from "@/lib/coaching/runs";
 import { listTraining, waitingDays } from "@/lib/coaching/plan";
 import { openMe, type Params } from "../gate";
 
@@ -29,12 +30,16 @@ async function Plan({ params, searchParams }: Props) {
   const today = todayIn(new Date());
   const { week } = await searchParams;
   const focus = isDay(week) ? week : today;
-  const { from, to } = calendarRange(focus);
-  const [items, waiting, races] = await Promise.all([
-    listTraining(db, userId, from, to), waitingDays(db, userId, from, to), withListedDates(me.races),
+  const range = calendarRange(focus);
+  // Today's page also asks about the last week, which can start in the month before.
+  const lastWeek = addDays(today, -7);
+  const { to } = range;
+  const from = focus === today && lastWeek < range.from ? lastWeek : range.from;
+  const [items, waiting, races, runs] = await Promise.all([
+    listTraining(db, userId, from, to), waitingDays(db, userId, from, to), withListedDates(me.races), myRuns(db, userId),
   ]);
   return (
-    <Training key={focus} today={today} focus={focus} items={items} waiting={me.coach ? waiting : []} races={races}
+    <Training key={focus} today={today} focus={focus} items={items} runs={runs} waiting={me.coach ? waiting : []} races={races}
       coach={me.coach?.name ?? null} ended={!me.coach} />
   );
 }

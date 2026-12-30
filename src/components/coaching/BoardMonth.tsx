@@ -5,6 +5,7 @@ import { Calendar, viewDays, type CalendarEvent } from "@once-ui-system/core/cal
 import type { CSSProperties, DragEvent } from "react";
 import { fill } from "../../i18n";
 import { addDays, mondayOf, weekLoad, type Planned, type Race } from "../../lib/coaching/days";
+import type { FeedRun } from "../../lib/coaching/report";
 import { totals } from "../../lib/coaching/workout";
 import { byOrder, dayText, phaseFor, type BoardApi } from "./boardKit";
 import { useWords } from "./useWords";
@@ -41,10 +42,10 @@ export function WeekHead({ b, monday }: { b: BoardApi; monday: string }) {
   );
 }
 
-type Ev = CalendarEvent & { planned?: Planned; race?: Race };
+type Ev = CalendarEvent & { planned?: Planned; race?: Race; run?: FeedRun };
 
 /** How one entry shows inside a day. */
-export function Entry({ planned, race, plain = false }: { planned?: Planned; race?: Race; /** Without draft or published. */ plain?: boolean }) {
+export function Entry({ planned, race, run, plain = false }: { planned?: Planned; race?: Race; /** What was reported about it. */ run?: FeedRun; /** Without draft or published. */ plain?: boolean }) {
   const { c, total } = useWords();
   const w = c.board;
   if (race)
@@ -69,7 +70,13 @@ export function Entry({ planned, race, plain = false }: { planned?: Planned; rac
       <Text textVariant="label-strong-s" truncate>{planned.workout?.name}</Text>
       <span style={{ opacity: planned.status === "draft" ? 0.55 : 1 }}><WorkoutBars items={items} /></span>
       <Text textVariant="label-default-s" data-tabular>{total(items)}</Text>
-      {!plain && <Text textVariant="label-default-s" onBackground="neutral-medium">{planned.status === "draft" ? w.draft : w.published}</Text>}
+      {run ? (
+        <Row as="span" gap="4" vertical="center">
+          {run.outcome === "done" && !run.pain && <Icon name="check" size="xs" onBackground="brand-medium" />}
+          {run.pain && <Icon name="warning" size="xs" onBackground="brand-medium" aria-label={c.feed.pain} />}
+          <Text textVariant="label-strong-s" onBackground={run.outcome === "done" ? "brand-medium" : "neutral-strong"}>{c.feed.outcome[run.outcome]}</Text>
+        </Row>
+      ) : !plain && <Text textVariant="label-default-s" onBackground="neutral-medium">{planned.status === "draft" ? w.draft : w.published}</Text>}
     </Column>
   );
 }
@@ -93,7 +100,7 @@ export function BoardMonth({ b }: { b: BoardApi }) {
     ...b.races.map((r) => ({ id: `race:${r.id}`, title: r.name, start: local(r.day), end: local(addDays(r.day, 1)), allDay: true, editable: false, race: r })),
     ...[...b.s.plan].sort(byOrder).map((p) => {
       const title = p.kind === "workout" ? (p.workout?.name ?? "") : p.kind === "note" ? (p.note?.title ?? "") : w.rest;
-      return { id: p.id, title, start: local(p.day), end: local(addDays(p.day, 1)), allDay: true, editable: b.canPlan(p.day), planned: p };
+      return { id: p.id, title, start: local(p.day), end: local(addDays(p.day, 1)), allDay: true, editable: b.canPlan(p.day), planned: p, run: b.runs.find((r) => r.plannedId === p.id) };
     }),
   ];
   return (
@@ -134,9 +141,9 @@ export function BoardMonth({ b }: { b: BoardApi }) {
         renderEvent={(e) => e.planned && e.editable !== false ? (
           <span draggable style={{ display: "block", minWidth: 0, cursor: "grab" }}
             onDragStart={(d: DragEvent) => { d.stopPropagation(); d.dataTransfer.setData("text/plain", `planned:${e.planned!.id}`); d.dataTransfer.effectAllowed = "move"; }}>
-            <Entry planned={e.planned} />
+            <Entry planned={e.planned} run={e.run} />
           </span>
-        ) : <Entry planned={e.planned} race={e.race} plain={b.readOnly} />} />
+        ) : <Entry planned={e.planned} race={e.race} run={e.run} plain={b.readOnly} />} />
     </Column>
   );
 }

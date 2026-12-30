@@ -1,6 +1,6 @@
 // A made-up conversation for a demo runner, drawn from their made-up runs, until messages can
 // be stored and sent. The same every time. The words are data, so they are in Serbian only.
-import type { FeedRun } from "./demoRuns.ts";
+import type { FeedRun } from "./report.ts";
 
 export type Message = { id: string; from: "runner" | "coach"; day: string; text: string; /** The run it is about. */ run?: string };
 

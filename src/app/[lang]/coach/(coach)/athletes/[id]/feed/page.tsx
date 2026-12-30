@@ -7,7 +7,7 @@ import { pageLang } from "@/i18n/server";
 import { coachingEnabled } from "@/lib/coaching/access";
 import { todayIn } from "@/lib/coaching/days";
 import { openAthlete, type Params } from "../gate";
-import { madeUpRuns } from "../runs";
+import { runsOf } from "../runs";
 
 type Props = { params: Params };
 
@@ -34,7 +34,7 @@ async function Feed({ params }: Props) {
   const { t } = await pageLang(params);
   return (
     <Column maxWidth="s">
-      <RunFeed runs={await madeUpRuns(db, coachId, athlete, today)} today={today} title={t.coaching.menu.feed} />
+      <RunFeed runs={await runsOf(db, coachId, athlete, today)} today={today} title={t.coaching.menu.feed} />
     </Column>
   );
 }

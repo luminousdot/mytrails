@@ -6,9 +6,7 @@ import { RunnerMessages } from "@/components/coaching/RunnerMessages";
 import { pageLang } from "@/i18n/server";
 import { coachingEnabled } from "@/lib/coaching/access";
 import { todayIn } from "@/lib/coaching/days";
-import { demoMessages } from "@/lib/coaching/demoMessages";
 import { openMe, type Params } from "../gate";
-import { madeUp, myRuns } from "../runs";
 
 type Props = { params: Params };
 
@@ -22,12 +20,12 @@ export default function MessagesPage({ params }: Props) {
   return <Suspense fallback={null}><Messages params={params} /></Suspense>;
 }
 
-/** The conversation with the coach. */
+/** The conversation with the coach. Messages can't be stored yet, so it says that. */
 async function Messages({ params }: Props) {
   const open = await openMe(params, "/coach/messages");
   if ("show" in open) return open.show;
-  const { db, userId, me } = open;
+  const { me } = open;
   if (!me.coach) return <NoCoach />;
   const today = todayIn(new Date());
-  return <RunnerMessages me="runner" other={me.coach.name} demo={madeUp} start={demoMessages(await myRuns(db, userId, me, today))} today={today} />;
+  return <RunnerMessages me="runner" other={me.coach.name} demo={false} start={[]} today={today} />;
 }

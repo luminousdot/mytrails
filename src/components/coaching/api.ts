@@ -3,6 +3,7 @@
 
 import type { Note, Planned, Race, RaceInput } from "../../lib/coaching/days";
 import type { SavedWorkout } from "../../lib/coaching/library";
+import type { FeedRun, Report } from "../../lib/coaching/report";
 import type { Profile } from "../../lib/coaching/person";
 import type { Warning, Workout } from "../../lib/coaching/workout";
 
@@ -37,10 +38,10 @@ export const acceptInvite = (body: Joining) => call<{ ok: boolean; error: string
 
 // A runner's plan, from the coach's side.
 const athlete = (id: string) => `/api/coaching/athletes/${encodeURIComponent(id)}`;
-export async function loadPlan(id: string, from: string, to: string): Promise<Reply<{ plan: Planned[] }>> {
+export async function loadPlan(id: string, from: string, to: string): Promise<Reply<{ plan: Planned[]; runs: FeedRun[] }>> {
   try {
     const r = await fetch(`${athlete(id)}/plan?from=${from}&to=${to}`, { cache: "no-store" });
-    return { status: r.status, data: ((await r.json().catch(() => ({}))) ?? {}) as Partial<{ plan: Planned[] }> };
+    return { status: r.status, data: ((await r.json().catch(() => ({}))) ?? {}) as Partial<{ plan: Planned[]; runs: FeedRun[] }> };
   } catch {
     return { status: 0, data: {} };
   }
@@ -67,6 +68,10 @@ const races = (id: string | null) => (id ? `${athlete(id)}/races` : "/api/coachi
 export const saveRace = (id: string | null, race: RaceInput & { main: boolean }, raceId?: string) =>
   call<{ race: Race }>(raceId ? `${races(id)}/${raceId}` : races(id), raceId ? "PUT" : "POST", { race });
 export const removeRace = (id: string | null, raceId: string) => call<{ ok: boolean }>(`${races(id)}/${raceId}`, "DELETE", {});
+
+// How a planned workout went, from the runner's side.
+export const saveReport = (plannedId: string, report: Report) => call<{ run: FeedRun }>(`/api/coaching/me/runs/${plannedId}`, "PUT", { report });
+export const removeReport = (plannedId: string) => call<{ ok: boolean }>(`/api/coaching/me/runs/${plannedId}`, "DELETE", {});
 
 // The runner's own settings.
 export const saveProfile = (profile: Profile) => call<{ ok: boolean }>("/api/coaching/me/profile", "PUT", { profile });

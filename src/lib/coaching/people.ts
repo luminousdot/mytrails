@@ -287,7 +287,7 @@ export async function addDemo(db: Db, coachId: string): Promise<string> {
 }
 
 // Everything about a demo runner, removed when its coaching ends.
-const DEMO_DATA = ["coaching_planned", "coaching_races", "coaching_profiles", "coaching_links"];
+const DEMO_DATA = ["coaching_runs", "coaching_planned", "coaching_races", "coaching_profiles", "coaching_links"];
 
 /** Ends the active link. Either side may. A demo runner is deleted with it. */
 export async function endCoaching(db: Db, by: { coachId: string; athleteId: string } | { athleteId: string }): Promise<boolean> {

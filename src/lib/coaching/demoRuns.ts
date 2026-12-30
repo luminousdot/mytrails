@@ -1,22 +1,10 @@
-// Made-up finished runs for demo runners, until real ones arrive by file or from Garmin.
+// Made-up finished runs for demo runners.
 // Each comes from a workout in the runner's own plan and is the same every time. Nothing is
 // stored, and only runners marked as demo may get them.
 // What the runners write is data, like a real runner's, so it is in Serbian only.
 import { addDays, type Planned } from "./days.ts";
+import type { FeedRun } from "./report.ts";
 import { totals, type Item, type Workout } from "./workout.ts";
-
-export type FeedRun = {
-  id: string;
-  athlete: { id: string; name: string };
-  day: string;
-  workout: Workout;
-  plannedSeconds: number;
-  outcome: "done" | "partly" | "missed";
-  /** Null when the run was missed. */
-  result: { seconds: number; km: number; climb: number; heart: number; effort: number; feeling: 1 | 2 | 3 | 4 | 5 } | null;
-  pain: string;
-  note: string;
-};
 
 const DAYS = 14;
 const NOTES = {
@@ -66,13 +54,14 @@ export function demoRuns(athlete: { id: string; name: string; injuries: string; 
       const seconds = Math.round(plannedSeconds * (outcome === "partly" ? 0.6 + at("time") * 0.15 : 0.97 + at("time") * 0.08));
       const km = seconds / ({ easy: 385, flat: 340, up: 500, long: 440 }[kind] + at("pace") * 40);
       return {
-        id: p.id, athlete: { id: athlete.id, name: athlete.name }, day: p.day, workout, plannedSeconds, outcome,
+        id: p.id, plannedId: p.id, demo: true, athlete: { id: athlete.id, name: athlete.name }, day: p.day, workout, plannedSeconds, outcome,
         result: outcome === "missed" ? null : {
           seconds, km: Math.round(km * 10) / 10, 
           // A workout set by its climb is done when the climb is, plus a little on the way there.
           climb: Math.round((plannedClimb ? plannedClimb * (seconds / plannedSeconds) + 10 + at("climb") * 40 : km * CLIMB_PER_KM[kind] * (0.8 + at("climb") * 0.4)) / 10) * 10,
           heart: Math.round(128 + EFFORT[kind] * 5 + at("heart") * 8), effort: EFFORT[kind] + (at("effort") > 0.6 ? 1 : 0),
           feeling: outcome === "partly" ? 2 : at("feeling") > 0.6 ? 5 : at("feeling") > 0.2 ? 4 : 3,
+          carbs: null, stomach: null,
         },
         // Someone with an injury feels it on some long runs, so the coach sees one worth answering.
         pain: athlete.injuries && kind === "long" && outcome !== "missed" ? "Koleno, blago na spustu" : "",
@@ -80,15 +69,4 @@ export function demoRuns(athlete: { id: string; name: string; injuries: string; 
       };
     })
     .sort((a, b) => b.day.localeCompare(a.day));
-}
-
-/** Everyone's runs in one feed, newest first. */
-export const mergeRuns = (all: FeedRun[][]): FeedRun[] =>
-  all.flat().sort((a, b) => b.day.localeCompare(a.day) || a.athlete.name.localeCompare(b.athlete.name));
-
-/** Runners with pain or a missed run in the last week, one line each, pain first. */
-export function needsAttention(runs: FeedRun[], today: string): FeedRun[] {
-  const from = addDays(today, -7);
-  const recent = runs.filter((r) => r.day >= from && (r.pain || r.outcome === "missed")).sort((a, b) => Number(!!b.pain) - Number(!!a.pain));
-  return recent.filter((r, i) => recent.findIndex((x) => x.athlete.id === r.athlete.id) === i);
 }

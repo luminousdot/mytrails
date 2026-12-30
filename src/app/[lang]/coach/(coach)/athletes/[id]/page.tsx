@@ -10,6 +10,7 @@ import { listRaces } from "@/lib/coaching/people";
 import { listPlan } from "@/lib/coaching/plan";
 import { withListedDates } from "@/lib/coaching/listed";
 import { openAthlete } from "./gate";
+import { runsOf } from "./runs";
 
 type Props = { params: Promise<{ lang: string; id: string }> };
 
@@ -34,13 +35,14 @@ async function AthleteBoard({ params }: { params: Props["params"] }) {
   const today = todayIn(new Date());
   const grid = monthGrid(today);
   const who = { coachId, athleteId: athlete.id };
-  const [plan, races, workouts] = await Promise.all([
+  const [plan, races, workouts, runs] = await Promise.all([
     listPlan(db, who, grid.from, grid.to),
     listRaces(db, who),
     listWorkouts(db, coachId),
+    runsOf(db, coachId, athlete, today),
   ]);
   const shown = await withListedDates(races ?? []);
   return (
-    <Board key={athlete.id} athleteId={athlete.id} name={athlete.profile.name} today={today} plan={plan ?? []} races={shown} workouts={workouts} />
+    <Board key={athlete.id} athleteId={athlete.id} name={athlete.profile.name} today={today} plan={plan ?? []} runs={runs} races={shown} workouts={workouts} />
   );
 }

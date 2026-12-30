@@ -1,7 +1,7 @@
 // A runner's profile and the consent they give on joining. Pure.
 
 /** Changes when the consent text changes; joining with an older one is refused. */
-export const CONSENT_VERSION = "2026-12-18";
+export const CONSENT_VERSION = "2026-12-30";
 export const HOURS = ["0-4", "4-6", "6-8", "8+"] as const;
 export type Profile = { name: string; hours: (typeof HOURS)[number] | null; days: number[] /* 0 = Monday */; injuries: string };
 
