@@ -7,6 +7,7 @@ import { fill, localePath, plural } from "../../i18n";
 import { board, startBoard } from "../../lib/coaching/board";
 import { calendarRange, cleanNote, mainRace, type Note, type Planned, type Race } from "../../lib/coaching/days";
 import { daysBetween } from "../../lib/trail-tools";
+import type { FeedRun } from "../../lib/coaching/report";
 import type { SavedWorkout } from "../../lib/coaching/library";
 import { createWorkout, endCoaching, loadPlan, placeNote, placeRest, placeWorkout, publishPlanned, removePlanned, restorePlanned, movePlanned, savePlanned, type Reply } from "./api";
 import { RaceDialog } from "./RaceDialog";
@@ -35,13 +36,14 @@ function useNarrow() {
 }
 
 /** One runner's plan, from the coach's side. Only what the server confirmed is shown as saved. */
-export function Board({ athleteId, name, today, plan, races: startRaces, workouts: startWorkouts }: {
-  athleteId: string; name: string; today: string; plan: Planned[]; races: (Race & { unlisted?: boolean })[]; workouts: SavedWorkout[];
+export function Board({ athleteId, name, today, plan, runs: startRuns, races: startRaces, workouts: startWorkouts }: {
+  athleteId: string; name: string; today: string; plan: Planned[]; runs: FeedRun[]; races: (Race & { unlisted?: boolean })[]; workouts: SavedWorkout[];
 }) {
   const { lang, c } = useWords();
   const router = useRouter();
   const [races, setRaces] = useState(startRaces);
   const [workouts, setWorkouts] = useState(startWorkouts);
+  const [runs, setRuns] = useState(startRuns);
   const [adjusting, setAdjusting] = useState<Planned | null>(null);
   const [racesOpen, setRacesOpen] = useState<{ day: string | null } | null>(null);
   const [ending, setEnding] = useState<"ask" | "busy" | "failed" | null>(null);
@@ -69,6 +71,7 @@ export function Board({ athleteId, name, today, plan, races: startRaces, workout
     if (r.status === 404) return setEnded(true);
     if (r.status !== 200 || !r.data.plan) return setNotice({ tone: "danger", text: w.loadFailed, action: { label: w.retry, run: () => reload(from, to) } });
     dispatch({ type: "loaded", from, to, plan: r.data.plan });
+    if (r.data.runs) setRuns(r.data.runs);
   }, [athleteId, w.loadFailed, w.retry]);
   const reloadShown = useCallback(() => {
     const { from, to } = calendarRange(latest.current.focus);
@@ -125,7 +128,7 @@ export function Board({ athleteId, name, today, plan, races: startRaces, workout
   const longDay = (day: string) => dayText(day, lang, { weekday: "long", day: "numeric", month: "long" });
 
   const api: BoardApi = {
-    s, races, workouts, pending, canPlan,
+    s, races, workouts, runs, pending, canPlan,
     pick: (id) => dispatch({ type: "pick", workoutId: id }),
     open: (id) => dispatch({ type: "open", id }),
     focus: (day) => dispatch({ type: "focus", day }),

@@ -7,6 +7,7 @@ import { matches } from "../../lib/coaching/describe";
 import type { Planned } from "../../lib/coaching/days";
 import type { SavedWorkout } from "../../lib/coaching/library";
 import { dayText, type BoardApi } from "./boardKit";
+import { OutcomePill, RunResult } from "./RunResult";
 import { useWords } from "./useWords";
 import { WorkoutBars } from "./WorkoutBars";
 
@@ -57,6 +58,7 @@ export function PlannedDetail({ b, planned, onBack, backLabel }: { b: BoardApi; 
   const { lang, c, line, total, climb } = useWords();
   const w = c.board;
   const busy = b.pending.has(planned.id);
+  const run = b.runs.find((r) => r.plannedId === planned.id);
   const isPrivate = planned.kind === "note" && !!planned.note?.private;
   const title = planned.kind === "workout" ? planned.workout?.name : planned.kind === "note" ? planned.note?.title : w.rest;
   return (
@@ -79,6 +81,13 @@ export function PlannedDetail({ b, planned, onBack, backLabel }: { b: BoardApi; 
           ? <Tag size="s" prefixIcon="lock">{w.onlyMe}</Tag>
           : <Tag size="s" tone={planned.status === "published" ? "brand" : "neutral"}>{planned.status === "published" ? w.published : w.draft}</Tag>}
       </Row>
+      {run && (
+        <Column fillWidth gap="12" padding="12" radius="l" background="neutral-alpha-weak">
+          <Row><OutcomePill outcome={run.outcome} /></Row>
+          <RunResult run={run} />
+          {run.note && <Text textVariant="body-default-m" wrap="pretty" style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{run.note}</Text>}
+        </Column>
+      )}
       {b.canPlan(planned.day) && (
         <DateInput id={`move-${planned.id}`} label={w.moveTo} locale={intlLocale[lang]} disabled={busy} value={asDate(planned.day)}
           minDate={asDate(b.s.today)} onValueChange={(d: Date) => {

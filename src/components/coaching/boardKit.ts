@@ -1,6 +1,7 @@
 "use client";
 // What the calendar's parts share: the actions Board offers them, and day words.
 import type { Board } from "../../lib/coaching/board";
+import type { FeedRun } from "../../lib/coaching/report";
 import { mainRace, type Planned, type Race } from "../../lib/coaching/days";
 import { weekPhase, type Phase } from "../../lib/trail-tools";
 import type { SavedWorkout } from "../../lib/coaching/library";
@@ -9,6 +10,8 @@ export type BoardApi = {
   s: Board;
   races: Race[];
   workouts: SavedWorkout[];
+  /** What the runner reported. */
+  runs: FeedRun[];
   pending: Set<string>;
   /** The runner's own calendar: nothing to plan, and everything in it is published. */
   readOnly?: boolean;

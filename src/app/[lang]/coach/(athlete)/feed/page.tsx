@@ -5,9 +5,9 @@ import { Column } from "@once-ui-system/core/components/Column";
 import { RunFeed } from "@/components/coaching/RunFeed";
 import { pageLang } from "@/i18n/server";
 import { coachingEnabled } from "@/lib/coaching/access";
+import { myRuns } from "@/lib/coaching/runs";
 import { todayIn } from "@/lib/coaching/days";
 import { openMe, type Params } from "../gate";
-import { myRuns } from "../runs";
 
 type Props = { params: Params };
 
@@ -25,12 +25,12 @@ export default function FeedPage({ params }: Props) {
 async function Feed({ params }: Props) {
   const open = await openMe(params, "/coach/feed");
   if ("show" in open) return open.show;
-  const { db, userId, me } = open;
+  const { db, userId } = open;
   const today = todayIn(new Date());
   const { t } = await pageLang(params);
   return (
     <Column maxWidth="s">
-      <RunFeed runs={await myRuns(db, userId, me, today)} today={today} title={t.coaching.menu.feed} own={{ coach: me.coach?.name ?? null }} />
+      <RunFeed runs={await myRuns(db, userId)} today={today} title={t.coaching.menu.feed} own />
     </Column>
   );
 }

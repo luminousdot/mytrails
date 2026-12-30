@@ -1,37 +1,35 @@
 "use client";
 
-import { Avatar, Button, Card, ChatComposer, Column, EmptyState, Grid, Heading, Icon, Reactions, Row, SmartLink, Text } from "@once-ui-system/core";
+import { Avatar, Button, Card, ChatComposer, Column, EmptyState, Heading, Icon, Reactions, Row, SmartLink, Text } from "@once-ui-system/core";
 import { useState } from "react";
 import { fill, localePath } from "../../i18n";
 import { addDays } from "../../lib/coaching/days";
-import { needsAttention, type FeedRun } from "../../lib/coaching/demoRuns";
-import { clock } from "../../lib/coaching/workout";
+import { needsAttention, type FeedRun } from "../../lib/coaching/report";
 import { dayText } from "./boardKit";
 import { initials } from "./CoachShell";
 import { Pill } from "./Pill";
+import { OutcomePill, RunResult } from "./RunResult";
 import { useWords } from "./useWords";
 import { WorkoutBars } from "./WorkoutBars";
 
 const STEP = 8;
 
-/** Set on the runner's own page: who they write to, if anyone coaches them. */
-type Own = { coach: string | null };
-
 /**
  * What the runners did, newest first, one post each, after the feed in Once UI's Social
- * blocks. A demo: the runs are made up, and reactions and comments aren't stored.
+ * blocks. Reactions and comments are only on demo runners' made-up runs, and aren't stored.
  */
-export function RunFeed({ runs, today, title, own }: { runs: FeedRun[]; today: string; /** One runner's feed is a page of its own, with this heading. */ title?: string; own?: Own }) {
-  const { c } = useWords();
+export function RunFeed({ runs, today, title, own }: { runs: FeedRun[]; today: string; /** One runner's feed is a page of its own, with this heading. */ title?: string; own?: boolean }) {
+  const { lang, c } = useWords();
   const f = c.feed;
   const [shown, setShown] = useState(STEP);
   return (
     <Column as="section" aria-labelledby="feed" fillWidth gap="16">
       <Column gap="4">
         <Heading as={title ? "h1" : "h2"} id="feed" textVariant="heading-strong-l">{title ?? f.title}</Heading>
-        {runs.length > 0 && <Text textVariant="body-default-s" onBackground="neutral-medium" wrap="pretty">{own ? c.runner.feedDemo : f.demo}</Text>}
+        {runs.some((r) => r.demo) && <Text textVariant="body-default-s" onBackground="neutral-medium" wrap="pretty">{f.demo}</Text>}
       </Column>
-      {runs.length === 0 && <EmptyState icon="shoe" title={f.emptyTitle} description={f.emptyText} paddingY="40" />}
+      {runs.length === 0 && <EmptyState icon="shoe" title={f.emptyTitle} description={own ? c.runner.feedEmpty : f.emptyText} paddingY="40"
+        action={own && <Button size="s" variant="secondary" prefixIcon="calendar" href={localePath(lang, "/coach/training")}>{c.runner.openCalendar}</Button>} />}
       {runs.slice(0, shown).map((run) => <Post key={run.id} run={run} today={today} own={own} />)}
       {runs.length > shown && <Row horizontal="center"><Button variant="secondary" onClick={() => setShown(shown + STEP)}>{f.more}</Button></Row>}
     </Column>
@@ -67,54 +65,51 @@ export function Attention({ runs, today }: { runs: FeedRun[]; today: string }) {
   );
 }
 
-function Post({ run, today, own }: { run: FeedRun; today: string; own?: Own }) {
+function Post({ run, today, own }: { run: FeedRun; today: string; own?: boolean }) {
   const { lang, c } = useWords();
   const f = c.feed;
-  const [comments, setComments] = useState<string[]>([]);
-  const [writing, setWriting] = useState(false);
-  const { result } = run;
   const name = <Text textVariant="label-strong-m" onBackground="neutral-strong">{run.athlete.name}</Text>;
-  const writeTo = fill(f.commentTo, { runner: own ? own.coach ?? "" : run.athlete.name });
   const day = run.day === today ? c.board.todayShort : run.day === addDays(today, -1) ? f.yesterday
     : dayText(run.day, lang, { weekday: "long", day: "numeric", month: "long" });
-  const number = (n: number) => n.toLocaleString(lang === "sr" ? "sr-Latn-RS" : "en-GB");
   return (
     <Column as="article" aria-label={`${run.athlete.name}, ${run.workout.name}`} fillWidth gap="16" padding="20" radius="l" background="neutral-alpha-weak" s={{ padding: "16" }}>
       <Row fillWidth gap="12" vertical="center">
         <Avatar size="m" value={initials(run.athlete.name)} aria-hidden />
         <Column flex={1} minWidth={0} gap="2">
-          {own ? name : <SmartLink href={runnerHref(lang, run)}>{name}</SmartLink>}
+          <Row gap="8" vertical="center" wrap>
+            {own ? name : <SmartLink href={runnerHref(lang, run)}>{name}</SmartLink>}
+            {run.demo && <Pill size="s">{c.menu.demo}</Pill>}
+          </Row>
           <Text textVariant="body-default-s" onBackground="neutral-medium">{day}</Text>
         </Column>
-        <Pill size="s" tone={run.outcome === "done" ? "brand" : "neutral"} prefixIcon={run.outcome === "done" ? "check" : undefined}>{f.outcome[run.outcome]}</Pill>
+        <OutcomePill outcome={run.outcome} />
       </Row>
 
       <Column gap="8">
         <Text textVariant="heading-strong-m" style={{ overflowWrap: "anywhere" }}>{run.workout.name}</Text>
-        {run.note && <Text textVariant="body-default-m" wrap="pretty">{run.note}</Text>}
+        {run.note && <Text textVariant="body-default-m" wrap="pretty" style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{run.note}</Text>}
       </Column>
 
       <WorkoutBars items={run.workout.items} />
 
-      {result && (
-        <Grid columns="4" gap="12" s={{ columns: "2" }}>
-          <Figure label={f.time} value={clock(result.seconds)} hint={`${f.planned} ${clock(run.plannedSeconds)}`} />
-          <Figure label={f.distance} value={`${number(result.km)} km`} hint={`${clock(Math.round(result.seconds / result.km))} /km`} />
-          <Figure label={f.climb} value={`${number(result.climb)} m`} />
-          <Figure label={f.heart} value={number(result.heart)} />
-        </Grid>
-      )}
-      {result && (
-        <Row gap="8" wrap>
-          <Pill size="m">{f.feeling[result.feeling - 1]}</Pill>
-          <Pill size="m">{`${f.effort} ${result.effort}/10`}</Pill>
-          {run.pain && <Pill size="m" prefixIcon="warning">{`${f.pain}: ${run.pain}`}</Pill>}
-        </Row>
-      )}
+      <RunResult run={run} />
 
+      {run.demo && <DemoReplies writeTo={fill(f.commentTo, { runner: run.athlete.name })} />}
+    </Column>
+  );
+}
+
+/** Reacting and commenting, to see how it would look. Nothing is stored. */
+function DemoReplies({ writeTo }: { writeTo: string }) {
+  const { c } = useWords();
+  const f = c.feed;
+  const [comments, setComments] = useState<string[]>([]);
+  const [writing, setWriting] = useState(false);
+  return (
+    <>
       <Row fillWidth gap="8" vertical="center" wrap>
         <Reactions options={REACTIONS.map((r, i) => ({ value: r, label: f.reactions[i] }))} multiple addLabel={f.react} aria-label={f.reactionsLabel} counts={{}} />
-        {(!own || own.coach) && <Button size="s" variant="tertiary" prefixIcon="chat" aria-expanded={writing} onClick={() => setWriting(!writing)}>{f.comment}</Button>}
+        <Button size="s" variant="tertiary" prefixIcon="chat" aria-expanded={writing} onClick={() => setWriting(!writing)}>{f.comment}</Button>
       </Row>
       {comments.map((text, i) => (
         <Row key={i} fillWidth gap="12">
@@ -130,20 +125,10 @@ function Post({ run, today, own }: { run: FeedRun; today: string; own?: Own }) {
           sendLabel={f.send} sendIcon="arrowUp" maxLength={1000}
           onSend={({ text }) => { if (text.trim()) { setComments([...comments, text.trim()]); setWriting(false); } }} />
       )}
-    </Column>
+    </>
   );
 }
 
 const runnerHref = (lang: Parameters<typeof localePath>[0], run: FeedRun) => localePath(lang, `/coach/athletes/${encodeURIComponent(run.athlete.id)}`);
 
 const REACTIONS = ["👍", "👏", "💪", "🔥", "❤️"];
-
-function Figure({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return (
-    <Column gap="2">
-      <Text textVariant="label-default-s" onBackground="neutral-medium">{label}</Text>
-      <Text textVariant="heading-strong-m" data-tabular>{value}</Text>
-      {hint && <Text textVariant="body-default-xs" onBackground="neutral-medium" data-tabular>{hint}</Text>}
-    </Column>
-  );
-}

@@ -33,7 +33,7 @@ export function BoardList({ b }: { b: BoardApi }) {
                   {entries.map((p) => (
                     <Column key={p.id} as="button" type="button" className="focus-ring" fillWidth minWidth="0" radius="m" onClick={() => b.open(p.id)}
                       style={{ border: 0, background: "none", color: "inherit", font: "inherit", textAlign: "left", padding: 0, cursor: "pointer" }}>
-                      <Entry planned={p} />
+                      <Entry planned={p} run={b.runs.find((r) => r.plannedId === p.id)} />
                     </Column>
                   ))}
                   {!entries.length && !d.races.length && <Text textVariant="body-default-s" onBackground="neutral-medium">{w.nothing}</Text>}

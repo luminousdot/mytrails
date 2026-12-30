@@ -3,7 +3,7 @@
 import { Avatar, Button, Card, Column, EmptyState, Heading, Icon, Input, Row, Text, useSidebar } from "@once-ui-system/core";
 import { useState } from "react";
 import { fill, localePath } from "../../i18n";
-import type { FeedRun } from "../../lib/coaching/demoRuns";
+import type { FeedRun } from "../../lib/coaching/report";
 import { fold } from "../../lib/race-utils";
 import { initials, raceLine, type MenuAthlete } from "./CoachShell";
 import { InviteDialog } from "./InviteDialog";
