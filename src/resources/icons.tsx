@@ -21,12 +21,23 @@ function InstagramIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/** A sports watch, drawn like Once UI's line icons. */
+function WatchIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden {...props}>
+      <circle cx="12" cy="12" r="6" />
+      <path d="M12 9.5V12l1.5 1.5M8.5 7l.8-3.6A1 1 0 0 1 10.300 2.600h3.400a1 1 0 0 1 1 .8L15.500 7M8.500 17l.8 3.600a1 1 0 0 0 1 .8h3.400a1 1 0 0 0 1-.8l.8-3.600" />
+    </svg>
+  );
+}
+
 /** Icons Once UI doesn't ship, added to its set in Providers. */
-export const customIcons = { google: GoogleIcon, instagram: InstagramIcon };
+export const customIcons = { google: GoogleIcon, instagram: InstagramIcon, watch: WatchIcon };
 
 declare module "@once-ui-system/core" {
   interface IconLibraryOverrides {
     google: typeof GoogleIcon;
     instagram: typeof InstagramIcon;
+    watch: typeof WatchIcon;
   }
 }

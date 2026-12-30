@@ -6,7 +6,8 @@ import { useState } from "react";
 import { fill, localePath, plural } from "../../i18n";
 import { startBoard } from "../../lib/coaching/board";
 import { addDays, dayViews, mainRace, mondayOf, type DayView, type Planned, type Race } from "../../lib/coaching/days";
-import type { FeedRun } from "../../lib/coaching/report";
+import { bestMatch, type FeedRun } from "../../lib/coaching/report";
+import type { RunFile } from "../../lib/coaching/runFile";
 import { daysBetween } from "../../lib/trail-tools";
 import "./board.css";
 import { byOrder, dayText, type BoardApi } from "./boardKit";
@@ -14,7 +15,9 @@ import { BoardMonth } from "./BoardMonth";
 import { useWords } from "./useWords";
 import { WorkoutBars } from "./WorkoutBars";
 import { OutcomePill, RunResult } from "./RunResult";
-import { ReportDialog } from "./ReportDialog";
+import { loadDay } from "./api";
+import { FilePick } from "./FilePick";
+import { ReportDialog, type Reporting } from "./ReportDialog";
 import { WorkoutDetail } from "./WorkoutDetail";
 
 /**
@@ -33,7 +36,7 @@ export function Training({ today, focus: start, items, runs: startRuns, waiting,
   const [focus, setFocus] = useState(start);
   const [openDay, setOpenDay] = useState<string | null>(null);
   const [runs, setRuns] = useState(startRuns);
-  const [reporting, setReporting] = useState<Planned | null>(null);
+  const [reporting, setReporting] = useState<Reporting | null>(null);
   const { addToast } = useToast();
   const runOf = (p: Planned) => runs.find((x) => x.plannedId === p.id) ?? null;
   const monday = mondayOf(start);
@@ -50,23 +53,36 @@ export function Training({ today, focus: start, items, runs: startRuns, waiting,
   const weekHref = (day: string) => `${localePath(lang, "/coach/training")}?week=${day}`;
   // After the click that asked for it, or the dialog would take that same click as one outside it and close.
   const show = (day: string) => setTimeout(() => setOpenDay(day), 0);
-  const report = (p: Planned) => { setOpenDay(null); setTimeout(() => setReporting(p), 0); };
-  const reported = (p: Planned, run: FeedRun | null) => {
-    setRuns((all) => [...(run ? [run] : []), ...all.filter((x) => x.plannedId !== p.id)]);
+  const open = (what: Reporting) => { setOpenDay(null); setTimeout(() => setReporting(what), 0); };
+  const report = (p: Planned) => open({ planned: p, run: runOf(p) });
+  const reported = (run: FeedRun, kept: boolean) => {
+    setRuns((all) => [...(kept ? [run] : []), ...all.filter((x) => x.id !== run.id)]);
     setReporting(null);
-    addToast({ tone: "success", message: run ? c.report.saved : c.report.removed });
+    addToast({ tone: "success", message: kept ? c.report.saved : c.report.removed });
   };
-  const day = { today, runOf, onReport: report };
+  /** Finds the workout a file's run was, and asks how it went. */
+  async function fromFile(file: RunFile) {
+    const { status, data } = await loadDay(file.day, file.start);
+    if (status === 401) return c.report.signedOut;
+    if (status !== 200 || !data.planned || !data.runs) return c.report.dayFailed;
+    if (data.twice) return fill(c.report.twice, { day: dayText(data.twice, lang, { weekday: "long", day: "numeric", month: "long" }) });
+    const known = data.runs;
+    const free = data.planned.filter((p) => !known.some((x) => x.plannedId === p.id && x.result?.start));
+    const planned = bestMatch(free, file.seconds);
+    open({ planned, run: known.find((x) => planned && x.plannedId === planned.id) ?? null, file, choices: { planned: free, runs: known } });
+  }
+  const extras = runs.filter((x) => !x.plannedId);
+  const day = { today, extras, runOf, onReport: report, onExtra: (run: FeedRun) => open({ planned: null, run }) };
   // The last week's workouts nobody has heard about yet.
   const unreported = coach && start === today
     ? items.filter((p) => p.kind === "workout" && p.day < today && p.day >= addDays(today, -7) && !runOf(p)).reverse() : [];
-  const filled = (day: string) => items.some((p) => p.day === day) || races.some((x) => x.day === day);
+  const filled = (day: string) => items.some((p) => p.day === day) || extras.some((x) => x.day === day) || races.some((x) => x.day === day);
   const nothing = () => {};
   const month: BoardApi = {
     s: { ...startBoard(today, items), focus }, races, workouts: [], runs, pending: new Set(), readOnly: true, canPlan: () => false,
     // Another month is another load.
     focus: (day) => (day.slice(0, 7) === start.slice(0, 7) ? setFocus(day) : router.push(weekHref(day), { scroll: false })),
-    open: (id) => { const p = items.find((x) => x.id === id); if (p) show(p.day); },
+    open: (id) => { const p = [...items, ...extras].find((x) => x.id === id); if (p) show(p.day); },
     openDay: (day) => { if (filled(day)) show(day); },
     pick: nothing, place: nothing, move: nothing, remove: nothing, publish: nothing, adjust: nothing, addRace: nothing,
   };
@@ -88,6 +104,13 @@ export function Training({ today, focus: start, items, runs: startRuns, waiting,
           )}
         {ended && <Text textVariant="body-default-m" onBackground="neutral-medium">{r.ended}</Text>}
       </Column>
+
+      {coach && (
+        <Column gap="8" maxWidth="s">
+          <FilePick size="m" variant="secondary" onRun={fromFile}>{c.report.addFile}</FilePick>
+          <Text textVariant="body-default-s" onBackground="neutral-medium" wrap="pretty">{c.report.addFileHint}</Text>
+        </Column>
+      )}
 
       {hasToday && (
         <Column as="section" aria-labelledby="today" fillWidth gap="16" background="surface" radius="l" padding="24" s={{ padding: "16" }}>
@@ -137,7 +160,7 @@ export function Training({ today, focus: start, items, runs: startRuns, waiting,
             </Column>
             <Column as="ol" fillWidth gap="8" margin="0" padding="0" style={{ listStyle: "none" }}>
               {views.filter((v) => shown.includes(v.day)).map((v) => (
-                <Row as="li" key={v.day} fillWidth gap="16" padding="16" radius="l" background={v.kind === "none" && !v.races.length && !v.notes.length ? undefined : "surface"}>
+                <Row as="li" key={v.day} fillWidth gap="16" padding="16" radius="l" background={v.kind === "none" && !filled(v.day) ? undefined : "surface"}>
                   <Column minWidth={4} gap="2">
                     <Text textVariant="label-strong-s">{dayText(v.day, lang, { weekday: "short" })}</Text>
                     <Text textVariant="body-default-xs" onBackground="neutral-medium" style={{ whiteSpace: "nowrap" }}>{dayText(v.day, lang, { day: "numeric", month: "short" })}</Text>
@@ -163,20 +186,22 @@ export function Training({ today, focus: start, items, runs: startRuns, waiting,
       </Dialog>
 
       {reporting && (
-        <ReportDialog key={reporting.id} planned={reporting} run={runOf(reporting)} coach={coach} onClose={() => setReporting(null)}
-          onSaved={(run) => reported(reporting, run)} onRemoved={() => reported(reporting, null)} />
+        <ReportDialog key={reporting.file?.start ?? reporting.planned?.id ?? reporting.run?.id} {...reporting} coach={coach} onClose={() => setReporting(null)}
+          onSaved={(run) => reported(run, true)} onRemoved={(run) => reported(run, false)} />
       )}
     </Column>
   );
 }
 
 /** One day: races, workouts, shared notes, or rest / nothing. `full` has every step; otherwise a workout opens it. */
-function Day({ view, big = false, full = false, onOpen, today, runOf, onReport }: {
+function Day({ view, big = false, full = false, onOpen, today, extras, runOf, onReport, onExtra }: {
   view: DayView; big?: boolean; full?: boolean; onOpen?: () => void;
-  today: string; runOf: (p: Planned) => FeedRun | null; onReport: (p: Planned) => void;
+  today: string; /** Runs nobody planned. */ extras: FeedRun[];
+  runOf: (p: Planned) => FeedRun | null; onReport: (p: Planned) => void; onExtra: (run: FeedRun) => void;
 }) {
   const { c, line, total, climb } = useWords();
   const r = c.runner;
+  const own = extras.filter((x) => x.day === view.day);
   const entries = [...view.workouts, ...view.notes, ...(view.rest ? [view.rest] : [])].sort(byOrder);
   return (
     <Column fillWidth minWidth="0" gap={big ? "16" : "12"}>
@@ -211,7 +236,13 @@ function Day({ view, big = false, full = false, onOpen, today, runOf, onReport }
       ) : e.kind === "rest" ? (
         <Text key={e.id} textVariant="body-default-m" onBackground="neutral-medium">{r.rest}</Text>
       ) : null)}
-      {!entries.length && !view.races.length && <Text textVariant="body-default-m" onBackground="neutral-weak">{r.nothing}</Text>}
+      {own.map((run) => (
+        <Column key={run.id} fillWidth minWidth="0" gap={big || full ? "16" : "12"}>
+          <Text textVariant={big ? "heading-strong-m" : "label-strong-m"} style={{ overflowWrap: "anywhere" }}>{run.workout.name}</Text>
+          <Reported run={run} big={big || full} onReport={() => onExtra(run)} />
+        </Column>
+      ))}
+      {!entries.length && !view.races.length && !own.length && <Text textVariant="body-default-m" onBackground="neutral-weak">{r.nothing}</Text>}
     </Column>
   );
 }

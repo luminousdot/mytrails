@@ -5,6 +5,7 @@ import { useState, type DragEvent } from "react";
 import { fill, intlLocale, localePath } from "../../i18n";
 import { matches } from "../../lib/coaching/describe";
 import type { Planned } from "../../lib/coaching/days";
+import type { FeedRun } from "../../lib/coaching/report";
 import type { SavedWorkout } from "../../lib/coaching/library";
 import { dayText, type BoardApi } from "./boardKit";
 import { OutcomePill, RunResult } from "./RunResult";
@@ -81,13 +82,7 @@ export function PlannedDetail({ b, planned, onBack, backLabel }: { b: BoardApi; 
           ? <Tag size="s" prefixIcon="lock">{w.onlyMe}</Tag>
           : <Tag size="s" tone={planned.status === "published" ? "brand" : "neutral"}>{planned.status === "published" ? w.published : w.draft}</Tag>}
       </Row>
-      {run && (
-        <Column fillWidth gap="12" padding="12" radius="l" background="neutral-alpha-weak">
-          <Row><OutcomePill outcome={run.outcome} /></Row>
-          <RunResult run={run} />
-          {run.note && <Text textVariant="body-default-m" wrap="pretty" style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{run.note}</Text>}
-        </Column>
-      )}
+      {run && <Said run={run} />}
       {b.canPlan(planned.day) && (
         <DateInput id={`move-${planned.id}`} label={w.moveTo} locale={intlLocale[lang]} disabled={busy} value={asDate(planned.day)}
           minDate={asDate(b.s.today)} onValueChange={(d: Date) => {
@@ -105,12 +100,38 @@ export function PlannedDetail({ b, planned, onBack, backLabel }: { b: BoardApi; 
   );
 }
 
+/** What the runner reported. */
+function Said({ run }: { run: FeedRun }) {
+  return (
+    <Column fillWidth gap="12" padding="12" radius="l" background="neutral-alpha-weak">
+      <Row><OutcomePill outcome={run.outcome} /></Row>
+      <RunResult run={run} />
+      {run.note && <Text textVariant="body-default-m" wrap="pretty" style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{run.note}</Text>}
+    </Column>
+  );
+}
+
+/** A run nobody planned. There is nothing to change about it, only to read. */
+export function ExtraDetail({ run, onBack, backLabel }: { run: FeedRun; onBack: () => void; backLabel?: string }) {
+  const { lang, c } = useWords();
+  return (
+    <Column fillWidth gap="12">
+      <Text textVariant="body-default-s" onBackground="neutral-medium">{dayText(run.day, lang, { weekday: "long", day: "numeric", month: "long" })}</Text>
+      <Heading as="h2" textVariant="heading-strong-m" style={{ overflowWrap: "anywhere" }}>{run.workout.name}</Heading>
+      <Said run={run} />
+      <Row paddingTop="8"><Button size="s" variant="tertiary" onClick={onBack}>{backLabel ?? c.board.back}</Button></Row>
+    </Column>
+  );
+}
+
 /** The left side on a computer: the library to plan from, or the entry that is open. */
 export function BoardPanel({ b }: { b: BoardApi }) {
   const { c } = useWords();
   const w = c.board;
   const open = b.s.open ? b.s.plan.find((p) => p.id === b.s.open) : null;
   if (open) return <PlannedDetail b={b} planned={open} onBack={() => b.open(null)} />;
+  const extra = b.s.open ? b.runs.find((r) => !r.plannedId && r.id === b.s.open) : null;
+  if (extra) return <ExtraDetail run={extra} onBack={() => b.open(null)} />;
   const picked = b.workouts.find((x) => x.id === b.s.picked);
   return (
     <Column fillWidth gap="12">

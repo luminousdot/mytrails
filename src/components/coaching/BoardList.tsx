@@ -18,10 +18,11 @@ export function BoardList({ b }: { b: BoardApi }) {
           <WeekHead b={b} monday={monday} />
           {dayViews(weekOf(monday), b.s.plan, b.races).map((d) => {
             const entries = [...d.workouts, ...d.notes, ...(d.rest ? [d.rest] : [])].sort(byOrder);
+            const own = b.runs.filter((r) => !r.plannedId && r.day === d.day);
             const today = d.day === b.s.today;
             return (
               <Row key={d.day} fillWidth gap="12" radius="l" padding="12" vertical="start"
-                background={d.kind === "workouts" ? "surface" : undefined}>
+                background={d.kind === "workouts" || own.length ? "surface" : undefined}>
                 <Column style={{ flex: "0 0 52px" }}>
                   <Text textVariant="label-strong-s" onBackground={today ? "brand-medium" : "neutral-strong"}>
                     {today ? w.todayShort : dayText(d.day, lang, { weekday: "short" })}
@@ -30,13 +31,13 @@ export function BoardList({ b }: { b: BoardApi }) {
                 </Column>
                 <Column fillWidth minWidth="0" gap="8">
                   {d.races.map((r) => <Entry key={r.id} race={r} />)}
-                  {entries.map((p) => (
-                    <Column key={p.id} as="button" type="button" className="focus-ring" fillWidth minWidth="0" radius="m" onClick={() => b.open(p.id)}
+                  {[...entries, ...own].map((x) => (
+                    <Column key={x.id} as="button" type="button" className="focus-ring" fillWidth minWidth="0" radius="m" onClick={() => b.open(x.id)}
                       style={{ border: 0, background: "none", color: "inherit", font: "inherit", textAlign: "left", padding: 0, cursor: "pointer" }}>
-                      <Entry planned={p} run={b.runs.find((r) => r.plannedId === p.id)} />
+                      {"kind" in x ? <Entry planned={x} run={b.runs.find((r) => r.plannedId === x.id)} /> : <Entry run={x} />}
                     </Column>
                   ))}
-                  {!entries.length && !d.races.length && <Text textVariant="body-default-s" onBackground="neutral-medium">{w.nothing}</Text>}
+                  {!entries.length && !own.length && !d.races.length && <Text textVariant="body-default-s" onBackground="neutral-medium">{w.nothing}</Text>}
                 </Column>
                 {b.canPlan(d.day) && (
                   <Button size="s" variant="secondary" prefixIcon="plus" aria-label={`${w.add}, ${dayText(d.day, lang, { weekday: "long", day: "numeric", month: "long" })}`}

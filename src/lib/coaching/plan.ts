@@ -251,7 +251,7 @@ export async function exportAthlete(db: Db, athleteId: string): Promise<object |
     )
   ).rows.map(planned).map(({ day, kind, workout, note }) => ({ day, kind, workout, note }));
   const runs = await one<object>(
-    `select day::text as day, workout, outcome, effort, feeling, pain, seconds, km::float8 as km, climb, heart, carbs, stomach, note, created_at, updated_at
+    `select day::text as day, workout, outcome, effort, feeling, pain, seconds, km::float8 as km, climb, heart, carbs, stomach, note, started_at, laps, created_at, updated_at
        from coaching_runs where athlete_id = $1 order by day, created_at`,
   );
   const messages = await one<object>(

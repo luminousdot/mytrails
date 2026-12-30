@@ -51,7 +51,24 @@ A coach can plan and publish, but hears nothing back. Until runs and messages ar
 - Matching follows the coaching spec: same local day, closest duration, and the runner can correct it. A run that fits nothing is unplanned and still asks for feedback.
 - The same file twice adds nothing.
 - Only the figures and laps are kept, not the GPS track, which would show where a runner lives. (call)
-- How files are read gets its own short addition here before part 3 is built.
+
+### How files are read (added 30 Dec, all calls)
+
+| | Trade-off |
+|---|---|
+| Send the file to the server and read it there | One place, but the GPS track leaves the runner's device, and long runs hit the 4.5 MB request limit |
+| **Read it in the browser (chosen)** | Only the figures are sent. The server can't check them against the file, but typed figures can't be checked either |
+
+- **Files:** FIT, GPX, and a .zip holding one of them, because Garmin Connect's "Export original" gives a zip. Told apart by content, not by name, since phones don't always know the endings. Up to 50 MB.
+- **Reader:** `fit-file-parser` (MIT), loaded only when a file is picked. Garmin's own SDK is not used: its licence is an agreement somebody would have to accept.
+- **FIT:** the watch's own totals. Time is without pauses. A ride or a swim is refused.
+- **GPX:** counted from the points. Over a minute almost standing still is a pause. Climb counts only rises of 5 m or more, so GPS noise doesn't add up. A route without times is refused.
+- **Day:** the watch's local time if the file has it, otherwise Belgrade time.
+- **Two ways in:** "Add a run from a watch" above the calendar finds the workout by day and closest duration, and the runner can pick another or "not in the plan" before saving. The report itself can also take a file, for that workout.
+- **Not in the plan:** the runner can name it. It shows on the calendar and in the feed, with the same questions.
+- **Same run twice:** a run that starts within a minute of one already added is refused, whether it comes as FIT or GPX.
+- Climb and heart rate only ever come from a file. Laps are kept when there is more than one and open under the figures.
+- **Not now:** moving a saved run to another workout (remove it and add it again), importing old runs in bulk, TCX.
 
 ## Data
 
