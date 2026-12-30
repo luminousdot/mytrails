@@ -250,13 +250,18 @@ export async function exportAthlete(db: Db, athleteId: string): Promise<object |
       [athleteId],
     )
   ).rows.map(planned).map(({ day, kind, workout, note }) => ({ day, kind, workout, note }));
-  return { profile: profile ?? null, races, coaching, training };
+  const runs = await one<object>(
+    `select day::text as day, workout, outcome, effort, feeling, pain, seconds, km::float8 as km, climb, heart, carbs, stomach, note, created_at, updated_at
+       from coaching_runs where athlete_id = $1 order by day, created_at`,
+  );
+  return { profile: profile ?? null, races, coaching, training, runs };
 }
 
 /** Removes everything coaching holds about the runner, in one statement. The mytrail.run account stays. */
 export async function deleteAthlete(db: Db, athleteId: string): Promise<boolean> {
   await db.query(
-    `with a as (delete from coaching_planned where athlete_id = $1),
+    `with r as (delete from coaching_runs where athlete_id = $1),
+          a as (delete from coaching_planned where athlete_id = $1),
           b as (delete from coaching_races where athlete_id = $1),
           c as (delete from coaching_profiles where athlete_id = $1),
           d as (delete from coaching_links where athlete_id = $1),

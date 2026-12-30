@@ -1,6 +1,6 @@
 # Finished runs and messages
 
-Step 3 of the [coaching spec](2026-12-17-coaching-design.md). Vlada, 30 Dec 2026: "finished runs and messages next". Status: **waiting for Vlada's approval.**
+Step 3 of the [coaching spec](2026-12-17-coaching-design.md). Vlada, 30 Dec 2026: "finished runs and messages next". Status: **approved by Vlada, 30 Dec 2026.**
 
 ## Why
 
