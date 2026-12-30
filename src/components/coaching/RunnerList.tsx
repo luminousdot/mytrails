@@ -6,6 +6,7 @@ import { fill, localePath } from "../../i18n";
 import { fold } from "../../lib/race-utils";
 import { initials, raceLine, type MenuAthlete } from "./CoachShell";
 import { Pill } from "./Pill";
+import { badge, useUnread } from "./Unread";
 import { useWords } from "./useWords";
 
 /**
@@ -15,6 +16,7 @@ import { useWords } from "./useWords";
 export function RunnerList({ athletes }: { athletes: MenuAthlete[] }) {
   const { lang, c } = useWords();
   const m = c.menu;
+  const { runners: unread } = useUnread();
   const [query, setQuery] = useState("");
   const words = fold(query).split(/\s+/).filter(Boolean);
   const shown = athletes.filter((a) => words.every((w) => fold(a.name).includes(w)));
@@ -48,6 +50,7 @@ export function RunnerList({ athletes }: { athletes: MenuAthlete[] }) {
                   <Text textVariant="label-strong-s" truncate>{a.name}</Text>
                   {a.race && <Text textVariant="body-default-xs" onBackground="neutral-medium" truncate>{raceLine(a, lang)}</Text>}
                 </Column>
+                {unread[a.id] > 0 && <Pill size="s" tone="brand">{badge(unread[a.id])}</Pill>}
               </Card>
             }>
               <Preview athlete={a} />

@@ -8,9 +8,15 @@ import { useI18n } from "../../i18n/I18nProvider";
 import { authClient } from "../../lib/auth/client";
 import { useCoachingRoles } from "../../lib/coaching/useRoles";
 import { PageLinks, PageStrip, SideFrame, useFolded } from "./SideFrame";
+import { badge, UnreadProvider, useUnread } from "./Unread";
+
+export function AthleteShell({ children }: { children: ReactNode }) {
+  return <UnreadProvider><Shell>{children}</Shell></UnreadProvider>;
+}
 
 /** The runner's frame, the same as the coach's: Plan and Settings, and beside them the pages of each. Plan has the pages a coach sees for a runner. */
-export function AthleteShell({ children }: { children: ReactNode }) {
+function Shell({ children }: { children: ReactNode }) {
+  const { mine } = useUnread();
   const { lang, t } = useI18n();
   const n = t.coaching.runnerNav;
   const s = t.coaching.runner.settings;
@@ -27,10 +33,10 @@ export function AthleteShell({ children }: { children: ReactNode }) {
   const m = t.coaching.menu;
   const pages = ([["/coach/profile", "person", m.profile], ["/coach/training", "calendar", m.calendar], ["/coach/feed", "shoe", m.feed],
     ["/coach/goals", "trophy", m.goals], ["/coach/messages", "chat", m.messages]] as const)
-    .map(([path, icon, label]) => ({ href: localePath(lang, path), icon, label, current: pathname === localePath(lang, path) }));
+    .map(([path, icon, label]) => ({ href: localePath(lang, path), icon, label, current: pathname === localePath(lang, path), badge: icon === "chat" ? badge(mine) : undefined }));
   const inSettings = pathname.startsWith(settings);
   const places = [
-    { href: plan, icon: "calendar" as const, label: n.plan, current: !inSettings },
+    { href: plan, icon: "calendar" as const, label: n.plan, current: !inSettings, badge: badge(mine) },
     ...(noProfile ? [] : [{ href: settings, icon: "settings" as const, label: n.settings, current: inSettings }]),
   ];
   const second = inSettings ? {

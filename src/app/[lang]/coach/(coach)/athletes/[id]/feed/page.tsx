@@ -6,6 +6,7 @@ import { Column } from "@once-ui-system/core/components/Column";
 import { pageLang } from "@/i18n/server";
 import { coachingEnabled } from "@/lib/coaching/access";
 import { todayIn } from "@/lib/coaching/days";
+import { runTalk } from "@/lib/coaching/messages";
 import { openAthlete, type Params } from "../gate";
 import { runsOf } from "../runs";
 
@@ -32,9 +33,11 @@ async function Feed({ params }: Props) {
   const { db, coachId, athlete } = open;
   const today = todayIn(new Date());
   const { t } = await pageLang(params);
+  const runs = await runsOf(db, coachId, athlete, today);
+  const talk = athlete.demo ? {} : await runTalk(db, { coachId, athleteId: athlete.id }, runs.map((r) => r.id));
   return (
     <Column maxWidth="s">
-      <RunFeed runs={await runsOf(db, coachId, athlete, today)} today={today} title={t.coaching.menu.feed} />
+      <RunFeed runs={runs} talk={talk} today={today} title={t.coaching.menu.feed} />
     </Column>
   );
 }

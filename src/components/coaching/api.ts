@@ -4,14 +4,15 @@
 import type { Note, Planned, Race, RaceInput } from "../../lib/coaching/days";
 import type { SavedWorkout } from "../../lib/coaching/library";
 import type { FeedRun, Report } from "../../lib/coaching/report";
+import type { Conversation, Message, Unread } from "../../lib/coaching/talk";
 import type { Profile } from "../../lib/coaching/person";
 import type { Warning, Workout } from "../../lib/coaching/workout";
 
 export type Reply<T> = { status: number; data: Partial<T> };
 
-async function call<T>(url: string, method: string, body: unknown): Promise<Reply<T>> {
+async function call<T>(url: string, method: string, body?: unknown): Promise<Reply<T>> {
   try {
-    const r = await fetch(url, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const r = await fetch(url, body === undefined ? { method, cache: "no-store" } : { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     return { status: r.status, data: ((await r.json().catch(() => ({}))) ?? {}) as Partial<T> };
   } catch {
     return { status: 0, data: {} };
@@ -72,6 +73,17 @@ export const removeRace = (id: string | null, raceId: string) => call<{ ok: bool
 // How a planned workout went, from the runner's side.
 export const saveReport = (plannedId: string, report: Report) => call<{ run: FeedRun }>(`/api/coaching/me/runs/${plannedId}`, "PUT", { report });
 export const removeReport = (plannedId: string) => call<{ ok: boolean }>(`/api/coaching/me/runs/${plannedId}`, "DELETE", {});
+
+/** Whose conversation: the runner's id for a coach, null for the runner's own. */
+export type TalkTo = string | null;
+const talk = (to: TalkTo) => (to === null ? "/api/coaching/me/messages" : `${athlete(to)}/messages`);
+export const sendMessage = (to: TalkTo, m: { id: string; text: string; run?: string }) => call<{ message: Message }>(talk(to), "POST", m);
+export const loadMessages = (to: TalkTo, before: number) => call<Conversation>(`${talk(to)}?before=${before}`, "GET");
+/** Marks everything up to seq as read and brings what is newer. */
+export const readMessages = (to: TalkTo, seq: number) => call<{ messages: Message[]; open: boolean }>(talk(to), "PUT", { seq });
+export const loadUnread = () => call<Unread>("/api/coaching/unread", "GET");
+export const setMail = (on: boolean) => call<{ ok: boolean }>("/api/coaching/mail", "PUT", { on });
+export const reactTo = (run: string, reaction: string, on: boolean) => call<{ ok: boolean }>(`/api/coaching/runs/${run}/reactions`, "PUT", { reaction, on });
 
 // The runner's own settings.
 export const saveProfile = (profile: Profile) => call<{ ok: boolean }>("/api/coaching/me/profile", "PUT", { profile });
