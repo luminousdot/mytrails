@@ -40,7 +40,7 @@ export function BoardList({ b }: { b: BoardApi }) {
                 </Column>
                 {b.canPlan(d.day) && (
                   <Button size="s" variant="secondary" prefixIcon="plus" aria-label={`${w.add}, ${dayText(d.day, lang, { weekday: "long", day: "numeric", month: "long" })}`}
-                    onClick={() => b.openDay(d.day)}>{w.add}</Button>
+                    onClick={() => (b.s.picked ? b.place(d.day, b.s.picked) : b.openDay(d.day))}>{w.add}</Button>
                 )}
               </Row>
             );

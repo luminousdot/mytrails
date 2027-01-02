@@ -4,7 +4,6 @@ import { Avatar, Background, Button, Column, EmptyState, Grid, Heading, Icon, Ro
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { fill, localePath, plural } from "../../i18n";
-import { daysUntil } from "../../lib/coaching/assistant";
 import { mainRace, type Planned, type Race } from "../../lib/coaching/days";
 import type { Profile } from "../../lib/coaching/person";
 import { dayText } from "./boardKit";
@@ -13,6 +12,7 @@ import { Pill } from "./Pill";
 import { RaceDialog } from "./RaceDialog";
 import { useWords } from "./useWords";
 import { WorkoutBars } from "./WorkoutBars";
+import { daysBetween } from "../../lib/trail-tools";
 
 type Props = {
   /** Null on the runner's own page. */
@@ -49,7 +49,7 @@ export function AthleteProfile({ id, coach, profile, races: startRaces, plan, to
   const date = (day: string) => dayText(day, lang, { day: "numeric", month: "long", year: "numeric" });
   const main = mainRace(races);
   const ahead = main && main.day >= today ? main : null;
-  const days = ahead ? daysUntil(ahead.day, today) : 0;
+  const days = ahead ? daysBetween(today, ahead.day) : 0;
   const workouts = plan.filter((e) => e.kind === "workout" && e.workout);
   const items = workouts.flatMap((e) => e.workout!.items);
 
@@ -85,7 +85,7 @@ export function AthleteProfile({ id, coach, profile, races: startRaces, plan, to
       </Column>
 
       <StatTiles columns={4}>
-        <StatTile background="neutral-alpha-weak" label={p.untilRace} value={ahead ? (days ? plural(lang, days, p.dayCount) : c.assistant.today) : "–"} hint={ahead?.name ?? c.menu.noRace} />
+        <StatTile background="neutral-alpha-weak" label={p.untilRace} value={ahead ? (days ? plural(lang, days, p.dayCount) : c.board.todayShort) : "–"} hint={ahead?.name ?? c.menu.noRace} />
         <StatTile background="neutral-alpha-weak" label={p.time} value={workouts.length ? total(items) : "–"} hint={p.lastWeeks} />
         <StatTile background="neutral-alpha-weak" label={p.workouts} value={workouts.length} hint={p.lastWeeks} />
         <StatTile background="neutral-alpha-weak" label={p.weekHours} value={profile.hours ? c.profile.hoursOptions[profile.hours] : "–"} hint={own ? c.runner.hoursHint : p.weekHoursHint} />

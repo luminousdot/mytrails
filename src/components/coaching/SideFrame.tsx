@@ -31,9 +31,8 @@ type FrameProps = Omit<MenuProps, "children" | "onSite"> & {
   panelNode: HTMLElement | null;
   onPanel: (node: HTMLElement | null) => void;
   contentWidth: "m" | "xl";
-  /** Beside the page, like the assistant. */
+  /** Beside the page, like the workouts next to a calendar. */
   aside?: ReactNode;
-  hideMain?: boolean;
   children: ReactNode;
 };
 
@@ -42,9 +41,9 @@ type FrameProps = Omit<MenuProps, "children" | "onSite"> & {
  * a phone the first level sits at the bottom, under a small top bar. The public site
  * keeps its own header instead.
  */
-export function SideFrame({ panel, strip, panelNode, onPanel, contentWidth, aside, hideMain = false, children, ...menu }: FrameProps) {
+export function SideFrame({ panel, strip, panelNode, onPanel, contentWidth, aside, children, ...menu }: FrameProps) {
   const { t } = useI18n();
-  const { assistant, places, folded } = menu;
+  const { toggle, places, folded } = menu;
   const [site, setSite] = useState(false);
   return (
     <PanelContext value={panelNode}>
@@ -56,7 +55,7 @@ export function SideFrame({ panel, strip, panelNode, onPanel, contentWidth, asid
             <SiteLogo href={menu.home} />
           </Row>
           <Row gap="8" vertical="center">
-            {assistant && <ToggleButton size="m" prefixIcon="sparkle" label={assistant.label} selected={assistant.shown} aria-expanded={assistant.shown} onClick={assistant.toggle} />}
+            {toggle && <ToggleButton size="m" prefixIcon="list" label={toggle.label} selected={toggle.shown} aria-expanded={toggle.shown} onClick={toggle.run} />}
             <AccountMenu />
           </Row>
         </Row>
@@ -65,7 +64,7 @@ export function SideFrame({ panel, strip, panelNode, onPanel, contentWidth, asid
             {panel}
             <Column ref={onPanel} fillWidth gap="16" />
           </SideMenu>
-          <Column as="main" id="main" hide={hideMain} l={{ hide: false }} flex={1} minWidth={0} overflowY="auto" horizontal="center" background="surface" radius="l">
+          <Column as="main" id="main" flex={1} minWidth={0} overflowY="auto" horizontal="center" background="surface" radius="l">
             <Column maxWidth={contentWidth} gap="24" padding="24" fitHeight s={{ padding: "16" }}>
               {strip && <Column hide={!folded} m={{ hide: false }} fillWidth>{strip}</Column>}
               {children}
@@ -90,7 +89,8 @@ type MenuProps = {
   places: readonly SideLink[];
   /** The second level, for the place you are in. */
   children: ReactNode;
-  assistant?: { shown: boolean; toggle: () => void; label: string };
+  /** Opens and closes what is beside the page. */
+  toggle?: { shown: boolean; run: () => void; label: string };
   /** The invite button's words, for a coach. */
   invite?: string;
   /** Opens the drawer with the site's pages. */
@@ -107,7 +107,7 @@ type MenuProps = {
  * bottom. Without the block's borders, as everywhere on the site. On a tablet, or folded,
  * only the rail stays.
  */
-function SideMenu({ label, home, invite, places, children, assistant, onSite, bare = false, folded: closed, onFold }: MenuProps) {
+function SideMenu({ label, home, invite, places, children, toggle, onSite, bare = false, folded: closed, onFold }: MenuProps) {
   const { t } = useI18n();
   const m = t.coaching.menu;
   const [inviting, setInviting] = useState(false);
@@ -123,10 +123,10 @@ function SideMenu({ label, home, invite, places, children, assistant, onSite, ba
           <IconButton key={p.href} icon={p.icon} size="l" variant={p.current ? "primary" : "ghost"} href={p.href} aria-label={p.label}
             aria-current={p.current ? "page" : undefined} tooltip={p.label} tooltipPosition="right" />
         ))}
-        {assistant && (
-          <IconButton icon="sparkle" size="l" variant="ghost" aria-label={assistant.label} aria-expanded={assistant.shown}
-            tooltip={assistant.label} tooltipPosition="right" onClick={assistant.toggle}
-            style={assistant.shown ? { background: "var(--neutral-alpha-medium)" } : undefined} />
+        {toggle && (
+          <IconButton icon="list" size="l" variant="ghost" aria-label={toggle.label} aria-expanded={toggle.shown}
+            tooltip={toggle.label} tooltipPosition="right" onClick={toggle.run}
+            style={toggle.shown ? { background: "var(--neutral-alpha-medium)" } : undefined} />
         )}
         <Row paddingY="8" fillWidth horizontal="center"><Line width="24" background="neutral-alpha-medium" /></Row>
         <Row m={{ hide: true }}><SiteRail /></Row>

@@ -54,7 +54,7 @@ export function lineText(items: Item[], w: Words): string {
 }
 
 /** Lower case without accents; "hlađenje", "hladjenje" and "hladenje" come out the same. */
-const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/đ|dj/g, "d");
+export const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/đ|dj/g, "d");
 
 /** True when every word of the search is somewhere in the name, notes or tags. */
 export function matches(w: Workout, query: string): boolean {
