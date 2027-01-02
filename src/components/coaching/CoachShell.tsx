@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Avatar, Column, Icon, Row, SidebarProvider, Text, WorkspaceSwitcher, useLayout, useSidebar,
+  Avatar, Column, Drawer, Icon, Row, SidebarProvider, Text, WorkspaceSwitcher, useLayout, useSidebar,
 } from "@once-ui-system/core";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -16,32 +16,23 @@ import { InviteDialog } from "./InviteDialog";
 /** `race` is the main race, while it is still ahead. */
 export type MenuAthlete = { id: string; name: string; demo: boolean; days: number[]; injuries: string; race: { name: string; day: string; km: number; climb: number | null } | null };
 
-type AssistantState = {
-  runnerId: string | null;
-  /** Shown beside the page on a wide screen. */
+type Aside = {
+  /** Where the calendar puts its workouts (with a portal), so they share its state. Null while closed. */
+  node: HTMLElement | null;
+  /** Beside the calendar, rather than in a drawer over it. */
   docked: boolean;
-  /** Asked for by the coach, so also shown where it covers the page. */
-  drawer: boolean;
-  expanded: boolean;
-  setExpanded: (expanded: boolean) => void;
   close: () => void;
-  /** Following a link out of the assistant: show the page it leads to. */
-  leave: () => void;
 };
-const AssistantContext = createContext<AssistantState | null>(null);
-export function useAssistant() {
-  const state = useContext(AssistantContext);
-  if (!state) throw new Error("useAssistant needs CoachShell");
-  return state;
-}
+const AsideContext = createContext<Aside>({ node: null, docked: false, close: () => {} });
+export const useAside = () => useContext(AsideContext);
 
 /**
- * The coach's frame: the side menu on the left, the page, and the assistant on the right.
+ * The coach's frame: the side menu on the left, the page, and beside a runner's calendar the workouts on the right.
  * On a phone Home and Library sit at the bottom, under a small top bar. Wherever the
  * sidebar's names don't show, the runner's menu is a strip above the page.
- * `switcher`, `runners` and `assistant` arrive later than the frame, inside Suspense, so the frame shows at once.
+ * `switcher` and `runners` arrive later than the frame, inside Suspense, so the frame shows at once.
  */
-type Slots = { switcher: ReactNode; runners: ReactNode; assistant: ReactNode; children: ReactNode };
+type Slots = { switcher: ReactNode; runners: ReactNode; children: ReactNode };
 export function CoachShell({ children, ...slots }: Slots) {
   const [folded, setFolded] = useFolded();
   return (
@@ -52,15 +43,15 @@ export function CoachShell({ children, ...slots }: Slots) {
   );
 }
 
-// Menu, workout library, month and assistant side by side, with days about 100px wide.
-const ROOMY = "(min-width: 1800px)";
+// Menu, month and workouts side by side, with days about 95px wide.
+const ROOMY = "(min-width: 1400px)";
 const onRoomyChange = (listener: () => void) => {
   const query = matchMedia(ROOMY);
   query.addEventListener("change", listener);
   return () => query.removeEventListener("change", listener);
 };
 
-function Frame({ switcher, runners, assistant, children }: Slots) {
+function Frame({ switcher, runners, children }: Slots) {
   const { lang, t } = useI18n();
   const m = t.coaching.menu;
   const pathname = usePathname() ?? "";
@@ -71,39 +62,44 @@ function Frame({ switcher, runners, assistant, children }: Slots) {
   const { id, page, link, pages } = useRunner();
   const { collapsed, setCollapsed } = useSidebar();
   const { maxWidth } = useLayout();
-  // Until the coach decides, the assistant is open beside a runner when the calendar keeps readable days.
   const roomy = useSyncExternalStore(onRoomyChange, () => matchMedia(ROOMY).matches, () => false);
   const [asked, setAsked] = useState<boolean | null>(null);
-  const [expanded, setExpanded] = useState(false);
-  const docked = asked ?? (inRunner && roomy);
-  const shown = maxWidth("l") ? asked === true : docked;
-  const full = docked && expanded;
-  // Beside a calendar with less room, the menu folds to its rail while the assistant is open.
-  const squeezed = inRunner && page === "" && docked && !roomy;
+  // The workouts are open beside a calendar until the coach closes them. On a smaller
+  // screen they would cover it, so there they wait to be asked for.
+  const onCalendar = inRunner && page === "";
+  const small = maxWidth("m");
+  const docked = onCalendar && !small && asked !== false;
+  const drawer = onCalendar && small && asked === true;
+  // Beside a calendar with less room, the menu folds to its rail while the workouts are open.
+  const squeezed = docked && !roomy;
   const folded = collapsed || squeezed;
-  const close = () => { setAsked(false); setExpanded(false); };
+  const close = () => setAsked(false);
   const [panel, setPanel] = useState<HTMLElement | null>(null);
-  const toggleAssistant = () => (shown ? close() : setAsked(true));
-  const state: AssistantState = {
-    runnerId: inRunner ? id : null, docked, drawer: asked === true, expanded, setExpanded, close,
-    leave: () => { setExpanded(false); if (maxWidth("l")) setAsked(false); },
-  };
+  const [node, setNode] = useState<HTMLElement | null>(null);
+  const label = t.coaching.workouts.title;
   const places = [
     { href: home, icon: "home", label: m.home, current: pathname === home || inRunner, badge: badge(Object.values(unread).reduce((a, b) => a + b, 0)) },
     { href: library, icon: "book", label: m.library, current: pathname === library },
   ] as const;
   const runnerPages = inRunner ? pages.map((p) => ({ href: link(id, p.page), icon: p.icon, label: p.label, current: page === p.page, badge: p.page === "messages" ? badge(unread[id]) : undefined })) : [];
   return (
-    <AssistantContext value={state}>
-      <SideFrame label={m.label} home={home} places={places} folded={folded} contentWidth="xl" hideMain={full} onPanel={setPanel} panelNode={panel}
+    <AsideContext value={{ node, docked, close }}>
+      <SideFrame label={m.label} home={home} places={places} folded={folded} contentWidth="xl" onPanel={setPanel} panelNode={panel}
         onFold={(next) => { if (!next && squeezed) close(); setCollapsed(next); }}
-        invite={m.invite} assistant={{ shown, toggle: toggleAssistant, label: t.coaching.assistant.title }} aside={assistant}
+        invite={m.invite} toggle={onCalendar ? { shown: docked || drawer, run: () => setAsked(!(docked || drawer)), label } : undefined}
+        aside={docked && (
+          <Column as="aside" ref={setNode} aria-label={label} fillHeight background="surface" radius="l" overflow="hidden" m={{ hide: true }}
+            style={{ flex: "0 0 20rem" }} />
+        )}
         panel={inRunner ? <>{switcher}<PageLinks title={m.runnerPages} pages={runnerPages} /></>
           : pathname === library ? null : runners}
         strip={inRunner ? <Column fillWidth gap="8"><Column maxWidth="xs" s={{ maxWidth: "s" }}>{switcher}</Column><PageStrip title={m.runnerPages} pages={runnerPages} /></Column> : null}>
         {children}
       </SideFrame>
-    </AssistantContext>
+      <Drawer open={drawer} onClose={close} side={maxWidth("s") ? "bottom" : "right"} size={maxWidth("s") ? "full" : "s"} aria-label={label} showClose={false} flush>
+        <Column ref={setNode} fill overflow="hidden" />
+      </Drawer>
+    </AsideContext>
   );
 }
 

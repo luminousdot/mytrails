@@ -12,7 +12,7 @@
 .training-calendar [role="gridcell"] { background: none; }
 .training-calendar [role="gridcell"] button[aria-label] { align-items: flex-start; padding: var(--static-space-8); border-radius: var(--radius-m); }
 .training-calendar [role="gridcell"] button[aria-label] > span { width: 100%; }
-/* Narrow days, as with the assistant open: a time cut short would read as another time. */
+/* Narrow days, as with the workouts open: a time cut short would read as another time. */
 .training-month { container-type: inline-size; }
 @container (max-width: 640px) {
   .training-calendar [role="gridcell"] button[aria-label] { padding: var(--static-space-4); }

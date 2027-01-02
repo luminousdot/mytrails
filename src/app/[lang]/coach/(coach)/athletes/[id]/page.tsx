@@ -43,6 +43,7 @@ async function AthleteBoard({ params }: { params: Props["params"] }) {
   ]);
   const shown = await withListedDates(races ?? []);
   return (
-    <Board key={athlete.id} athleteId={athlete.id} name={athlete.profile.name} today={today} plan={plan ?? []} runs={runs} races={shown} workouts={workouts} />
+    <Board key={athlete.id} athleteId={athlete.id} name={athlete.profile.name} today={today} plan={plan ?? []} runs={runs} races={shown} workouts={workouts}
+      canType={!!process.env.ANTHROPIC_API_KEY} />
   );
 }

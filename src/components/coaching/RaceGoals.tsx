@@ -4,12 +4,12 @@ import { Button, Column, EmptyState, Heading, Icon, Row, Text } from "@once-ui-s
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { fill, plural } from "../../i18n";
-import { daysUntil } from "../../lib/coaching/assistant";
 import type { Race } from "../../lib/coaching/days";
 import { dayText } from "./boardKit";
 import { Pill } from "./Pill";
 import { RaceDialog } from "./RaceDialog";
 import { useWords } from "./useWords";
+import { daysBetween } from "../../lib/trail-tools";
 
 type Goal = Race & { unlisted?: boolean };
 
@@ -55,7 +55,7 @@ export function RaceGoals({ athleteId, runner, races: start, today }: { athleteI
 
 function GoalCard({ race, today }: { race: Goal; today: string }) {
   const { lang, c } = useWords();
-  const days = daysUntil(race.day, today);
+  const days = daysBetween(today, race.day);
   const facts = [
     dayText(race.day, lang, { day: "numeric", month: "long", year: "numeric" }),
     race.km ? fill(c.athleteProfile.km, { km: Number(race.km).toLocaleString(lang) }) : "",
@@ -74,7 +74,7 @@ function GoalCard({ race, today }: { race: Goal; today: string }) {
         </Column>
         {days >= 0 && (
           <Text textVariant="heading-strong-m" align="right" data-tabular style={{ whiteSpace: "nowrap" }}>
-            {days ? plural(lang, days, c.athleteProfile.dayCount) : c.assistant.today}
+            {days ? plural(lang, days, c.athleteProfile.dayCount) : c.board.todayShort}
           </Text>
         )}
       </Row>

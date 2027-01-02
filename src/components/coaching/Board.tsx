@@ -3,18 +3,23 @@
 import { Button, Column, Dialog, Dropdown, Feedback, Heading, IconButton, Input, Option, Row, SegmentedControl, Text, Textarea } from "@once-ui-system/core";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { fill, localePath, plural } from "../../i18n";
 import { board, startBoard } from "../../lib/coaching/board";
 import { calendarRange, cleanNote, mainRace, type Note, type Planned, type Race } from "../../lib/coaching/days";
 import { daysBetween } from "../../lib/trail-tools";
 import type { FeedRun } from "../../lib/coaching/report";
+import { groupOf, type Group } from "../../lib/coaching/groups";
 import type { SavedWorkout } from "../../lib/coaching/library";
 import { createWorkout, endCoaching, loadPlan, placeNote, placeRest, placeWorkout, publishPlanned, removePlanned, restorePlanned, movePlanned, savePlanned, type Reply } from "./api";
 import { RaceDialog } from "./RaceDialog";
 import { WorkoutEditor, type Saved, type Store } from "./WorkoutEditor";
 import { BoardList } from "./BoardList";
 import { BoardMonth } from "./BoardMonth";
-import { BoardPanel, PickList, PlannedDetail } from "./BoardPanel";
+import { BoardPanel, PlannedDetail } from "./BoardPanel";
+import { useAside } from "./CoachShell";
+import { WorkoutList } from "./WorkoutList";
+import { useTyping } from "./useTyping";
 import { byOrder, dayText, type BoardApi } from "./boardKit";
 import "./board.css";
 import { useWords } from "./useWords";
@@ -23,21 +28,11 @@ type Notice = { tone: "success" | "danger" | "warning" | "info"; text: string; a
 type Menu = { day: string; view: "menu" | "workout" | "note" };
 type One = Reply<{ planned: Planned; error: string }>;
 
-function useNarrow() {
-  const [narrow, setNarrow] = useState(false);
-  useEffect(() => {
-    const m = window.matchMedia("(max-width: 767px)");
-    const on = () => setNarrow(m.matches);
-    on();
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, []);
-  return narrow;
-}
-
 /** One runner's plan, from the coach's side. Only what the server confirmed is shown as saved. */
-export function Board({ athleteId, name, today, plan, runs: startRuns, races: startRaces, workouts: startWorkouts }: {
+export function Board({ athleteId, name, today, plan, runs: startRuns, races: startRaces, workouts: startWorkouts, canType }: {
   athleteId: string; name: string; today: string; plan: Planned[]; runs: FeedRun[]; races: (Race & { unlisted?: boolean })[]; workouts: SavedWorkout[];
+  /** The server can turn typed text into a workout (it has a model key). */
+  canType: boolean;
 }) {
   const { lang, c } = useWords();
   const router = useRouter();
@@ -54,7 +49,11 @@ export function Board({ athleteId, name, today, plan, runs: startRuns, races: st
   const [menu, setMenu] = useState<Menu | null>(null);
   const [confirm, setConfirm] = useState<Planned | null>(null);
   const [ended, setEnded] = useState(false);
-  const narrow = useNarrow();
+  const aside = useAside();
+  // Without the panel beside the calendar, an open entry shows in a dialog.
+  const narrow = !aside.docked;
+  const [query, setQuery] = useState("");
+  const [openGroups, setOpenGroups] = useState<Group[]>([]);
   const loaded = useRef(new Set([JSON.stringify(calendarRange(today))]));
   const latest = useRef(s);
   latest.current = s;
@@ -123,6 +122,19 @@ export function Board({ athleteId, name, today, plan, runs: startRuns, races: st
     const p = await settle(r, () => send(k, request, done));
     if (p) done?.(p);
   }, [busy, settle]);
+
+  // A workout typed in the panel lands in the library, picked, so the next click places it.
+  const typing = useTyping({
+    onSaved: ({ workout, assumptions }) => {
+      setWorkouts((list) => [workout, ...list.filter((x) => x.id !== workout.id)]);
+      setQuery("");
+      setOpenGroups((all) => [...all, groupOf(workout)]);
+      dispatch({ type: "pick", workoutId: workout.id });
+      if (!aside.docked) aside.close();
+      setNotice({ tone: "success", text: [fill(c.workouts.made, { name: workout.name }), ...assumptions].join(" ") });
+    },
+  });
+  const typed = { query, setQuery, open: openGroups, setOpen: setOpenGroups, typing: canType ? typing : null };
 
   const workoutName = (id: string) => workouts.find((x) => x.id === id)?.name ?? "";
   const longDay = (day: string) => dayText(day, lang, { weekday: "long", day: "numeric", month: "long" });
@@ -270,8 +282,16 @@ export function Board({ athleteId, name, today, plan, runs: startRuns, races: st
           </Feedback>
         )}
       </div>
+      {narrow && s.picked && (
+        <Row fillWidth gap="12" vertical="center" horizontal="between" paddingX="16" paddingY="8" radius="l" background="brand-alpha-weak">
+          <Text textVariant="body-default-s" wrap="pretty">{fill(w.picked, { name: workoutName(s.picked) })}</Text>
+          <Button size="s" variant="tertiary" onClick={() => api.pick(null)}>{w.cancelPick}</Button>
+        </Row>
+      )}
+      {aside.node && createPortal(aside.docked
+        ? <BoardPanel b={api} typed={typed} onClose={aside.close} />
+        : <WorkoutList b={api} typed={typed} onPick={(x) => { api.pick(x.id); aside.close(); }} onClose={aside.close} />, aside.node)}
       <Row className="board-wide" fillWidth gap="24" vertical="start">
-        <Column gap="8" style={{ flex: "0 0 240px", minWidth: 0 }}><BoardPanel b={api} /></Column>
         <BoardMonth b={api} />
       </Row>
       <Column className="board-narrow" fillWidth><BoardList b={api} /></Column>
@@ -341,7 +361,7 @@ function DayMenu({ b, menu, entries, setMenu, onRest, onNote, onOpen }: {
   const hasRest = entries.some((p) => p.kind === "rest");
 
   if (menu.view === "workout")
-    return <PickList b={b} onPick={(x) => b.place(day, x.id)} />;
+    return <WorkoutList b={b} onPick={(x) => b.place(day, x.id)} />;
   if (menu.view === "note") return <NoteForm saving={saving} onSave={onNote} onBack={() => setMenu({ day, view: "menu" })} />;
 
   return (
